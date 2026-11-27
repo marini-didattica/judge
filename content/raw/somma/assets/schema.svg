@@ -1,0 +1,25 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 180" role="img" aria-label="input.txt viene letto dal programma, che scrive la somma su stdout">
+  <rect width="640" height="180" rx="16" fill="#f3f6f8"/>
+  <g font-family="ui-monospace, monospace" text-anchor="middle">
+    <rect x="30" y="55" width="150" height="70" rx="10" fill="#ffffff" stroke="#b9c6cf" stroke-width="2"/>
+    <text x="105" y="86" font-size="16" fill="#1f2933">input.txt</text>
+    <text x="105" y="108" font-size="13" fill="#5a6b78">3 7</text>
+
+    <path d="M200 90 H260" stroke="#176b87" stroke-width="3" marker-end="url(#arrow)"/>
+
+    <rect x="270" y="45" width="180" height="90" rx="10" fill="#ffffff" stroke="#176b87" stroke-width="2"/>
+    <text x="360" y="80" font-size="16" fill="#1f2933">programma</text>
+    <text x="360" y="104" font-size="13" fill="#5a6b78">a + b</text>
+
+    <path d="M470 90 H530" stroke="#176b87" stroke-width="3" marker-end="url(#arrow)"/>
+
+    <rect x="540" y="55" width="70" height="70" rx="10" fill="#e8f4ee" stroke="#3c8b62" stroke-width="2"/>
+    <text x="575" y="86" font-size="16" fill="#1f2933">stdout</text>
+    <text x="575" y="108" font-size="13" fill="#3c8b62">10</text>
+  </g>
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M0 0 L10 5 L0 10 z" fill="#176b87"/>
+    </marker>
+  </defs>
+</svg>
