@@ -7,7 +7,7 @@ import {
   type WorkerProblem,
   type WorkerTestPayload,
 } from '../lib/judge-protocol';
-import { JUDGE_DRIVER } from './judge-driver';
+import { JUDGE_DRIVER } from './judge-driver.js';
 
 const MB = 1024 * 1024;
 /** Hard ceiling for the whole worker, even across several submissions. */

@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { after, before, test } from 'node:test';
 import { loadPyodide } from 'pyodide';
-import { JUDGE_DRIVER } from '../src/workers/judge-driver.ts';
+import { JUDGE_DRIVER } from '../src/workers/judge-driver.js';
 
 let pyodide;
 let compileFn;
