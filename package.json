@@ -1,0 +1,42 @@
+{
+  "name": "python-judge",
+  "type": "module",
+  "version": "0.1.0",
+  "private": true,
+  "description": "A browser-only Python practice judge for high school students",
+  "engines": {
+    "node": ">=22.12.0"
+  },
+  "scripts": {
+    "setup": "node scripts/setup-pyodide.mjs",
+    "postinstall": "node scripts/setup-pyodide.mjs",
+    "predev": "node scripts/setup-pyodide.mjs",
+    "dev": "astro dev",
+    "prebuild": "node scripts/setup-pyodide.mjs",
+    "build": "astro build",
+    "preview": "astro preview",
+    "test": "node --test test/*.test.mjs",
+    "astro": "astro"
+  },
+  "dependencies": {
+    "@astrojs/svelte": "^9.0.1",
+    "@lucide/svelte": "^1.48.0",
+    "@tailwindcss/vite": "^4.3.3",
+    "astro": "^7.3.6",
+    "clsx": "^2.1.1",
+    "gray-matter": "^4.0.3",
+    "marked": "^18.3.0",
+    "monaco-editor": "^0.58.0",
+    "pyodide": "^314.0.8",
+    "shiki": "^4.6.0",
+    "svelte": "^5.57.1",
+    "tailwind-merge": "^3.7.0",
+    "tailwindcss": "^4.3.3"
+  },
+  "devDependencies": {
+    "@types/node": "^24.10.0"
+  },
+  "allowScripts": {
+    "esbuild": true
+  }
+}

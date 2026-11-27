@@ -1,0 +1,27 @@
+# build output
+dist/
+
+# generated types
+.astro/
+.codegraph/
+
+# dependencies
+node_modules/
+
+# generated Pyodide runtime (npm run setup)
+public/pyodide/
+
+# logs
+npm-debug.log*
+yarn-debug.log*
+pnpm-debug.log*
+
+# environment variables
+.env
+.env.production
+
+# macOS-specific files
+.DS_Store
+
+# jetbrains setting folder
+.idea/
