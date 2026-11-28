@@ -72,7 +72,7 @@
   const accepted = $derived(allTests.filter((test) => test.verdict === 'accepted').length);
 </script>
 
-<section class="rounded-xl border border-border bg-surface">
+<section class="min-w-0 overflow-hidden rounded-xl border border-border bg-surface">
   <header class="flex items-center justify-between gap-3 border-b border-border px-4 py-3">
     <div>
       <h2 class="text-sm font-bold">Risultato</h2>
@@ -114,11 +114,11 @@
     {/if}
   </header>
 
-  <div class="p-4">
+  <div class="min-w-0 p-4">
     {#if summary?.compileError}
       <div class="rounded-lg border border-error/30 bg-error/10 p-4">
         <p class="mb-2 text-sm font-bold text-error">Errore di sintassi</p>
-        <pre class="max-h-72 overflow-auto whitespace-pre-wrap font-mono text-xs text-error">{summary.compileError}</pre>
+        <pre class="max-h-72 max-w-full overflow-auto whitespace-pre-wrap font-mono text-xs text-error">{summary.compileError}</pre>
       </div>
     {:else if summary?.fatal}
       <div class="mb-4 rounded-lg border border-warning/40 bg-warning/10 p-4 text-sm text-warning">
@@ -147,7 +147,7 @@
         {/if}
       </div>
 
-      <div class="space-y-3">
+      <div class="max-h-[70vh] space-y-3 overflow-y-auto overscroll-contain pr-1">
         {#each summary.subtasks as subtask (subtask.name)}
           <div class="overflow-hidden rounded-lg border border-border">
             {#if subtask.tests.length > 1 || !subtask.name.startsWith('Test ')}
@@ -192,30 +192,30 @@
                       {#if test.message}
                         <div>
                           <p class="mb-1 font-semibold text-text-secondary">Messaggio</p>
-                          <pre class="max-h-52 overflow-auto whitespace-pre-wrap font-mono text-[0.7rem]">{test.message}</pre>
+                          <pre class="max-h-52 max-w-full overflow-auto whitespace-pre-wrap font-mono text-[0.7rem]">{test.message}</pre>
                         </div>
                       {/if}
                       {#if test.memoryMb}
                         <p class="text-text-secondary">Heap Python: {test.memoryMb} MiB</p>
                       {/if}
-                      <div class="grid gap-3 sm:grid-cols-2">
+                      <div class="grid min-w-0 gap-3 sm:grid-cols-2">
                         {#if problem.mode === 'stdin'}
-                          <div>
+                          <div class="min-w-0">
                             <p class="mb-1 font-semibold text-text-secondary">stdout prodotto</p>
-                            <pre class="max-h-44 overflow-auto whitespace-pre-wrap rounded-md border border-border bg-surface p-2 font-mono text-[0.7rem]">{pretty(test.stdout)}</pre>
+                            <pre class="max-h-44 max-w-full overflow-auto whitespace-pre-wrap rounded-md border border-border bg-surface p-2 font-mono text-[0.7rem]">{pretty(test.stdout)}</pre>
                           </div>
-                          <div>
+                          <div class="min-w-0">
                             <p class="mb-1 font-semibold text-text-secondary">stdout atteso</p>
-                            <pre class="max-h-44 overflow-auto whitespace-pre-wrap rounded-md border border-border bg-surface p-2 font-mono text-[0.7rem]">{pretty(test.expectedStdout)}</pre>
+                            <pre class="max-h-44 max-w-full overflow-auto whitespace-pre-wrap rounded-md border border-border bg-surface p-2 font-mono text-[0.7rem]">{pretty(test.expectedStdout)}</pre>
                           </div>
                         {:else}
-                          <div>
+                          <div class="min-w-0">
                             <p class="mb-1 font-semibold text-text-secondary">valore restituito</p>
-                            <pre class="max-h-44 overflow-auto whitespace-pre-wrap rounded-md border border-border bg-surface p-2 font-mono text-[0.7rem]">{pretty(test.output)}</pre>
+                            <pre class="max-h-44 max-w-full overflow-auto whitespace-pre-wrap rounded-md border border-border bg-surface p-2 font-mono text-[0.7rem]">{pretty(test.output)}</pre>
                           </div>
-                          <div>
+                          <div class="min-w-0">
                             <p class="mb-1 font-semibold text-text-secondary">valore atteso</p>
-                            <pre class="max-h-44 overflow-auto whitespace-pre-wrap rounded-md border border-border bg-surface p-2 font-mono text-[0.7rem]">{pretty(test.expectedOutput)}</pre>
+                            <pre class="max-h-44 max-w-full overflow-auto whitespace-pre-wrap rounded-md border border-border bg-surface p-2 font-mono text-[0.7rem]">{pretty(test.expectedOutput)}</pre>
                           </div>
                         {/if}
                       </div>
