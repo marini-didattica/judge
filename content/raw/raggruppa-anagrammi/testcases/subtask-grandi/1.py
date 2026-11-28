@@ -1,0 +1,2 @@
+input = (['abc', 'cba', 'bca', 'def', 'fed', 'efd', 'ghi', 'ihg', 'hig', 'jkl', 'lkj', 'klj', 'mno', 'onm', 'nom', 'pqr', 'rqp', 'qrp', 'stu', 'uts', 'tus', 'vwy', 'ywv', 'wyv', 'xza', 'azx', 'zax', 'bcd', 'dcb', 'cdb'],)
+output = [['abc', 'cba', 'bca'], ['def', 'fed', 'efd'], ['ghi', 'ihg', 'hig'], ['jkl', 'lkj', 'klj'], ['mno', 'onm', 'nom'], ['pqr', 'rqp', 'qrp'], ['stu', 'uts', 'tus'], ['vwy', 'ywv', 'wyv'], ['xza', 'azx', 'zax'], ['bcd', 'dcb', 'cdb']]
