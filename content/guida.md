@@ -84,8 +84,8 @@ def somma(a, b):
     return a + b
 ```
 
-La correzione guarda solo il valore che restituisci. Non serve stampare niente
-e non devi cambiare il nome della funzione né i suoi parametri.
+La correzione guarda solo il valore che restituisci: quello che stampi non
+viene considerato. Non cambiare il nome della funzione né i suoi parametri.
 
 ## 4. La regola più importante: solo la risposta esatta
 
@@ -99,8 +99,8 @@ tolleranze: scrivi l'output esattamente come richiesto.
   sono risposte diverse. Non aggiungere spazi all'inizio delle righe.
 - **Una risposta per riga**, se il problema chiede più valori: usa un `print`
   per ogni valore, oppure stampa i valori separati come indicato nel testo.
-- **Togli i `print` di prova.** Un `print("debug")` lasciato nel codice produce
-  una riga in più e fa fallire il test.
+- **Togli i `print` di prova.** Nei problemi che leggono e stampano, un
+  `print("debug")` produce una riga in più e fa fallire il test.
 - **Usa il tipo giusto.** Il numero `5` non è la stringa `"5"`. Se il problema
   chiede un numero, restituisci un numero, non una stringa.
 - **Niente domande all'utente.** Non usare `input("Inserisci un numero: ")`: la

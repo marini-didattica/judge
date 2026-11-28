@@ -97,8 +97,8 @@ output = 120
 ```
 
 `input` is a tuple and is exploded into the function arguments (`fn(*input)`).
-The default grader compares the return value with `==` and requires stdout to be
-empty.
+The default grader compares the return value with `==`; anything printed to
+stdout is ignored.
 
 ### Subtasks and score
 
@@ -204,8 +204,8 @@ npm test
 ```
 
 The tests load the same Python driver in Node with the Pyodide package and cover:
-stdin comparison, `input.txt` mounting, function argument unpacking, stdout
-cleanliness, custom graders, syntax errors, output limit and malformed
+stdin comparison, `input.txt` mounting, function argument unpacking, return-value
+comparison, custom graders, syntax errors, output limit and malformed
 testcases.
 
 Browser-level smoke tests were run against Chromium with Playwright during

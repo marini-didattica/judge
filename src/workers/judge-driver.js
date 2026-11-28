@@ -90,8 +90,6 @@ def default_grade(input, stdin, output, stdout, expected_output, expected_stdout
     """The default grader, also importable from custom graders."""
     if expected_output is None:
         return _normalize_stdout(stdout) == _normalize_stdout(expected_stdout)
-    if (stdout or "").strip() != "":
-        return False
     try:
         return bool(output == expected_output)
     except BaseException:
@@ -291,8 +289,6 @@ def __judge_run(payload_json):
                     verdict = "wrong_answer"
                     if mode == "stdin":
                         message = "L'output non corrisponde a quello atteso."
-                    elif (stdout_text or "").strip() != "":
-                        message = "Hai scritto su stdout, ma i problemi a funzione richiedono stdout vuoto."
                     else:
                         message = "Il valore restituito non corrisponde a quello atteso."
         except AssertionError as exc:

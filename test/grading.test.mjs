@@ -87,15 +87,14 @@ test('function mode unpacks the input tuple and compares the return value', () =
   assert.equal(result.verdict, 'accepted');
 });
 
-test('function mode requires a clean stdout', () => {
+test('function mode compares only the return value', () => {
   const result = run({
     mode: 'function',
     entry: 'somma',
     source: 'def somma(a, b):\n    print("debug")\n    return a + b',
     testSource: 'input = (2, 3)\noutput = 5',
   });
-  assert.equal(result.verdict, 'wrong_answer');
-  assert.match(result.message, /stdout/);
+  assert.equal(result.verdict, 'accepted');
 });
 
 test('function mode compares types exactly', () => {

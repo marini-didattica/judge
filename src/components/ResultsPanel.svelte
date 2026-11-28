@@ -199,13 +199,11 @@
                         <p class="text-text-secondary">Heap Python: {test.memoryMb} MiB</p>
                       {/if}
                       <div class="grid gap-3 sm:grid-cols-2">
-                        <div>
-                          <p class="mb-1 font-semibold text-text-secondary">
-                            {problem.mode === 'stdin' ? 'stdout prodotto' : 'stdout (deve essere vuoto)'}
-                          </p>
-                          <pre class="max-h-44 overflow-auto whitespace-pre-wrap rounded-md border border-border bg-surface p-2 font-mono text-[0.7rem]">{pretty(test.stdout)}</pre>
-                        </div>
                         {#if problem.mode === 'stdin'}
+                          <div>
+                            <p class="mb-1 font-semibold text-text-secondary">stdout prodotto</p>
+                            <pre class="max-h-44 overflow-auto whitespace-pre-wrap rounded-md border border-border bg-surface p-2 font-mono text-[0.7rem]">{pretty(test.stdout)}</pre>
+                          </div>
                           <div>
                             <p class="mb-1 font-semibold text-text-secondary">stdout atteso</p>
                             <pre class="max-h-44 overflow-auto whitespace-pre-wrap rounded-md border border-border bg-surface p-2 font-mono text-[0.7rem]">{pretty(test.expectedStdout)}</pre>

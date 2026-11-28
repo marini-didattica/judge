@@ -126,8 +126,7 @@ output = 120
 - `output` è il valore di ritorno atteso, con il tipo Python esatto. Il
   confronto è `output == expected_output`.
 - `stdout` può essere aggiunto se vuoi fornirlo al grader personalizzato; il
-  correttore predefinito richiede comunque che lo studente **non stampi nulla**
-  su stdout.
+  correttore predefinito lo ignora e confronta solo il valore restituito.
 
 ```python
 # testcases/grandi/1.py
@@ -168,8 +167,8 @@ Se non c'è `grader.py`, viene usato il correttore predefinito:
 
 - modalità `stdin`: confronta lo stdout (normalizzando spazi finali e righe
   vuote finali);
-- modalità `function`: confronta il valore restituito con `output` e richiede
-  che lo stdout sia vuoto (solo spazi o newline sono accettati).
+- modalità `function`: confronta il valore restituito con `output`; lo stdout
+  non viene considerato.
 
 ### Grader personalizzato
 
@@ -190,7 +189,7 @@ I parametri sono sempre gli stessi, indipendentemente dalla modalità:
 | `output` | `None` | il valore restituito dalla funzione |
 | `stdout` | ciò che il programma ha stampato (sempre una stringa, anche vuota) | idem |
 | `expected_output` | `None` | il valore `output` del testcase |
-| `expected_stdout` | la stringa `stdout` del testcase | `stdout` del testcase (di solito `""`) |
+| `expected_stdout` | la stringa `stdout` del testcase | `stdout` del testcase, se presente (ignorato dal correttore predefinito) |
 
 Puoi restituire un booleano oppure una tupla `(bool, messaggio)`. Se sollevi
 `AssertionError`, il test fallisce e il messaggio viene mostrato. Un altro
@@ -199,13 +198,14 @@ errore nel grader viene segnalato come errore del grader.
 Un grader personalizzato ha accesso anche al correttore predefinito:
 
 ```python
-from judge_grader import default_grade, normalize_stdout
+from judge_grader import default_grade
 
 
 def grade(input, stdin, output, stdout, expected_output, expected_stdout):
-    if stdout.strip():
-        return False, "non stampare nulla"
-    return output == expected_output, "valore errato"
+    # Accetta i float con una piccola tolleranza, poi usa il confronto normale.
+    if isinstance(output, float) and isinstance(expected_output, float):
+        return abs(output - expected_output) <= 1e-6, "valore troppo diverso"
+    return default_grade(input, stdin, output, stdout, expected_output, expected_stdout)
 ```
 
 ## Soluzioni e immagini
