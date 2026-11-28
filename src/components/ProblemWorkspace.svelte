@@ -1,5 +1,6 @@
 <script lang="ts">
   import { onDestroy, onMount } from 'svelte';
+  import { BookOpenText, Lightbulb, SquareTerminal } from '@lucide/svelte';
   import CodeEditor from './CodeEditor.svelte';
   import ResultsPanel from './ResultsPanel.svelte';
   import { JudgeClient, type RunEvent, type RunPhase } from '../lib/judge-client';
@@ -10,13 +11,23 @@
     problem: ProblemData;
   }
 
+  type Tab = 'statement' | 'solutions' | 'submissions';
+
+  interface TabItem {
+    id: Tab;
+    label: string;
+    icon: typeof BookOpenText;
+    badge?: number;
+  }
+
   let { problem }: Props = $props();
 
   const storageKey = `judge:code:${problem.slug}`;
 
   let code = $state('');
   let hydrated = $state(false);
-  let tab = $state<'statement' | 'solutions' | 'submissions'>('statement');
+  let tab = $state<Tab>('statement');
+  let tablist: HTMLDivElement | undefined = $state();
   let phase = $state<RunPhase>('idle');
   let summary = $state<RunSummary | null>(null);
   let running = $state(false);
@@ -27,6 +38,39 @@
   let warmupHandle: ReturnType<typeof setTimeout> | undefined;
 
   const hasSolutions = problem.solutions.length > 0;
+
+  const tabs: TabItem[] = [
+    { id: 'statement', label: 'Testo', icon: BookOpenText },
+    ...(hasSolutions
+      ? [{ id: 'solutions' as const, label: 'Soluzioni', icon: Lightbulb, badge: problem.solutions.length }]
+      : []),
+    { id: 'submissions', label: 'Sottomissioni', icon: SquareTerminal },
+  ];
+
+  function onTablistKeydown(event: KeyboardEvent): void {
+    if (!['ArrowLeft', 'ArrowRight', 'Home', 'End'].includes(event.key)) return;
+    event.preventDefault();
+
+    const current = tabs.findIndex((item) => item.id === tab);
+    let next = current;
+    switch (event.key) {
+      case 'ArrowRight':
+        next = (current + 1) % tabs.length;
+        break;
+      case 'ArrowLeft':
+        next = (current - 1 + tabs.length) % tabs.length;
+        break;
+      case 'Home':
+        next = 0;
+        break;
+      case 'End':
+        next = tabs.length - 1;
+        break;
+    }
+
+    tab = tabs[next].id;
+    tablist?.querySelectorAll<HTMLButtonElement>('[role="tab"]')[next]?.focus();
+  }
 
   function handleEvent(event: RunEvent): void {
     switch (event.type) {
@@ -124,52 +168,52 @@
 </script>
 
 <div>
-  <div class="mb-3 flex items-center gap-1 border-b border-border">
-    <button
-      type="button"
-      class:list={[
-        '-mb-px border-b-2 px-4 py-2 text-sm font-semibold transition-colors',
-        tab === 'statement'
-          ? 'border-accent text-text'
-          : 'border-transparent text-text-secondary hover:text-text',
-      ]}
-      onclick={() => (tab = 'statement')}
-    >
-      Testo
-    </button>
-    {#if hasSolutions}
+  <div
+    bind:this={tablist}
+    role="tablist"
+    aria-label="Sezioni del problema"
+    class="mb-4 flex gap-1 rounded-xl border border-border bg-bg-secondary/70 p-1"
+    onkeydown={onTablistKeydown}
+  >
+    {#each tabs as item (item.id)}
       <button
         type="button"
-        class:list={[
-          '-mb-px border-b-2 px-4 py-2 text-sm font-semibold transition-colors',
-          tab === 'solutions'
-            ? 'border-accent text-text'
-            : 'border-transparent text-text-secondary hover:text-text',
+        role="tab"
+        id={`tab-${item.id}`}
+        aria-selected={tab === item.id}
+        aria-controls={`panel-${item.id}`}
+        tabindex={tab === item.id ? 0 : -1}
+        onclick={() => (tab = item.id)}
+        class={[
+          'group flex flex-1 items-center justify-center gap-2 rounded-lg px-2 py-2.5 text-xs font-semibold transition-all duration-200 sm:px-3 sm:text-sm',
+          tab === item.id
+            ? 'bg-surface text-accent shadow-(--shadow-sm) ring-1 ring-border'
+            : 'text-text-secondary hover:bg-surface/60 hover:text-text',
         ]}
-        onclick={() => (tab = 'solutions')}
       >
-        Soluzioni
-        <span class="ml-1 rounded-full bg-bg-secondary px-1.5 py-0.5 text-[0.65rem] text-text-secondary"
-          >{problem.solutions.length}</span
-        >
+        <item.icon class="hidden size-4 shrink-0 sm:block" aria-hidden="true" />
+        <span class="truncate">{item.label}</span>
+        {#if item.badge}
+          <span
+            class={[
+              'rounded-full px-1.5 py-0.5 text-[0.65rem] font-bold',
+              tab === item.id
+                ? 'bg-accent/10 text-accent'
+                : 'bg-bg-secondary text-text-secondary group-hover:bg-surface',
+            ]}
+          >
+            {item.badge}
+          </span>
+        {/if}
       </button>
-    {/if}
-    <button
-      type="button"
-      class:list={[
-        '-mb-px border-b-2 px-4 py-2 text-sm font-semibold transition-colors',
-        tab === 'submissions'
-          ? 'border-accent text-text'
-          : 'border-transparent text-text-secondary hover:text-text',
-      ]}
-      onclick={() => (tab = 'submissions')}
-    >
-      Sottomissioni
-    </button>
+    {/each}
   </div>
 
   <div class="min-w-0">
     <article
+      id="panel-statement"
+      role="tabpanel"
+      aria-labelledby="tab-statement"
       class="rounded-xl border border-border bg-surface p-6 sm:p-8"
       class:hidden={tab !== 'statement'}
     >
@@ -180,6 +224,9 @@
 
     {#if hasSolutions}
       <article
+        id="panel-solutions"
+        role="tabpanel"
+        aria-labelledby="tab-solutions"
         class="rounded-xl border border-border bg-surface p-6 sm:p-8"
         class:hidden={tab !== 'solutions'}
       >
@@ -201,7 +248,13 @@
       </article>
     {/if}
 
-    <div class="space-y-4" class:hidden={tab !== 'submissions'}>
+    <div
+      id="panel-submissions"
+      role="tabpanel"
+      aria-labelledby="tab-submissions"
+      class="space-y-4"
+      class:hidden={tab !== 'submissions'}
+    >
       <section class="overflow-hidden rounded-xl border border-border bg-surface">
         <header class="flex flex-wrap items-center justify-between gap-3 border-b border-border px-4 py-3">
           <div>
