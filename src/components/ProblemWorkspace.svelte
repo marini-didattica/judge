@@ -1,6 +1,6 @@
 <script lang="ts">
   import { onDestroy, onMount } from 'svelte';
-  import { BookOpenText, Lightbulb, SquareTerminal } from '@lucide/svelte';
+  import { BookOpenText, ChevronRight, Lightbulb, SquareTerminal } from '@lucide/svelte';
   import CodeEditor from './CodeEditor.svelte';
   import ResultsPanel from './ResultsPanel.svelte';
   import { JudgeClient, type RunEvent, type RunPhase } from '../lib/judge-client';
@@ -41,10 +41,10 @@
 
   const tabs: TabItem[] = [
     { id: 'statement', label: 'Testo', icon: BookOpenText },
+    { id: 'submissions', label: 'Sottomissioni', icon: SquareTerminal },
     ...(hasSolutions
       ? [{ id: 'solutions' as const, label: 'Soluzioni', icon: Lightbulb, badge: problem.solutions.length }]
       : []),
-    { id: 'submissions', label: 'Sottomissioni', icon: SquareTerminal },
   ];
 
   function onTablistKeydown(event: KeyboardEvent): void {
@@ -230,16 +230,26 @@
         class="rounded-xl border border-border bg-surface p-6 sm:p-8"
         class:hidden={tab !== 'solutions'}
       >
-        <div class="space-y-8">
+        <div class="space-y-4">
           {#each problem.solutions as solution, index (solution.slug)}
-            <details open={index === 0} class="group">
+            <details
+              open={index === 0}
+              class="group overflow-hidden rounded-xl border border-border bg-surface transition-colors hover:border-border-secondary group-open:border-border-secondary"
+            >
               <summary
-                class="cursor-pointer list-none rounded-lg border border-border bg-bg-secondary/60 px-4 py-3 text-base font-bold marker:hidden"
+                class="flex cursor-pointer list-none items-center gap-3 bg-bg-secondary/60 px-4 py-3 text-base font-bold transition-colors marker:hidden hover:bg-bg-secondary group-open:border-b group-open:border-border group-open:bg-accent/5 group-open:text-accent"
               >
-                <span class="mr-2 text-accent transition-transform group-open:rotate-90">▸</span>
-                {solution.title}
+                <span
+                  class="flex size-6 shrink-0 items-center justify-center rounded-full border border-border bg-surface text-text-secondary transition-all group-open:rotate-90 group-open:border-accent/30 group-open:bg-accent/10 group-open:text-accent"
+                  aria-hidden="true"
+                >
+                  <ChevronRight class="size-4" />
+                </span>
+                <span class="min-w-0 flex-1">{solution.title}</span>
+                <span class="text-xs font-medium text-text-secondary group-open:hidden">Apri</span>
+                <span class="hidden text-xs font-medium text-accent group-open:inline">Chiudi</span>
               </summary>
-              <div class="prose-judge mt-5">
+              <div class="prose-judge px-4 py-5 sm:px-6">
                 {@html solution.html}
               </div>
             </details>
