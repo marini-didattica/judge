@@ -5,7 +5,4 @@ export const SITE_DESCRIPTION =
   'Problemi di programmazione in Python con correzione automatica nel browser.';
 
 /** Navigation links shared by every page. */
-export const navLinks = [
-  { href: withBase('/'), label: 'Problemi' },
-  { href: withBase('/docs'), label: 'Documentazione' },
-];
+export const navLinks = [{ href: withBase('/'), label: 'Problemi' }];

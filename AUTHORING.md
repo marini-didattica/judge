@@ -1,5 +1,8 @@
 # Come scrivere un problema
 
+> Documentazione per chi scrive i problemi (e per gli agenti). Non è pubblicata
+> sul sito: la guida per chi usa il sito è in `content/guida.md`.
+
 Ogni problema è una cartella dentro `content/raw/`. Il nome della cartella è
 anche lo slug dell'URL (`/problems/nome-cartella`), a meno che tu non imposti
 `slug` nel frontmatter.

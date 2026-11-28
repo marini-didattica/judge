@@ -122,8 +122,8 @@ are `None` (except `stdout`, which is always a string). Assertions can be used
 instead of a boolean. The default grader is importable as
 `from judge_grader import default_grade`.
 
-Full authoring documentation is available at `/docs` and in
-[`content/docs.md`](./content/docs.md).
+Full authoring documentation is available in
+[`AUTHORING.md`](./AUTHORING.md).
 
 ## Architecture
 
