@@ -1,5 +1,5 @@
 <script lang="ts">
-  import { onDestroy, onMount } from 'svelte';
+  import { onDestroy, onMount, tick } from 'svelte';
   import { BookOpenText, ChevronRight, Lightbulb, SquareTerminal } from '@lucide/svelte';
   import CodeEditor from './CodeEditor.svelte';
   import ResultsPanel from './ResultsPanel.svelte';
@@ -37,7 +37,56 @@
   let judge: JudgeClient | undefined;
   let warmupHandle: ReturnType<typeof setTimeout> | undefined;
 
+  let surrenderOpen = $state(false);
+  let countdown = $state(5);
+  let countdownTimer: ReturnType<typeof setInterval> | undefined;
+  let cancelButton: HTMLButtonElement | undefined = $state();
+
   const hasSolutions = problem.solutions.length > 0;
+
+  function clearCountdown(): void {
+    if (countdownTimer) {
+      clearInterval(countdownTimer);
+      countdownTimer = undefined;
+    }
+  }
+
+  function openSurrender(): void {
+    surrenderOpen = true;
+    countdown = 5;
+    clearCountdown();
+    countdownTimer = setInterval(() => {
+      countdown = Math.max(0, countdown - 1);
+      if (countdown === 0) clearCountdown();
+    }, 1000);
+    void tick().then(() => cancelButton?.focus());
+  }
+
+  function closeSurrender(): void {
+    surrenderOpen = false;
+    clearCountdown();
+  }
+
+  function backToProblem(): void {
+    closeSurrender();
+    tab = 'statement';
+  }
+
+  function revealSolutions(): void {
+    if (countdown > 0) return;
+    closeSurrender();
+    tab = 'solutions';
+  }
+
+  function selectTab(next: Tab): void {
+    // Opening the solutions is irreversible for this session: ask first and
+    // make the student wait a few seconds before the button unlocks.
+    if (next === 'solutions' && tab !== 'solutions') {
+      openSurrender();
+      return;
+    }
+    tab = next;
+  }
 
   const tabs: TabItem[] = [
     { id: 'statement', label: 'Testo', icon: BookOpenText },
@@ -68,7 +117,7 @@
         break;
     }
 
-    tab = tabs[next].id;
+    selectTab(tabs[next].id);
     tablist?.querySelectorAll<HTMLButtonElement>('[role="tab"]')[next]?.focus();
   }
 
@@ -134,6 +183,11 @@
     }, 1800);
 
     const onKeydown = (event: KeyboardEvent) => {
+      if (event.key === 'Escape' && surrenderOpen) {
+        event.preventDefault();
+        backToProblem();
+        return;
+      }
       if ((event.ctrlKey || event.metaKey) && event.key === 'Enter') {
         event.preventDefault();
         void run();
@@ -148,6 +202,7 @@
 
   onDestroy(() => {
     if (warmupHandle) clearTimeout(warmupHandle);
+    clearCountdown();
     judge?.dispose();
   });
 
@@ -183,7 +238,7 @@
         aria-selected={tab === item.id}
         aria-controls={`panel-${item.id}`}
         tabindex={tab === item.id ? 0 : -1}
-        onclick={() => (tab = item.id)}
+        onclick={() => selectTab(item.id)}
         class={[
           'group flex flex-1 cursor-grab items-center justify-center gap-2 rounded-lg px-2 py-2.5 text-xs font-semibold transition-all duration-200 active:cursor-grabbing sm:px-3 sm:text-sm',
           tab === item.id
@@ -329,4 +384,43 @@
       />
     </div>
   </div>
+
+  {#if surrenderOpen}
+    <div
+      class="fixed inset-0 z-[var(--z-modal-backdrop)] flex items-center justify-center bg-black/60 p-4"
+      role="presentation"
+      onclick={(event) => {
+        if (event.target === event.currentTarget) backToProblem();
+      }}
+    >
+      <section
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="surrender-title"
+        class="w-full max-w-md rounded-xl border border-border bg-surface p-6 shadow-(--shadow-xl)"
+      >
+        <h2 id="surrender-title" class="text-lg font-bold">
+          Vuoi arrenderti? Dacci un altro tentativo :)
+        </h2>
+        <div class="mt-6 flex flex-wrap items-center justify-between gap-3">
+          <button
+            bind:this={cancelButton}
+            type="button"
+            class="rounded-md border border-border px-4 py-2 text-sm font-semibold text-text-secondary transition-colors hover:bg-bg-secondary hover:text-text"
+            onclick={backToProblem}
+          >
+            Torna al problema
+          </button>
+          <button
+            type="button"
+            class="rounded-md bg-accent px-4 py-2 text-sm font-bold text-text-inverse transition-colors enabled:hover:bg-accent-hover disabled:cursor-not-allowed disabled:bg-bg-secondary disabled:text-text-secondary"
+            disabled={countdown > 0}
+            onclick={revealSolutions}
+          >
+            {countdown > 0 ? `Mostrami la soluzione (${countdown})` : 'Mostrami la soluzione'}
+          </button>
+        </div>
+      </section>
+    </div>
+  {/if}
 </div>
