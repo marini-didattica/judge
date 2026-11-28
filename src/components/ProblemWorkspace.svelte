@@ -185,7 +185,7 @@
         tabindex={tab === item.id ? 0 : -1}
         onclick={() => (tab = item.id)}
         class={[
-          'group flex flex-1 items-center justify-center gap-2 rounded-lg px-2 py-2.5 text-xs font-semibold transition-all duration-200 sm:px-3 sm:text-sm',
+          'group flex flex-1 cursor-grab items-center justify-center gap-2 rounded-lg px-2 py-2.5 text-xs font-semibold transition-all duration-200 active:cursor-grabbing sm:px-3 sm:text-sm',
           tab === item.id
             ? 'bg-surface text-accent shadow-(--shadow-sm) ring-1 ring-border'
             : 'text-text-secondary hover:bg-surface/60 hover:text-text',
