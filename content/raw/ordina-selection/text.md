@@ -1,0 +1,55 @@
+---
+title: Selection sort
+subtitle: Ordina una lista di interi con l'algoritmo di selezione
+difficulty: 2
+tags: [liste, ordinamento, funzioni]
+time-limit: 2000
+memory-limit: 128
+mode: function
+entry: ordina
+---
+
+Implementa la funzione:
+
+```python
+def ordina(numeri):
+    ...
+```
+
+La funzione riceve una lista di interi (anche vuota) e deve ordinarne gli
+elementi in modo **crescente** usando il **selection sort**: a ogni passo cerca
+il minimo della parte non ancora ordinata e lo scambia con il primo elemento di
+quella parte.
+
+Puoi scegliere una delle due strategie:
+
+- ordinare la lista **sul posto** e restituire `None`;
+- costruire e restituire una **nuova lista** ordinata.
+
+Il correttore accetta entrambe.
+
+## Esempi
+
+```python
+ordina([5, 3, 8, 1, 9]) == [1, 3, 5, 8, 9]
+ordina([1, 2, 3]) == [1, 2, 3]
+ordina([3, 3, 1]) == [1, 3, 3]
+```
+
+Altri casi limite:
+
+```python
+ordina([]) == []
+ordina([7]) == [7]
+ordina([-1, -5, 0, 5, -10]) == [-10, -5, -1, 0, 5]
+```
+
+## Avvertenze
+
+- Non usare `sorted()`, `.sort()` né `min()`/`max()`: l'obiettivo è scrivere
+  l'algoritmo di selezione.
+- Usa due cicli annidati: quello esterno fissa la posizione `i`, quello interno
+  cerca l'indice del minimo tra `i` e la fine della lista.
+- Dopo il ciclo interno, scambia `numeri[i]` con `numeri[indice_minimo]` usando
+  una variabile temporanea.
+- Non stampare nulla.
