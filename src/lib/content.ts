@@ -96,14 +96,20 @@ function inferEntry(stub: string, frontmatter: Frontmatter): string | undefined 
   return stub.match(/^\s*def\s+([A-Za-z_]\w*)\s*\(/m)?.[1];
 }
 
-async function loadSolutions(problemDir: string, solutionsDir: string): Promise<SolutionDoc[]> {
+async function listSolutionFiles(solutionsDir: string): Promise<string[]> {
   if (!existsSync(solutionsDir)) return [];
 
-  const files = (await readdir(solutionsDir, { withFileTypes: true }))
+  return (await readdir(solutionsDir, { withFileTypes: true }))
     .filter((entry) => entry.isFile() && extname(entry.name).toLowerCase() === '.md')
     .map((entry) => entry.name)
     .sort(naturalCompare);
+}
 
+async function loadSolutions(
+  problemDir: string,
+  solutionsDir: string,
+  files: string[],
+): Promise<SolutionDoc[]> {
   const solutions: SolutionDoc[] = [];
   for (const file of files) {
     const source = await readFile(join(solutionsDir, file), 'utf8');
@@ -119,7 +125,25 @@ async function loadSolutions(problemDir: string, solutionsDir: string): Promise<
   return solutions;
 }
 
-async function loadProblem(dirName: string): Promise<ProblemData> {
+interface ProblemMeta {
+  dirName: string;
+  problemDir: string;
+  body: string;
+  frontmatter: Frontmatter;
+  stub: string;
+  tests: TestCase[];
+  mode: ProblemMode;
+  entry?: string;
+  solutionFiles: string[];
+  grader: string | null;
+}
+
+/**
+ * Read and validate everything except the rendered Markdown. The index only
+ * needs summaries, so this keeps it from highlighting every statement and
+ * editorial in the build just to throw the HTML away.
+ */
+async function readProblemMeta(dirName: string): Promise<ProblemMeta> {
   const problemDir = join(CONTENT_ROOT, dirName);
   const textPath = join(problemDir, 'text.md');
   const stubPath = join(problemDir, 'stub.py');
@@ -163,48 +187,75 @@ async function loadProblem(dirName: string): Promise<ProblemData> {
     throw new Error(`[judge] ${dirName}: grader.py exists but is empty.`);
   }
 
-  const statementHtml = await renderMarkdown(parsed.content, `/content/raw/${dirName}`);
-  const solutions = await loadSolutions(`/content/raw/${dirName}`, join(problemDir, 'solutions'));
+  return {
+    dirName,
+    problemDir,
+    body: parsed.content,
+    frontmatter,
+    stub,
+    tests,
+    mode,
+    entry,
+    solutionFiles: await listSolutionFiles(join(problemDir, 'solutions')),
+    grader,
+  };
+}
 
+function toSummary(meta: ProblemMeta): ProblemSummary {
   const subtaskNames = new Set<string>();
-  for (const test of tests) {
+  for (const test of meta.tests) {
     subtaskNames.add(test.subtask ?? `test ${test.name}`);
   }
 
   return {
-    slug: asString(frontmatter.slug) || dirName,
-    title: asString(frontmatter.title) || dirName,
-    subtitle: asString(frontmatter.subtitle),
-    difficulty: Math.min(5, Math.max(0, Number(frontmatter.difficulty ?? 1))),
-    timeLimitMs: Math.max(100, Number(frontmatter['time-limit'] ?? 2000)),
-    memoryLimitMb: Math.max(16, Number(frontmatter['memory-limit'] ?? 128)),
-    tags: asStringArray(frontmatter.tags),
-    mode,
-    entry,
-    stub,
-    statementHtml,
-    solutions,
-    grader,
-    tests,
+    slug: asString(meta.frontmatter.slug) || meta.dirName,
+    title: asString(meta.frontmatter.title) || meta.dirName,
+    subtitle: asString(meta.frontmatter.subtitle),
+    difficulty: Math.min(5, Math.max(0, Number(meta.frontmatter.difficulty ?? 1))),
+    timeLimitMs: Math.max(100, Number(meta.frontmatter['time-limit'] ?? 2000)),
+    memoryLimitMb: Math.max(16, Number(meta.frontmatter['memory-limit'] ?? 128)),
+    tags: asStringArray(meta.frontmatter.tags),
+    mode: meta.mode,
     subtaskCount: subtaskNames.size,
-    testCount: tests.length,
-    hasSolutions: solutions.length > 0,
-    hasCustomGrader: grader !== null,
+    testCount: meta.tests.length,
+    hasSolutions: meta.solutionFiles.length > 0,
+    hasCustomGrader: meta.grader !== null,
   };
 }
 
-export async function loadProblems(): Promise<ProblemData[]> {
+async function loadProblem(dirName: string): Promise<ProblemData> {
+  const meta = await readProblemMeta(dirName);
+  const statementHtml = await renderMarkdown(meta.body, `/content/raw/${dirName}`);
+  const solutions = await loadSolutions(
+    `/content/raw/${dirName}`,
+    join(meta.problemDir, 'solutions'),
+    meta.solutionFiles,
+  );
+
+  return {
+    ...toSummary(meta),
+    entry: meta.entry,
+    stub: meta.stub,
+    statementHtml,
+    solutions,
+    grader: meta.grader,
+    tests: meta.tests,
+  };
+}
+
+async function listProblemDirs(): Promise<string[]> {
   if (!existsSync(CONTENT_ROOT)) {
     throw new Error(`[judge] content directory not found: ${CONTENT_ROOT}`);
   }
 
   const entries = await readdir(CONTENT_ROOT, { withFileTypes: true });
-  const problemDirs = entries
+  return entries
     .filter((entry) => entry.isDirectory() && !entry.name.startsWith('_') && !entry.name.startsWith('.'))
     .map((entry) => entry.name)
     .sort(naturalCompare);
+}
 
-  const problems = await Promise.all(problemDirs.map(loadProblem));
+function assertUniqueSlugs(problems: Pick<ProblemSummary, 'slug' | 'title'>[]): void {
   const seen = new Map<string, string>();
   for (const problem of problems) {
     const previous = seen.get(problem.slug);
@@ -215,7 +266,19 @@ export async function loadProblems(): Promise<ProblemData[]> {
     }
     seen.set(problem.slug, problem.title);
   }
+}
 
+export async function loadProblemSummaries(): Promise<ProblemSummary[]> {
+  const dirs = await listProblemDirs();
+  const summaries = await Promise.all(dirs.map(async (dir) => toSummary(await readProblemMeta(dir))));
+  assertUniqueSlugs(summaries);
+  return summaries.sort((a, b) => naturalCompare(a.title, b.title));
+}
+
+export async function loadProblems(): Promise<ProblemData[]> {
+  const dirs = await listProblemDirs();
+  const problems = await Promise.all(dirs.map(loadProblem));
+  assertUniqueSlugs(problems);
   return problems.sort((a, b) => naturalCompare(a.title, b.title));
 }
 
