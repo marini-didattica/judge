@@ -240,7 +240,7 @@
         tabindex={tab === item.id ? 0 : -1}
         onclick={() => selectTab(item.id)}
         class={[
-          'group flex flex-1 cursor-grab items-center justify-center gap-2 rounded-lg px-2 py-2.5 text-xs font-semibold transition-all duration-200 active:cursor-grabbing sm:px-3 sm:text-sm',
+          'group flex flex-1 cursor-pointer items-center justify-center gap-2 rounded-lg px-2 py-2.5 text-xs font-semibold transition-all duration-200 sm:px-3 sm:text-sm',
           tab === item.id
             ? 'bg-surface text-accent shadow-(--shadow-sm) ring-1 ring-border'
             : 'text-text-secondary hover:bg-surface/60 hover:text-text',
@@ -406,14 +406,14 @@
           <button
             bind:this={cancelButton}
             type="button"
-            class="rounded-md border border-border px-4 py-2 text-sm font-semibold text-text-secondary transition-colors hover:bg-bg-secondary hover:text-text"
+            class="cursor-pointer rounded-md border border-border px-4 py-2 text-sm font-semibold text-text-secondary transition-colors hover:bg-bg-secondary hover:text-text"
             onclick={backToProblem}
           >
             Torna al problema
           </button>
           <button
             type="button"
-            class="rounded-md bg-accent px-4 py-2 text-sm font-bold text-text-inverse transition-colors enabled:hover:bg-accent-hover disabled:cursor-not-allowed disabled:bg-bg-secondary disabled:text-text-secondary"
+            class="cursor-pointer rounded-md bg-accent px-4 py-2 text-sm font-bold text-text-inverse transition-colors enabled:hover:bg-accent-hover disabled:cursor-not-allowed disabled:bg-bg-secondary disabled:text-text-secondary"
             disabled={countdown > 0}
             onclick={revealSolutions}
           >
