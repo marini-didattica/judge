@@ -6,6 +6,6 @@ export const SITE_DESCRIPTION =
 
 /** Navigation links shared by every page. */
 export const navLinks = [
-  { href: withBase('/guida'), label: 'Guida' },
   { href: withBase('/'), label: 'Problemi' },
+  { href: withBase('/guida'), label: 'Guida' },
 ];
