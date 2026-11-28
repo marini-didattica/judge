@@ -10,9 +10,11 @@
     links: NavLink[];
     currentPath: string;
     rootPath?: string;
+    /** Optional external entry shown after the main links. */
+    action?: NavLink;
   }
 
-  let { links, currentPath, rootPath = '/' }: Props = $props();
+  let { links, currentPath, rootPath = '/', action }: Props = $props();
 
   let open = $state(false);
   let buttonEl: HTMLButtonElement | undefined = $state();
@@ -21,6 +23,10 @@
   function normalizePath(path: string): string {
     if (path === '/') return '/';
     return path.endsWith('/') ? path.slice(0, -1) : path;
+  }
+
+  function isExternal(href: string): boolean {
+    return /^https?:\/\//i.test(href);
   }
 
   function isCurrent(href: string): boolean {
@@ -95,6 +101,34 @@
           </a>
         </li>
       {/each}
+      {#if action}
+        <li>
+          <a
+            href={action.href}
+            target={isExternal(action.href) ? '_blank' : undefined}
+            rel={isExternal(action.href) ? 'noopener noreferrer' : undefined}
+            data-astro-reload={isExternal(action.href) || undefined}
+            class="flex items-center gap-1 rounded-[var(--radius-lg)] px-3 py-2 text-sm font-medium text-text-secondary no-underline transition-colors hover:bg-bg-secondary hover:text-text"
+            onclick={close}
+          >
+            {action.label}
+            <svg
+              xmlns="http://www.w3.org/2000/svg"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              class="h-3.5 w-3.5 shrink-0"
+              aria-hidden="true"
+            >
+              <path d="M7 17 17 7"></path>
+              <path d="M7 7h10v10"></path>
+            </svg>
+          </a>
+        </li>
+      {/if}
     </ul>
   </div>
 {/if}

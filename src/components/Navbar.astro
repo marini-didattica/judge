@@ -1,6 +1,6 @@
 ---
 import MobileNav from '@/components/MobileNav.svelte';
-import { base } from '@/utils/base';
+import { base, isExternalHref } from '@/utils/base';
 
 export interface NavLink {
   href: string;
@@ -10,12 +10,15 @@ export interface NavLink {
 export interface Props {
   siteName: string;
   links?: NavLink[];
+  /** Optional entry shown to the right of the main links. */
+  action?: NavLink;
   /** Small accent label shown next to the site name. */
   badge?: string;
 }
 
-const { siteName, links = [], badge = 'Judge' } = Astro.props;
+const { siteName, links = [], action, badge = 'Judge' } = Astro.props;
 const currentPath = Astro.url.pathname;
+const actionIsExternal = action ? isExternalHref(action.href) : false;
 
 function normalizePath(path: string): string {
   if (path === '/') return '/';
@@ -72,6 +75,31 @@ function isCurrent(href: string): boolean {
       )}
 
       <div class="ml-auto flex items-center gap-[var(--space-sm)]">
+        {action && (
+          <a
+            href={action.href}
+            target={actionIsExternal ? '_blank' : undefined}
+            rel={actionIsExternal ? 'noopener noreferrer' : undefined}
+            data-astro-reload={actionIsExternal || undefined}
+            class="hidden items-center gap-1 rounded-[var(--radius-lg)] px-3 py-1.5 text-sm font-medium text-text-secondary no-underline transition-all duration-200 ease-[cubic-bezier(0.4,0,0.2,1)] hover:bg-bg-secondary hover:text-text hover:shadow-(--shadow-sm) md:inline-flex"
+          >
+            {action.label}
+            <svg
+              xmlns="http://www.w3.org/2000/svg"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              class="h-3.5 w-3.5 shrink-0"
+              aria-hidden="true"
+            >
+              <path d="M7 17 17 7"></path>
+              <path d="M7 7h10v10"></path>
+            </svg>
+          </a>
+        )}
         <slot />
         {links.length > 0 && (
           <MobileNav
@@ -79,6 +107,7 @@ function isCurrent(href: string): boolean {
             links={links}
             currentPath={currentPath}
             rootPath={base}
+            action={action}
           />
         )}
       </div>
