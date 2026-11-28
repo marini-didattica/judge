@@ -16,7 +16,7 @@
 
   let code = $state('');
   let hydrated = $state(false);
-  let tab = $state<'statement' | 'solutions'>('statement');
+  let tab = $state<'statement' | 'solutions' | 'submissions'>('statement');
   let phase = $state<RunPhase>('idle');
   let summary = $state<RunSummary | null>(null);
   let running = $state(false);
@@ -123,46 +123,66 @@
   });
 </script>
 
-<div class="grid gap-6 lg:grid-cols-2">
-  <div class="min-w-0">
-    <div class="mb-3 flex items-center gap-1 border-b border-border">
+<div>
+  <div class="mb-3 flex items-center gap-1 border-b border-border">
+    <button
+      type="button"
+      class:list={[
+        '-mb-px border-b-2 px-4 py-2 text-sm font-semibold transition-colors',
+        tab === 'statement'
+          ? 'border-accent text-text'
+          : 'border-transparent text-text-secondary hover:text-text',
+      ]}
+      onclick={() => (tab = 'statement')}
+    >
+      Testo
+    </button>
+    {#if hasSolutions}
       <button
         type="button"
         class:list={[
           '-mb-px border-b-2 px-4 py-2 text-sm font-semibold transition-colors',
-          tab === 'statement'
+          tab === 'solutions'
             ? 'border-accent text-text'
             : 'border-transparent text-text-secondary hover:text-text',
         ]}
-        onclick={() => (tab = 'statement')}
+        onclick={() => (tab = 'solutions')}
       >
-        Testo
-      </button>
-      {#if hasSolutions}
-        <button
-          type="button"
-          class:list={[
-            '-mb-px border-b-2 px-4 py-2 text-sm font-semibold transition-colors',
-            tab === 'solutions'
-              ? 'border-accent text-text'
-              : 'border-transparent text-text-secondary hover:text-text',
-          ]}
-          onclick={() => (tab = 'solutions')}
+        Soluzioni
+        <span class="ml-1 rounded-full bg-bg-secondary px-1.5 py-0.5 text-[0.65rem] text-text-secondary"
+          >{problem.solutions.length}</span
         >
-          Soluzioni
-          <span class="ml-1 rounded-full bg-bg-secondary px-1.5 py-0.5 text-[0.65rem] text-text-secondary"
-            >{problem.solutions.length}</span
-          >
-        </button>
-      {/if}
-    </div>
+      </button>
+    {/if}
+    <button
+      type="button"
+      class:list={[
+        '-mb-px border-b-2 px-4 py-2 text-sm font-semibold transition-colors',
+        tab === 'submissions'
+          ? 'border-accent text-text'
+          : 'border-transparent text-text-secondary hover:text-text',
+      ]}
+      onclick={() => (tab = 'submissions')}
+    >
+      Sottomissioni
+    </button>
+  </div>
 
-    <article class="rounded-xl border border-border bg-surface p-6 sm:p-8">
-      {#if tab === 'statement'}
-        <div class="prose-judge">
-          {@html problem.statementHtml}
-        </div>
-      {:else}
+  <div class="min-w-0">
+    <article
+      class="rounded-xl border border-border bg-surface p-6 sm:p-8"
+      class:hidden={tab !== 'statement'}
+    >
+      <div class="prose-judge">
+        {@html problem.statementHtml}
+      </div>
+    </article>
+
+    {#if hasSolutions}
+      <article
+        class="rounded-xl border border-border bg-surface p-6 sm:p-8"
+        class:hidden={tab !== 'solutions'}
+      >
         <div class="space-y-8">
           {#each problem.solutions as solution, index (solution.slug)}
             <details open={index === 0} class="group">
@@ -178,66 +198,64 @@
             </details>
           {/each}
         </div>
-      {/if}
-    </article>
-  </div>
+      </article>
+    {/if}
 
-  <div class="min-w-0 lg:sticky lg:top-[calc(var(--nav-height)+1.5rem)] lg:self-start">
-    <section class="overflow-hidden rounded-xl border border-border bg-surface">
-      <header class="flex flex-wrap items-center justify-between gap-3 border-b border-border px-4 py-3">
-        <div>
-          <h2 class="text-sm font-bold">La tua soluzione</h2>
-          <p class="text-xs text-text-secondary">
-            {problem.mode === 'stdin'
-              ? 'Leggi input.txt · scrivi su stdout'
-              : `Implementa ${problem.entry ?? 'la funzione richiesta'}`}
-          </p>
-        </div>
-        <div class="flex items-center gap-2">
-          <button
-            type="button"
-            class="rounded-md border border-border px-3 py-1.5 text-xs font-semibold text-text-secondary transition-colors hover:bg-bg-secondary hover:text-text disabled:cursor-not-allowed disabled:opacity-50"
-            onclick={resetStub}
-            disabled={running}
-          >
-            Reimposta
-          </button>
-          <button
-            type="button"
-            class="inline-flex items-center gap-2 rounded-md bg-accent px-4 py-1.5 text-xs font-bold text-text-inverse transition-colors hover:bg-accent-hover disabled:cursor-not-allowed disabled:opacity-60"
-            onclick={() => void run()}
-            disabled={running}
-          >
-            {#if running}
-              <span class="size-2 animate-pulse rounded-full bg-current"></span>
-              Esecuzione…
-            {:else}
-              Esegui
+    <div class="space-y-4" class:hidden={tab !== 'submissions'}>
+      <section class="overflow-hidden rounded-xl border border-border bg-surface">
+        <header class="flex flex-wrap items-center justify-between gap-3 border-b border-border px-4 py-3">
+          <div>
+            <h2 class="text-sm font-bold">La tua soluzione</h2>
+            <p class="text-xs text-text-secondary">
+              {problem.mode === 'stdin'
+                ? 'Leggi input.txt · scrivi su stdout'
+                : `Implementa ${problem.entry ?? 'la funzione richiesta'}`}
+            </p>
+          </div>
+          <div class="flex items-center gap-2">
+            <button
+              type="button"
+              class="rounded-md border border-border px-3 py-1.5 text-xs font-semibold text-text-secondary transition-colors hover:bg-bg-secondary hover:text-text disabled:cursor-not-allowed disabled:opacity-50"
+              onclick={resetStub}
+              disabled={running}
+            >
+              Reimposta
+            </button>
+            <button
+              type="button"
+              class="inline-flex items-center gap-2 rounded-md bg-accent px-4 py-1.5 text-xs font-bold text-text-inverse transition-colors hover:bg-accent-hover disabled:cursor-not-allowed disabled:opacity-60"
+              onclick={() => void run()}
+              disabled={running}
+            >
+              {#if running}
+                <span class="size-2 animate-pulse rounded-full bg-current"></span>
+                Esecuzione…
+              {:else}
+                Esegui
+              {/if}
+            </button>
+          </div>
+        </header>
+
+        <CodeEditor
+          bind:value={code}
+          readOnly={running}
+          onRun={() => void run()}
+          class="h-[420px] sm:h-[520px] lg:h-[56vh] lg:max-h-[640px]"
+        />
+
+        <footer class="flex flex-wrap items-center justify-between gap-2 border-t border-border px-4 py-2 text-[0.7rem] text-text-secondary">
+          <span>Ctrl/Cmd + Enter per eseguire · il codice resta nel browser</span>
+          <span>
+            {#if saveState === 'saving'}
+              Salvataggio…
+            {:else if saveState === 'saved'}
+              Salvato
             {/if}
-          </button>
-        </div>
-      </header>
+          </span>
+        </footer>
+      </section>
 
-      <CodeEditor
-        bind:value={code}
-        readOnly={running}
-        onRun={() => void run()}
-        class="h-[380px] sm:h-[440px] lg:h-[46vh] lg:max-h-[560px]"
-      />
-
-      <footer class="flex flex-wrap items-center justify-between gap-2 border-t border-border px-4 py-2 text-[0.7rem] text-text-secondary">
-        <span>Ctrl/Cmd + Enter per eseguire · il codice resta nel browser</span>
-        <span>
-          {#if saveState === 'saving'}
-            Salvataggio…
-          {:else if saveState === 'saved'}
-            Salvato
-          {/if}
-        </span>
-      </footer>
-    </section>
-
-    <div class="mt-4">
       <ResultsPanel
         {problem}
         {phase}
