@@ -1,0 +1,2 @@
+input = ('radar',)
+output = True
