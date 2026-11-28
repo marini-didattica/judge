@@ -7,8 +7,8 @@ import { defineConfig } from 'astro/config';
 // Static site: every submission is graded in the browser with Pyodide.
 // There is no backend and no code ever leaves the student's machine.
 export default defineConfig({
-  // Update this when the judge gets its own deployment.
-  site: 'https://judge.didattica.mattia-marini.com',
+  // Matches the Cloudflare Pages project in .github/workflows/deploy.yml.
+  site: 'https://marini-didattica-judge.pages.dev',
   // Inline the small stylesheet so the first paint is always styled.
   build: {
     inlineStylesheets: 'always',

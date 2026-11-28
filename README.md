@@ -185,6 +185,11 @@ npm run build
 # publish dist/
 ```
 
+Pushing to `main` deploys automatically: `.github/workflows/deploy.yml` runs
+tests and the build, then uploads `dist/` to the `marini-didattica-judge`
+Pages project (<https://marini-didattica-judge.pages.dev>). It needs the
+`CLOUDFLARE_API_TOKEN` and `CLOUDFLARE_ACCOUNT_ID` repository secrets.
+
 `public/_headers` sets a long cache for `/pyodide/*`, `/fonts/*` and
 `/_astro/*`. No COOP/COEP headers are required.
 
