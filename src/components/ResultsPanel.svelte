@@ -102,7 +102,7 @@
       </span>
     {:else if summary}
       <span
-        class:list={[
+        class={[
           'inline-flex items-center gap-2 rounded-full border px-3 py-1 text-xs font-semibold',
           summary.maxScore > 0 && summary.score === summary.maxScore
             ? tone('accepted')
@@ -152,7 +152,7 @@
           <div class="overflow-hidden rounded-lg border border-border">
             {#if subtask.tests.length > 1 || !subtask.name.startsWith('Test ')}
               <div
-                class:list={[
+                class={[
                   'flex items-center justify-between gap-3 px-3 py-2 text-xs font-semibold',
                   subtask.passed ? 'bg-success/10 text-success' : 'bg-bg-secondary text-text-secondary',
                 ]}
@@ -171,14 +171,14 @@
                     aria-expanded={Boolean(expanded[test.name])}
                   >
                     <span
-                      class:list={[
+                      class={[
                         'inline-flex size-5 shrink-0 items-center justify-center rounded-full border text-[0.7rem] font-bold',
                         tone(test.verdict),
                       ]}
                       aria-hidden="true">{glyph(test.verdict)}</span
                     >
                     <span class="min-w-0 flex-1 truncate font-medium">Test {test.name}</span>
-                    <span class:list={['shrink-0 font-semibold', test.verdict === 'accepted' ? 'text-success' : test.verdict === 'skipped' ? 'text-text-secondary' : 'text-error']}>
+                    <span class={['shrink-0 font-semibold', test.verdict === 'accepted' ? 'text-success' : test.verdict === 'skipped' ? 'text-text-secondary' : 'text-error']}>
                       {verdictLabel(test.verdict)}
                     </span>
                     <span class="w-20 shrink-0 text-right text-text-secondary">{formatMs(test.timeMs)}</span>
