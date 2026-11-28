@@ -1,0 +1,22 @@
+---
+import { readFile } from 'node:fs/promises';
+import { join } from 'node:path';
+import matter from 'gray-matter';
+import PageLayout from '@/layouts/PageLayout.astro';
+import { renderMarkdown } from '@/lib/markdown';
+
+const source = await readFile(join(process.cwd(), 'content', 'guida.md'), 'utf8');
+const parsed = matter(source);
+const html = await renderMarkdown(parsed.content, '/');
+---
+
+<PageLayout
+  eyebrow="Per chi inizia"
+  title="Guida"
+  description="Come si usa il sito, passo per passo: dove sono i dati, cosa deve produrre il programma e come leggere i risultati."
+  class="max-w-4xl"
+>
+  <article class="prose-judge">
+    <Fragment set:html={html} />
+  </article>
+</PageLayout>
