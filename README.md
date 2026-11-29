@@ -191,6 +191,17 @@ tests and the build, then uploads `dist/` to the `marini-didattica-judge`
 Pages project (<https://marini-didattica-judge.pages.dev>). It needs the
 `CLOUDFLARE_API_TOKEN` and `CLOUDFLARE_ACCOUNT_ID` repository secrets.
 
+The Pages project must exist before the first deployment. Create it once from
+the Cloudflare dashboard or with:
+
+```bash
+npx wrangler pages project create marini-didattica-judge --production-branch=main
+```
+
+Cloudflare Pages serves new projects on `<project>.pages.dev`. To use a custom
+domain, add it in the Pages project settings and update `site` in
+`astro.config.mjs` to match it.
+
 `public/_headers` sets a long cache for `/pyodide/*`, `/fonts/*` and
 `/_astro/*`. No COOP/COEP headers are required.
 
