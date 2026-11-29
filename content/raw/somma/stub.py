@@ -3,7 +3,7 @@
 # Puoi iniziare così:
 #
 #   with open("input.txt") as f:
-#       dati = f.read()
+#       dati: str = f.read()
 #
 # Ricorda: la risposta va stampata con print().
 
