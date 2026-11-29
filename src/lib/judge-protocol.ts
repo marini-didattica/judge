@@ -28,6 +28,7 @@ export type WorkerInbound =
 export interface WorkerTestPayload {
   verdict: Exclude<Verdict, 'skipped'>;
   message?: string;
+  input?: string;
   stdout?: string;
   expectedStdout?: string;
   output?: string;

@@ -308,8 +308,10 @@ def __judge_run(payload_json):
         "timeMs": 0,
     }
     if mode == "stdin":
+        result["input"] = _truncate(program_stdin)
         result["expectedStdout"] = _truncate(expected_stdout)
     else:
+        result["input"] = _safe_repr(input_value)
         result["output"] = _safe_repr(output)
         result["expectedOutput"] = _safe_repr(expected_output)
     return json.dumps(result, ensure_ascii=False)

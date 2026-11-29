@@ -136,8 +136,8 @@ Apri la scheda **Sottomissioni**, scrivi il codice e premi **Esegui** (oppure
 perché il sito scarica Python: le successive sono più rapide.
 
 Sotto l'editor compare il pannello **Risultato** con un esito per ogni test.
-Clicca su un test per vedere il messaggio, quello che ha prodotto il tuo
-programma e il valore atteso.
+Clicca su un test per vedere il messaggio, l'input del test, quello che ha
+prodotto il tuo programma e il valore atteso.
 
 | Esito | Significato |
 | --- | --- |
@@ -150,8 +150,8 @@ programma e il valore atteso.
 
 I test sono raggruppati in **subtask**. Un subtask vale un punto solo se
 **tutti** i suoi test passano: non basta la media. Il punteggio in alto è
-`subtask superati / subtask totali`. I test non sono visibili: ti serve solo
-capire se la risposta è corretta.
+`subtask superati / subtask totali`. Gli input dei test non sono visibili prima
+dell'esecuzione: ti serve solo capire se la risposta è corretta.
 
 ## 6. Imparare a leggere gli errori
 

@@ -17,6 +17,7 @@ tokens, light/dark theme, rounded surfaces, accent colour).
   - **stdin / stdout**: mount `input.txt`, read it, print the answer;
   - **function**: implement a function and return the expected value.
 - Testcases grouped in subtasks (all-or-nothing scoring).
+- Per-test details show the testcase input, produced output and expected output.
 - Optional custom grader with access to input, stdout, return value and expected
   values.
 - Optional editorial-style solutions.

@@ -66,6 +66,23 @@ test('stdin mode mounts input.txt and exposes sys.stdin', () => {
   assert.equal(fromStdin.verdict, 'accepted');
 });
 
+test('each result reports the testcase input', () => {
+  const stdin = run({
+    mode: 'stdin',
+    source: 'print("ok")',
+    testSource: 'stdin = "3 7\\n"\nstdout = "ok\\n"',
+  });
+  assert.equal(stdin.input, '3 7\n');
+
+  const fn = run({
+    mode: 'function',
+    entry: 'f',
+    source: 'def f(x): return x',
+    testSource: 'input = ("a", 2)\noutput = "a"',
+  });
+  assert.equal(fn.input, "('a', 2)");
+});
+
 test('stdin mode reports wrong output', () => {
   const result = run({
     mode: 'stdin',

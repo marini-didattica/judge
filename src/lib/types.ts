@@ -61,6 +61,8 @@ export interface TestResult {
   timeMs: number;
   /** Short human-readable message (exception, grader note, ...). */
   message?: string;
+  /** Testcase input: stdin text or repr() of the function arguments. */
+  input?: string;
   /** Truncated stdout produced by the submission. */
   stdout?: string;
   /** Truncated expected stdout (stdin problems). */

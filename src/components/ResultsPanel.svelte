@@ -198,6 +198,14 @@
                       {#if test.memoryMb}
                         <p class="text-text-secondary">Heap Python: {test.memoryMb} MiB</p>
                       {/if}
+                      {#if test.input !== undefined}
+                        <div class="min-w-0">
+                          <p class="mb-1 font-semibold text-text-secondary">
+                            {problem.mode === 'stdin' ? 'input.txt' : 'input'}
+                          </p>
+                          <pre class="max-h-44 max-w-full overflow-auto whitespace-pre-wrap rounded-md border border-border bg-surface p-2 font-mono text-[0.7rem]">{pretty(test.input)}</pre>
+                        </div>
+                      {/if}
                       <div class="grid min-w-0 gap-3 sm:grid-cols-2">
                         {#if problem.mode === 'stdin'}
                           <div class="min-w-0">
