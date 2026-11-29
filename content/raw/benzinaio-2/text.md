@@ -63,6 +63,9 @@ litri a 1 euro (3 euro) per arrivare al km 10. Totale: 7 euro.
 
 - Pensa a quando conviene comprare: se poco più avanti c'è una stazione più
   economica, non serve riempire tutto il serbatoio.
+- Se ce ne sono più di una, fermati alla **prima** stazione più economica che
+  incontri, non a quella con il prezzo minimo in assoluto: comprare più del
+  necessario al prezzo attuale è uno spreco.
 - Se invece tutte le stazioni raggiungibili costano di più, conviene fare il
   pieno qui.
 - La destinazione può essere trattata come una stazione a prezzo 0.

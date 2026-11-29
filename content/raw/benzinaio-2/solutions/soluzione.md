@@ -24,9 +24,24 @@ invece nessuna stazione a portata è più economica, tutto il carburante che ci
 servirà prima di uscire dal raggio d'azione costa almeno `p` qui; comprarlo qui
 non può essere peggio che comprarlo altrove.
 
-Tra le stazioni più economiche a portata si sceglie la **prima** (la più vicina):
-è il prima possibile che possiamo approfittare di un prezzo più basso, quindi
-minimizziamo la quantità comprata al prezzo attuale.
+Tra le stazioni con prezzo **strettamente minore** di quello attuale e a
+portata, si sceglie la **prima** (la più vicina), non quella con il prezzo
+minimo in assoluto. Fermarsi alla prima stazione più economica è il prima
+possibile che possiamo approfittare di un prezzo più basso; comprare più del
+necessario al prezzo attuale per raggiungere una stazione ancora più economica
+sarebbe uno spreco.
+
+### Attenzione: non scegliere la stazione di prezzo minimo a portata
+
+Un errore comune è questo: “guardo tutte le stazioni raggiungibili e vado
+direttamente a quella che costa meno”. Non è ottimo, perché si salta una
+stazione che costa già meno di quella attuale.
+
+Esempio: alla stazione `A` il prezzo è `6`, hai `2` litri e l'autonomia è `3`.
+A distanza `2` c'è `B` con prezzo `2`, a distanza `3` c'è `C` con prezzo `1`.
+La stazione più economica a portata è `C`, ma conviene fermarsi a `B`: il
+carburante per arrivare a `C` si compra a `2` invece che a `6`. Andando
+direttamente a `C` si paga di più.
 
 ## Codice
 
@@ -91,6 +106,12 @@ def costo_minimo(distanza, autonomia, stazioni):
 Nel caso peggiore, per ogni stazione si cercano le stazioni successive: il
 tempo è `O(n^2)`. Con al massimo 2000 stazioni è più che sufficiente. La memoria
 extra è `O(n)` per la lista ordinata.
+
+Si può anche ottenere `O(n)`: basta precalcolare con uno **stack monotono** la
+prima stazione a destra con prezzo strettamente minore (il classico *next
+smaller element*). Se quella stazione è entro l'autonomia, allora è il primo
+rifornimento più economico raggiungibile; se è più lontana, non ce ne sono altri
+più economici a portata. Qui non serve, ma è un buon esercizio.
 
 ## Attenzione
 
