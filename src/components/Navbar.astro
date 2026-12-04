@@ -10,15 +10,10 @@ export interface NavLink {
 export interface Props {
   siteName: string;
   links?: NavLink[];
-  /** Optional entry shown to the right of the main links. */
-  action?: NavLink;
-  /** Small accent label shown next to the site name. */
-  badge?: string;
 }
 
-const { siteName, links = [], action, badge = 'Judge' } = Astro.props;
+const { siteName, links = [] } = Astro.props;
 const currentPath = Astro.url.pathname;
-const actionIsExternal = action ? isExternalHref(action.href) : false;
 
 function normalizePath(path: string): string {
   if (path === '/') return '/';
@@ -37,37 +32,45 @@ function isCurrent(href: string): boolean {
 }
 ---
 
-<header
-  class="sticky top-0 z-[var(--z-sticky)] h-[var(--nav-height)] border-b border-border bg-[var(--color-surface)] backdrop-blur-[12px]"
->
+<header class="sticky top-0 z-[var(--z-sticky)] h-[var(--nav-height)] border-b border-border bg-[var(--color-surface)] backdrop-blur-[12px]">
   <nav aria-label="Navigazione principale" class="h-full">
-    <div class="relative mx-auto flex h-full max-w-[80rem] items-center px-[var(--space-lg)]">
-      <a href={base} class="flex items-baseline gap-2 text-lg font-bold text-text no-underline">
-        {siteName}
-        <span
-          class="rounded-full border border-accent/30 bg-accent/10 px-2 py-0.5 text-[0.65rem] font-semibold uppercase tracking-wider text-accent"
-          >{badge}</span
-        >
-      </a>
+    <div class="relative mx-auto flex h-full max-w-[72rem] items-center px-[var(--space-lg)]">
+      <a href={base} class="text-lg font-bold text-text no-underline">{siteName}</a>
 
       {links.length > 0 && (
-        <ul
-          class="absolute inset-x-0 hidden list-none justify-center gap-[var(--space-md)] p-0 pointer-events-none md:flex"
-          role="list"
-        >
+        <ul class="absolute inset-x-0 hidden justify-center gap-[var(--space-md)] list-none p-0 pointer-events-none lg:flex" role="list">
           {links.map((link) => (
             <li class="pointer-events-auto">
               <a
                 href={link.href}
+                target={isExternalHref(link.href) ? '_blank' : undefined}
+                rel={isExternalHref(link.href) ? 'noopener noreferrer' : undefined}
+                data-astro-reload={isExternalHref(link.href) || undefined}
                 class:list={[
-                  'rounded-[var(--radius-lg)] px-3 py-1.5 text-sm font-medium text-text-secondary no-underline transition-all duration-200 ease-[cubic-bezier(0.4,0,0.2,1)] hover:bg-bg-secondary hover:text-text hover:shadow-(--shadow-sm)',
+                  'inline-flex items-center gap-1 text-sm font-medium text-text-secondary no-underline px-3 py-1.5 rounded-[var(--radius-lg)] transition-all duration-200 ease-[cubic-bezier(0.4,0,0.2,1)] hover:text-text hover:bg-bg-secondary hover:shadow-(--shadow-sm)',
                   {
-                    'bg-bg-secondary text-text shadow-(--shadow-sm)': isCurrent(link.href),
+                    'text-text bg-bg-secondary shadow-(--shadow-sm)': isCurrent(link.href),
                   },
                 ]}
                 aria-current={isCurrent(link.href) ? 'page' : undefined}
               >
                 {link.label}
+                {isExternalHref(link.href) && (
+                  <svg
+                    xmlns="http://www.w3.org/2000/svg"
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="currentColor"
+                    stroke-width="2"
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                    class="h-3.5 w-3.5 shrink-0"
+                    aria-hidden="true"
+                  >
+                    <path d="M7 17 17 7"></path>
+                    <path d="M7 7h10v10"></path>
+                  </svg>
+                )}
               </a>
             </li>
           ))}
@@ -75,39 +78,13 @@ function isCurrent(href: string): boolean {
       )}
 
       <div class="ml-auto flex items-center gap-[var(--space-sm)]">
-        {action && (
-          <a
-            href={action.href}
-            target={actionIsExternal ? '_blank' : undefined}
-            rel={actionIsExternal ? 'noopener noreferrer' : undefined}
-            data-astro-reload={actionIsExternal || undefined}
-            class="hidden items-center gap-1 rounded-[var(--radius-lg)] px-3 py-1.5 text-sm font-medium text-text-secondary no-underline transition-all duration-200 ease-[cubic-bezier(0.4,0,0.2,1)] hover:bg-bg-secondary hover:text-text hover:shadow-(--shadow-sm) md:inline-flex"
-          >
-            {action.label}
-            <svg
-              xmlns="http://www.w3.org/2000/svg"
-              viewBox="0 0 24 24"
-              fill="none"
-              stroke="currentColor"
-              stroke-width="2"
-              stroke-linecap="round"
-              stroke-linejoin="round"
-              class="h-3.5 w-3.5 shrink-0"
-              aria-hidden="true"
-            >
-              <path d="M7 17 17 7"></path>
-              <path d="M7 7h10v10"></path>
-            </svg>
-          </a>
-        )}
         <slot />
         {links.length > 0 && (
           <MobileNav
-            client:media="(max-width: 767.98px)"
+            client:media="(max-width: 1023.98px)"
             links={links}
             currentPath={currentPath}
             rootPath={base}
-            action={action}
           />
         )}
       </div>

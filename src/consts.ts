@@ -7,11 +7,10 @@ export const SITE_DESCRIPTION =
 /** Main didattica site. */
 export const MAIN_SITE_URL = 'https://didattica.mattia-marini.com/';
 
-/** Entry shown at the right of the navigation bar. */
-export const mainSiteLink = { href: MAIN_SITE_URL, label: 'Sito principale' };
-
 /** Navigation links shared by every page. */
 export const navLinks = [
   { href: withBase('/'), label: 'Problemi' },
   { href: withBase('/guida'), label: 'Guida' },
+  // External apps live at the end of the bar and open in a new tab.
+  { href: MAIN_SITE_URL, label: 'Sito principale' },
 ];
