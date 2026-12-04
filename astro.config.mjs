@@ -8,7 +8,7 @@ import { defineConfig } from 'astro/config';
 // There is no backend and no code ever leaves the student's machine.
 export default defineConfig({
   // Matches the Cloudflare Pages project in .github/workflows/deploy.yml.
-  site: 'https://marini-didattica-judge.pages.dev',
+  site: 'https://judge.didattica.mattia-marini.com',
   // Inline the small stylesheet so the first paint is always styled.
   build: {
     inlineStylesheets: 'always',

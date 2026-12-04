@@ -188,7 +188,7 @@ npm run build
 
 Pushing to `main` deploys automatically: `.github/workflows/deploy.yml` runs
 tests and the build, then uploads `dist/` to the `marini-didattica-judge`
-Pages project (<https://marini-didattica-judge.pages.dev>). It needs the
+Pages project (<https://judge.didattica.mattia-marini.com/>). It needs the
 `CLOUDFLARE_API_TOKEN` and `CLOUDFLARE_ACCOUNT_ID` repository secrets.
 
 The Pages project must exist before the first deployment. Create it once from
