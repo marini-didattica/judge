@@ -6,9 +6,10 @@
     onRun?: () => void;
     readOnly?: boolean;
     class?: string;
+    fontSize?: number;
   }
 
-  let { value = $bindable(''), onRun, readOnly = false, class: className = '' }: Props = $props();
+  let { value = $bindable(''), onRun, readOnly = false, class: className = '', fontSize = 14 }: Props = $props();
 
   let container: HTMLDivElement | undefined = $state();
   let editor = $state<import('monaco-editor/editor/editor.api').editor.IStandaloneCodeEditor | undefined>();
@@ -49,8 +50,8 @@
           automaticLayout: true,
           fontFamily: "'Fira Code', ui-monospace, 'Cascadia Code', Menlo, Consolas, monospace",
           fontLigatures: true,
-          fontSize: 14,
-          lineHeight: 22,
+          fontSize,
+          lineHeight: Math.round(fontSize * (22 / 14)),
           minimap: { enabled: false },
           scrollBeyondLastLine: false,
           smoothScrolling: true,
@@ -107,7 +108,11 @@
 
   $effect(() => {
     if (!editor || !mounted) return;
-    editor.updateOptions({ readOnly });
+    editor.updateOptions({
+      readOnly,
+      fontSize,
+      lineHeight: Math.round(fontSize * (22 / 14)),
+    });
   });
 </script>
 

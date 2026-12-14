@@ -1,6 +1,6 @@
 <script lang="ts">
   import { onDestroy, onMount, tick } from 'svelte';
-  import { BookOpenText, ChevronRight, Lightbulb, SquareTerminal } from '@lucide/svelte';
+  import { BookOpenText, ChevronRight, Lightbulb, Minus, Plus, SquareTerminal } from '@lucide/svelte';
   import CodeEditor from './CodeEditor.svelte';
   import ResultsPanel from './ResultsPanel.svelte';
   import { JudgeClient, type RunEvent, type RunPhase } from '../lib/judge-client';
@@ -23,8 +23,12 @@
   let { problem }: Props = $props();
 
   const storageKey = `judge:code:${problem.slug}`;
+  const fontSizeStorageKey = 'judge:editor:font-size';
+  const MIN_FONT_SIZE = 10;
+  const MAX_FONT_SIZE = 24;
 
   let code = $state('');
+  let editorFontSize = $state(14);
   let hydrated = $state(false);
   let tab = $state<Tab>('statement');
   let tablist: HTMLDivElement | undefined = $state();
@@ -166,9 +170,22 @@
     summary = null;
   }
 
+  function changeEditorFontSize(delta: number): void {
+    editorFontSize = Math.min(MAX_FONT_SIZE, Math.max(MIN_FONT_SIZE, editorFontSize + delta));
+    try {
+      localStorage.setItem(fontSizeStorageKey, String(editorFontSize));
+    } catch {
+      // Ignore storage failures in restricted browsing contexts.
+    }
+  }
+
   onMount(() => {
     try {
       code = localStorage.getItem(storageKey) ?? problem.stub;
+      const savedFontSize = Number.parseInt(localStorage.getItem(fontSizeStorageKey) ?? '', 10);
+      if (Number.isFinite(savedFontSize)) {
+        editorFontSize = Math.min(MAX_FONT_SIZE, Math.max(MIN_FONT_SIZE, savedFontSize));
+      }
     } catch {
       code = problem.stub;
     }
@@ -359,18 +376,44 @@
           bind:value={code}
           readOnly={running}
           onRun={() => void run()}
+          fontSize={editorFontSize}
           class="h-[420px] sm:h-[520px] lg:h-[56vh] lg:max-h-[640px]"
         />
 
         <footer class="flex flex-wrap items-center justify-between gap-2 border-t border-border px-4 py-2 text-[0.7rem] text-text-secondary">
           <span>Ctrl/Cmd + Enter per eseguire · il codice resta nel browser</span>
-          <span>
-            {#if saveState === 'saving'}
-              Salvataggio…
-            {:else if saveState === 'saved'}
-              Salvato
-            {/if}
-          </span>
+          <div class="flex items-center gap-3">
+            <span>
+              {#if saveState === 'saving'}
+                Salvataggio…
+              {:else if saveState === 'saved'}
+                Salvato
+              {/if}
+            </span>
+            <div class="flex items-center gap-1" role="group" aria-label="Dimensione testo editor">
+              <button
+                type="button"
+                class="flex size-6 cursor-pointer items-center justify-center rounded border border-border text-text-secondary transition-colors hover:bg-bg-secondary hover:text-text disabled:cursor-not-allowed disabled:opacity-40"
+                onclick={() => changeEditorFontSize(-1)}
+                disabled={editorFontSize <= MIN_FONT_SIZE}
+                aria-label="Riduci dimensione testo"
+                title="Riduci dimensione testo"
+              >
+                <Minus class="size-3.5" aria-hidden="true" />
+              </button>
+              <span class="min-w-7 text-center tabular-nums" aria-live="polite">{editorFontSize}px</span>
+              <button
+                type="button"
+                class="flex size-6 cursor-pointer items-center justify-center rounded border border-border text-text-secondary transition-colors hover:bg-bg-secondary hover:text-text disabled:cursor-not-allowed disabled:opacity-40"
+                onclick={() => changeEditorFontSize(1)}
+                disabled={editorFontSize >= MAX_FONT_SIZE}
+                aria-label="Aumenta dimensione testo"
+                title="Aumenta dimensione testo"
+              >
+                <Plus class="size-3.5" aria-hidden="true" />
+              </button>
+            </div>
+          </div>
         </footer>
       </section>
 
