@@ -229,9 +229,10 @@ old submissions keep their frozen score and are marked “Test precedenti” in
 the student history/profile and in the admin dashboard. No automatic rejudge
 is performed.
 
-The deploy workflow therefore needs a `CLOUDFLARE_API_TOKEN` with
-**Account → D1 → Edit** in addition to Pages Edit. If you prefer to run the
-sync manually:
+The deploy workflow uses `CLOUDFLARE_API_TOKEN` (Pages Edit) for Pages uploads
+and a separate `CLOUDFLARE_D1_API_TOKEN` secret with **Account → D1 → Edit**
+for the D1 sync step. Both are configured in the `judge` repository secrets,
+together with `CLOUDFLARE_ACCOUNT_ID`. If you prefer to run the sync manually:
 
 ```bash
 npx wrangler d1 execute marini-didattica-auth --remote --file=dist/d1-sync.sql
@@ -240,7 +241,8 @@ npx wrangler d1 execute marini-didattica-auth --remote --file=dist/d1-sync.sql
 Pushing to `main` deploys automatically: `.github/workflows/deploy.yml` runs
 tests and the build, then uploads `dist/` to the `marini-didattica-judge`
 Pages project (<https://judge.didattica.mattia-marini.com/>). It needs the
-`CLOUDFLARE_API_TOKEN` and `CLOUDFLARE_ACCOUNT_ID` repository secrets.
+`CLOUDFLARE_API_TOKEN` (Pages Edit), `CLOUDFLARE_D1_API_TOKEN`
+(Account → D1 → Edit) and `CLOUDFLARE_ACCOUNT_ID` repository secrets.
 
 The Pages project must exist before the first deployment. Create it once from
 the Cloudflare dashboard or with:
