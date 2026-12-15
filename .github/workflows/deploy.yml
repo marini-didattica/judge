@@ -48,3 +48,14 @@ jobs:
           accountId: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
           wranglerVersion: '4'
           command: pages deploy dist --project-name=marini-didattica-judge --branch=main
+
+      # Publish the generated problem catalog and student roster into the
+      # shared D1 database read by the admin dashboard. Requires the API token
+      # to have Account → D1 → Edit in addition to Pages Edit.
+      - name: Sync problem catalog to D1
+        uses: cloudflare/wrangler-action@v4
+        with:
+          apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          accountId: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          wranglerVersion: '4'
+          command: d1 execute marini-didattica-auth --remote --file=dist/d1-sync.sql --yes

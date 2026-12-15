@@ -210,6 +210,33 @@ npm run sync:roster -- ../materiale/content/students.json
 Re-run this whenever students or codes change, then commit the updated
 `roster.json`. Existing codes are used as login PINs without rotation.
 
+### Problem IDs, versions and D1 admin manifest
+
+Every problem has a required immutable `id` in `text.md` frontmatter. The URL
+`slug` can be changed safely later; submissions reference the `id`, not the
+slug. The build also computes a `version` hash from judging-relevant content
+(tests, grader, mode, entry, limits) and emits `dist/problems.json`.
+
+`npm run build` produces:
+
+- `dist/_worker.js` with the roster and catalog embedded;
+- `dist/d1-sync.sql` which upserts `problems` and `judge_students` into D1,
+  marks removed entries as archived, and is executed by the deploy workflow
+  (`d1 execute marini-didattica-auth --remote --file=dist/d1-sync.sql`).
+
+Submissions store `problem_id` and `problem_version`. When testcases change,
+old submissions keep their frozen score and are marked “Test precedenti” in
+the student history/profile and in the admin dashboard. No automatic rejudge
+is performed.
+
+The deploy workflow therefore needs a `CLOUDFLARE_API_TOKEN` with
+**Account → D1 → Edit** in addition to Pages Edit. If you prefer to run the
+sync manually:
+
+```bash
+npx wrangler d1 execute marini-didattica-auth --remote --file=dist/d1-sync.sql
+```
+
 Pushing to `main` deploys automatically: `.github/workflows/deploy.yml` runs
 tests and the build, then uploads `dist/` to the `marini-didattica-judge`
 Pages project (<https://judge.didattica.mattia-marini.com/>). It needs the
