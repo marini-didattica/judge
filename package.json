@@ -13,9 +13,10 @@
     "predev": "node scripts/setup-pyodide.mjs",
     "dev": "astro dev",
     "prebuild": "node scripts/setup-pyodide.mjs",
-    "build": "astro build",
+    "build": "astro build && node scripts/build-worker.mjs",
     "preview": "astro preview",
     "test": "node --test test/*.test.mjs",
+    "sync:roster": "node scripts/sync-roster.mjs",
     "astro": "astro"
   },
   "dependencies": {

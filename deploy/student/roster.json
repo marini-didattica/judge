@@ -1,0 +1,524 @@
+[
+	{
+		"slug": "agata-pretti",
+		"name": "Agata Pretti",
+		"className": "2C",
+		"lookup": "ba14420b7b8f8c6dbb19276c634ab27033f3686bc72c028bb2385fe0519f3fc0",
+		"salt": "lrklWZaumKE0qSd5hGpeBA",
+		"hash": "35nNlkEcs1JefOF44EGeYmj8UuaZEu8sblvK9rB_x2c",
+		"iterations": 25000
+	},
+	{
+		"slug": "alessandra-bonetti",
+		"name": "Alessandra Bonetti",
+		"className": "2C",
+		"lookup": "6dadca0add0f1821f2b9de6288cc3762022a5e203ab61d36d4f09b82473b74a8",
+		"salt": "zt_7Kn39J9RRHRE2ggaTWg",
+		"hash": "NtkcQTDIESoqAEKv0ISyeNGqw9O47LBBNzTq6RnTIaQ",
+		"iterations": 25000
+	},
+	{
+		"slug": "alessandro-battocletti",
+		"name": "Alessandro Battocletti",
+		"className": "2C",
+		"lookup": "1dae50128f85b38d65ed65420facedb89af03187386e0f1fd2158c4b92ff86de",
+		"salt": "IoaM_WkEXvcCFwwS1yljbw",
+		"hash": "09Ag7bOfnB7aTNGYnjZOpoaj8PKRCJLSrhkTbpjZlGg",
+		"iterations": 25000
+	},
+	{
+		"slug": "alessandro-massimo-laccona",
+		"name": "Alessandro Massimo Laccona",
+		"className": "1D",
+		"lookup": "11ff3a0092918985fc356e5e865c6b02cbeee5ffe70da1e11b6014189de930d3",
+		"salt": "K6y8q-gCJYMQzEmrrrHAQg",
+		"hash": "EMpql_6qemUcuB-DLHuRnOLa1BZ1mYKjivzcdPsJjnw",
+		"iterations": 25000
+	},
+	{
+		"slug": "alessio-orrico",
+		"name": "Alessio Orrico",
+		"className": "1C",
+		"lookup": "fed05223eb929fd530a7bafbf1121af8e42d491d64347d4981b00c1c7409f5ea",
+		"salt": "N6Bm6sXJjViJzjl5mOgf7w",
+		"hash": "yh31IBqHOam4XGEQGerLHDyx7vpvO-3UtOywxq-h7hA",
+		"iterations": 25000
+	},
+	{
+		"slug": "arturo-barbaro",
+		"name": "Arturo Barbaro",
+		"className": "1D",
+		"lookup": "d4423c6e4b08ba2be317c55dc17bdf1cb80debd22f6039caeed1ba20420ebd9e",
+		"salt": "TkZz0kMDRfFsI41SIsBpBw",
+		"hash": "kpjsMySGdoqapNE5pdlhxb1zpM915pqgZwKsf-wpHek",
+		"iterations": 25000
+	},
+	{
+		"slug": "aurora-valentinelli",
+		"name": "Aurora Valentinelli",
+		"className": "1D",
+		"lookup": "3878ed8e40b43dc4daafb5edba25d0823454e81201e10dd9f384d41749432f35",
+		"salt": "FL9-fsZILovBEBSqGK8AtA",
+		"hash": "mqwfquH74T0NiQzT0h-4-_R7_VRS3eXfYd77YeRzKvc",
+		"iterations": 25000
+	},
+	{
+		"slug": "benedetta-pellegrini",
+		"name": "Benedetta Pellegrini",
+		"className": "1D",
+		"lookup": "5cd71e54d4aebe9504335b575753008806fdd46a41d1b2549120fc65a6d32ad1",
+		"salt": "qcPv-Fi3hfauDM6mRtJecA",
+		"hash": "lImTb3wucuCCXxQitPfAbjRS1ew5YTdX0WjZ9cWhurk",
+		"iterations": 25000
+	},
+	{
+		"slug": "carlo-ferrari",
+		"name": "Carlo Ferrari",
+		"className": "2C",
+		"lookup": "35748e224959150f9fe576cc9ec884629a8aecb8b0eec9ad5f5b5aa129361b95",
+		"salt": "WdFcpXNY-hdbmklgUqqW-w",
+		"hash": "4zKbb6kdKSHqpjbopbn3zcSr19nCYy6NkM-sz_vEThU",
+		"iterations": 25000
+	},
+	{
+		"slug": "chris-lorenzoni",
+		"name": "Chris Lorenzoni",
+		"className": "1D",
+		"lookup": "8a4e697b22ddd5e1b885761a197e6836bdbe98a68761074e43ce310ed389498f",
+		"salt": "p4RcYbKWxfUCA9P4VoMu-w",
+		"hash": "2t8OWgsMHoncGDoE9QAGXb5OkOR6-cwSgvR4IqGeYH8",
+		"iterations": 25000
+	},
+	{
+		"slug": "cristian-grigore-grad",
+		"name": "Cristian Grigore Grad",
+		"className": "1C",
+		"lookup": "d00c14a64508f4af63bf45bdfedb92c891d88eedbef3f4537bd34c41766e41c2",
+		"salt": "AklEL7SW186roXuF38Akqw",
+		"hash": "QRUfM54fFvwSlrwQCmgLriNI7u1BUhv_ktLYvdIwt-c",
+		"iterations": 25000
+	},
+	{
+		"slug": "damian-dalpiaz",
+		"name": "Damian Dalpiaz",
+		"className": "1D",
+		"lookup": "cdc8521d5df192eeb1e6439913bdbca2877f2afd38229415d6b16ee5e3ff2e52",
+		"salt": "8k3pYD8-EE5Xnj-PaMeUHQ",
+		"hash": "AA-T0fFgx7Vr49yYIeRklgaWqxhMz6F-S3GethpOk04",
+		"iterations": 25000
+	},
+	{
+		"slug": "daniele-dal-savio",
+		"name": "Daniele Dal Savio",
+		"className": "2C",
+		"lookup": "59bf6e1bbbe46fb79f2eb2e205323fd78aa0a69809b83f26fbda24d12cfc6d06",
+		"salt": "ZZ0BC344-8mQv-txJ7NerA",
+		"hash": "IZySLFFTWprqxpQTrPqNv1a1J9BTXch_SyWBqdjeLTk",
+		"iterations": 25000
+	},
+	{
+		"slug": "davide-dagostin",
+		"name": "Davide Dagostin",
+		"className": "2C",
+		"lookup": "f1b3bd6492e66a138026b4eeca6678b58e7a0229ceacaa7e5f80a99f51f41e79",
+		"salt": "ULvJn046kPTJ_IMomQRqxQ",
+		"hash": "Mn7I8K2BdeBndZjBmoIwQIEpidt3UTlRF_aSf-BJ8LU",
+		"iterations": 25000
+	},
+	{
+		"slug": "davide-veronesi",
+		"name": "Davide Veronesi",
+		"className": "2C",
+		"lookup": "30a63ef61243744871bd986e70ccea8a1f08d01aaa40424d89acaffda219707c",
+		"salt": "_V1KsnogwNqcArrB8EQRng",
+		"hash": "3n19e_1XRVeOuTuwzz_Gha0pffjJSJ1MmJ1KgeXJEnI",
+		"iterations": 25000
+	},
+	{
+		"slug": "diego-larcher",
+		"name": "Diego Larcher",
+		"className": "1C",
+		"lookup": "9c4cc7e5b71fc13ebb563df2d333604f6d112df71792efcc6251df4140d15a9c",
+		"salt": "A-VEL_EZW556aDb2TzHMZw",
+		"hash": "3HVDOzOSYqXoFUAbbWM5C-awCPOj8zxfGk06m4ZLJNk",
+		"iterations": 25000
+	},
+	{
+		"slug": "diego-lorenzi",
+		"name": "Diego Lorenzi",
+		"className": "2C",
+		"lookup": "4e3cdce4e9b306af3ab445d8d54bb334729993cfdee663f53cdb52cfc7a772bc",
+		"salt": "So_aYUWMOS5HSU1gnsuJYg",
+		"hash": "anTPBTBcHAuMZEnhXsdwHcigU5qK64SQ4ZyfisHc6aY",
+		"iterations": 25000
+	},
+	{
+		"slug": "elif-midjaiti",
+		"name": "Elif Midjaiti",
+		"className": "1D",
+		"lookup": "244ca635558dadbc405c53f2ab8d7a7f30c238d73883cdaa6645266cfae4675d",
+		"salt": "Q-edUFCY4NiOJL_JfSuQPQ",
+		"hash": "uKHsH472TRAyc9k2-6I4ax3h17JhVFxt3jPfPK-FcvY",
+		"iterations": 25000
+	},
+	{
+		"slug": "emma-bertoldi",
+		"name": "Emma Bertoldi",
+		"className": "1C",
+		"lookup": "32b0727f8ef0d720fb62666c4711711b692386408502e77bdff8162dc0708750",
+		"salt": "vR-x96mwAoWd38ZIM66pfw",
+		"hash": "i7DBfKyXYXdkkSr1qrVfVYWV4AQuhQ7swW3aSopXmoY",
+		"iterations": 25000
+	},
+	{
+		"slug": "federico-branz",
+		"name": "Federico Branz",
+		"className": "1D",
+		"lookup": "9dafa0164356e9898f1069ae6810e6ac4f51f0ff1aec10e8ffb98d0a3bcf27c5",
+		"salt": "X-Iikf0Ip-S0-vdTrOlYVg",
+		"hash": "iIArA03rzP3pnQf4txIdmf-kqbx2gDeh7jgzal2XknA",
+		"iterations": 25000
+	},
+	{
+		"slug": "federico-fantelli",
+		"name": "Federico Fantelli",
+		"className": "1C",
+		"lookup": "ac02e6a07617a690cfe4c1153c040e52649f4fc7085e01a818eea6617bf13569",
+		"salt": "sZ9cpwkEPXPaErhPfSRvPg",
+		"hash": "hhs2G_J3AGof8L4pwCkf17vvBUdQYV9dsUb5tLKWEuQ",
+		"iterations": 25000
+	},
+	{
+		"slug": "filippo-visintainer",
+		"name": "Filippo Visintainer",
+		"className": "2C",
+		"lookup": "faaa2593764d4b2efa03e2f5e918136fe788909875588d08a958bb02c06d0c86",
+		"salt": "lLH2tq25uAs6eHmKC-yJaA",
+		"hash": "JNF5aw3cbiefhalkMms_CnbRAPPi7N9ntBzg2SI2eNs",
+		"iterations": 25000
+	},
+	{
+		"slug": "florian-bertolini",
+		"name": "Florian Bertolini",
+		"className": "1D",
+		"lookup": "a47c06f3c045fe4c7f4744019b31329ef7709ca9dea653e30e68f0c2a33f7326",
+		"salt": "ZmCUI9UjNBFS4frXX3bXFQ",
+		"hash": "O1wCruajgePpCe1fpDqwMotOmx3gMb0iIDsBlUV23qI",
+		"iterations": 25000
+	},
+	{
+		"slug": "francesco-pilloni",
+		"name": "Francesco Pilloni",
+		"className": "2C",
+		"lookup": "558e90bddb65192bfb9fd8a913d6539f2bbfe4f1b23857086feb5c25e35a4678",
+		"salt": "2q8eh0hE-k4VqPXOH-pz2A",
+		"hash": "MViwKxQ5fKuFVPvp3jey2NbijFEVrcWcPvmdYGUMi6o",
+		"iterations": 25000
+	},
+	{
+		"slug": "francesco-pizzolla",
+		"name": "Francesco Pizzolla",
+		"className": "1C",
+		"lookup": "14366bcff81c9420ad09b0649ead9f0d0e1f6e0c13d9152e25cb289ba5662e79",
+		"salt": "drHcK57NeXJ2ZZ42EeSljw",
+		"hash": "-GivKAwhkcgKaE8nk9o63YABdC8sj_1yv4JHXijTunI",
+		"iterations": 25000
+	},
+	{
+		"slug": "gabriel-mesttchian",
+		"name": "Gabriel Mesttchian",
+		"className": "1D",
+		"lookup": "a95499f8c930b3c07610bf22da11048a58dd7c4772a66d63ec89c3193206ca2d",
+		"salt": "O6kyEsT3z9maK8XNso_9fQ",
+		"hash": "VvWS7KQjkNO5NExvpq188bFn9b4kM-Vn153MwrR36no",
+		"iterations": 25000
+	},
+	{
+		"slug": "gabriele-campi",
+		"name": "Gabriele Campi",
+		"className": "1D",
+		"lookup": "52a63bcdd9f75b664623cf278aeaab44d7ca80bdc2c6a93c136121c9deb828ab",
+		"salt": "1H0onSeLZ98hcAZZwZMEQg",
+		"hash": "7YA29flCAT-Mui3RAz6KFMD5fN6gPsLxS-5JcSsWXdc",
+		"iterations": 25000
+	},
+	{
+		"slug": "gabriele-zuech",
+		"name": "Gabriele Zuech",
+		"className": "2C",
+		"lookup": "5ff777dd41e11cb55dc5fce94b9f810d5da27dec4c348f1ddb760e81b779b387",
+		"salt": "fkvn8GZkX88tWy3lM6OPYg",
+		"hash": "kjBQyolLJEKKMZmjvAG6rJZvvA6RYU0W4tROxv06sOQ",
+		"iterations": 25000
+	},
+	{
+		"slug": "gemma-penasa",
+		"name": "Gemma Penasa",
+		"className": "2C",
+		"lookup": "ee0e28c46eb6de974f61492ea4ec1b6a00aedbd2c313fbf13a9dc5f03f46a5af",
+		"salt": "hM2J7xenUVlVT5qj3XfjyA",
+		"hash": "XxW8QopMhpBaY7PNrxFSU2m80NaK3D5MGQXTrYzDS8I",
+		"iterations": 25000
+	},
+	{
+		"slug": "gianluca-perazzolli",
+		"name": "Gianluca Perazzolli",
+		"className": "2C",
+		"lookup": "6efbca9e812a41b7d17afe416fe88846ef98aa36d66b14e5e65f8ebbcf90b089",
+		"salt": "BJ3n2X_d3921hP0Gcb_Vyg",
+		"hash": "z0Fk8WWjA4LVu2JY-aFDHFl1YrJzB-LcUHS7BCHVai4",
+		"iterations": 25000
+	},
+	{
+		"slug": "giovanni-zambelli",
+		"name": "Giovanni Zambelli",
+		"className": "2C",
+		"lookup": "ed76676c11d0c9d2195e1ec504e692382b2100de7fc34c7e9b21451c3fa64721",
+		"salt": "L0HhaJJZfFN4q98XM5lSjA",
+		"hash": "cIaEzCjtPmlh3ffVifaFTSlOi5_WCHCA89xh7f-rp6U",
+		"iterations": 25000
+	},
+	{
+		"slug": "giulia-inama",
+		"name": "Giulia Inama",
+		"className": "1C",
+		"lookup": "3eae1a2826e790ae63075be8db69cc15b1c547aa907374cf79f18299cb6cb30f",
+		"salt": "dYHokN8A6UO2qtFQ3ZcIhQ",
+		"hash": "7f0W5n_fQVrzCp5lQX_BEz3BgSAaE7yy-O8mkcXVo8c",
+		"iterations": 25000
+	},
+	{
+		"slug": "greta-telini",
+		"name": "Greta Telini",
+		"className": "1C",
+		"lookup": "17c16075a3e9286972c39696ff3b5b3591112d0e8fcfef8a794df596e3eff382",
+		"salt": "heA1giN8XLAkqrn1Cl99zQ",
+		"hash": "dt-DIux5PLxKjwPafG51Sb681P_MbC8Rqms2qy3b9kY",
+		"iterations": 25000
+	},
+	{
+		"slug": "isabella-fox",
+		"name": "Isabella Fox",
+		"className": "1C",
+		"lookup": "847c6a8bcebaa82bfbf9342de946e65fbd1356062cd1336c6d365f6221d31cf1",
+		"salt": "qGmJqPWlYIjmjrBZ5c6CNA",
+		"hash": "iIQCeJ7ZaGa3Mmr_xad7omPUUT-RLNaYdkGCfr2dh4E",
+		"iterations": 25000
+	},
+	{
+		"slug": "laura-moscon",
+		"name": "Laura Moscon",
+		"className": "2C",
+		"lookup": "46638c43d459e3d3075b295f12e4f5cdea2513616528d65359354ca8f2e6f6ea",
+		"salt": "Kg_-YhNORJXJ1N6322omaw",
+		"hash": "Yv5LUqKeJsiVC_Q9xq_7v7VdCnxIFWTOVPCBIiUfP2Y",
+		"iterations": 25000
+	},
+	{
+		"slug": "leonard-ymeraj",
+		"name": "Leonard Ymeraj",
+		"className": "1C",
+		"lookup": "7a3c83c9018611bea9aa10584b616a0383b627a7a24ab25b0d94bd5e3591b823",
+		"salt": "91UkQ2ah0i6lxjJXZFJsMA",
+		"hash": "rTiiZiDwW8tUG_hhvv8Gej5rPzGgALaW2vWW8OjPX_o",
+		"iterations": 25000
+	},
+	{
+		"slug": "lorenzo-angeli",
+		"name": "Lorenzo Angeli",
+		"className": "1D",
+		"lookup": "5968aece39dc8be1143dde479b42720ded9eecfd5934f7b69d678ce493ddd040",
+		"salt": "LSUnQ2QNqChUH43rLpl28Q",
+		"hash": "8o2fhUjK8koLBOggftqZSF_SfoD6wpr9T1aB7xHSnqI",
+		"iterations": 25000
+	},
+	{
+		"slug": "lorenzo-quatrale",
+		"name": "Lorenzo Quatrale",
+		"className": "1D",
+		"lookup": "58bca95953c67e56d363414000b383360eb90d50250d1093d1adb09f114bcce8",
+		"salt": "NFdoxqPWFdZ5s992ybEJOg",
+		"hash": "39pGrfSidGCzf0tjADVLSsRteId-aeDAeAJe1fqrKyc",
+		"iterations": 25000
+	},
+	{
+		"slug": "lorenzo-rizzi",
+		"name": "Lorenzo Rizzi",
+		"className": "1C",
+		"lookup": "1dab5ed267ea09b67b0ab7aa45bacbbbe6a52fe5be2daca0783a1e9e22c8f5fa",
+		"salt": "hJd6Zs5LkF9HGJO8NsBCLw",
+		"hash": "nn0d7xE05ESSQrN9dCwR5SGgK-oka6ueDQ1rECoUCcs",
+		"iterations": 25000
+	},
+	{
+		"slug": "luca-redolfi",
+		"name": "Luca Redolfi",
+		"className": "RIPETIZIONI",
+		"lookup": "a5aa011d4a33bac33ec2af91087b4a729851a0b41c4f94fea4c8fb19e40c51a7",
+		"salt": "IWIg1ZZkYp5YgnKx0gKMSQ",
+		"hash": "JkDMA8D-yejHadQrKQmUsiGEbVqzWBvG8k5r9zj8_x0",
+		"iterations": 25000
+	},
+	{
+		"slug": "luca-valentini",
+		"name": "Luca Valentini",
+		"className": "1C",
+		"lookup": "7dab718c215e399677046a85454ef1d6e28aab0d2b963809b453949de25ba31f",
+		"salt": "O8W5IR-47EXlmwc6No7Dyw",
+		"hash": "V7BVxENnCJnIHtPfh1G-bKxE_37HnPQrSN4R-7PB7W0",
+		"iterations": 25000
+	},
+	{
+		"slug": "martin-bruni",
+		"name": "Martin Bruni",
+		"className": "1C",
+		"lookup": "5c204f71135207f79f4c565c1cdf52beb7702e2dabba0edfa2671d6e60a3a2bb",
+		"salt": "8t9hiuUxQ20eG2MxPLH7aQ",
+		"hash": "6GTbBSpo47AAGBOJCTRi12LrVxb2Ii5xA1oGenH-lrg",
+		"iterations": 25000
+	},
+	{
+		"slug": "martin-caserotti",
+		"name": "Martin Caserotti",
+		"className": "1C",
+		"lookup": "3f1668141da0ba8908baab039640d597e07bc1fb2f09e57442822dafe8db13d1",
+		"salt": "GCv785XXTzPDa1EU1WbsXA",
+		"hash": "zTnVqYqAH8lRe8m0SwoDS3abL8MU808ZJMq0n4rPliA",
+		"iterations": 25000
+	},
+	{
+		"slug": "martino-rosati",
+		"name": "Martino Rosati",
+		"className": "1D",
+		"lookup": "f34bb955f4798b7a93c1f356a902474ac5e8eec3619a09519d09e55dec7e23af",
+		"salt": "o2sSrCe-wakX4sH1cURDZA",
+		"hash": "Vzfyp4cH1fH6iGTckpDHjtJvp6YqCnzUbIrNJfSJQHY",
+		"iterations": 25000
+	},
+	{
+		"slug": "matei-pupez",
+		"name": "Matei Pupez",
+		"className": "1D",
+		"lookup": "da3fab4e0311da67d0d9d727c3a48aacc2e3a4a2e80caa73d456218739c9c06a",
+		"salt": "yPvMrBtdt97gDpUFWjsl6Q",
+		"hash": "hZ1fs17_kXpMCBPnVbLYV1AfJm5i3qf5Sta4R3sZ9VI",
+		"iterations": 25000
+	},
+	{
+		"slug": "milena-fondriest",
+		"name": "Milena Fondriest",
+		"className": "1D",
+		"lookup": "7b76b7f98c067a2f7f0e09d5025eab6672913e92b12952185be8e84a9b7fb78d",
+		"salt": "5y0fPWrkwpBQ4TDWl92zVQ",
+		"hash": "rZO3_dFu5o2UYf__RwWFQmTr2558G0-tm1nMxy4dFMw",
+		"iterations": 25000
+	},
+	{
+		"slug": "milena-sesureac",
+		"name": "Milena Sesureac",
+		"className": "2C",
+		"lookup": "007500609139d52a4f77126a23542d7ba691d16ffc4f6835322b635401b32277",
+		"salt": "LpE3OquL0Ce1TGrVVTqZXg",
+		"hash": "TJGMd8FYLxtjTm3gxoAXkrzzq_9OxSmcmsqQsF2ZQ7U",
+		"iterations": 25000
+	},
+	{
+		"slug": "nicolo-melis",
+		"name": "Nicolò Melis",
+		"className": "1C",
+		"lookup": "800ff0f28aefb14b2ff4b8ee014bb63bfaf1d4c8678e9105e69e0958bd8eed03",
+		"salt": "4wv4HpGpxZ4IcjLdM-0iiQ",
+		"hash": "I4HAdzyn7xr8hZg-lKwpa0livj1k_qugkI5dD18T2g0",
+		"iterations": 25000
+	},
+	{
+		"slug": "nicolo-mezzena",
+		"name": "Nicolò Mezzena",
+		"className": "2C",
+		"lookup": "ad6d24d58b74e30d373640a403a4d58d7535ace21e2648a935eef27ae461c708",
+		"salt": "1CjSnJbwR_027sjMUJIjng",
+		"hash": "8GLWANoMeefAHnuyYCOMRAYsA1cCY2iP5bceTZmeX_k",
+		"iterations": 25000
+	},
+	{
+		"slug": "renato-filippi",
+		"name": "Renato Filippi",
+		"className": "2C",
+		"lookup": "3cceea8debb94af0b4ca39e49e26976a2569cd76df6fc3942aa8949c44e852d9",
+		"salt": "Nh_uyH7b5V15EtSo7bm2cQ",
+		"hash": "Qp3cJrwPFAK2OUQqLPpTus1bcHNPaIyCyCTLPVZAUWg",
+		"iterations": 25000
+	},
+	{
+		"slug": "riccardo-melis",
+		"name": "Riccardo Melis",
+		"className": "1D",
+		"lookup": "284a8fdc3c1bee6c909fcb634a2729e175e40cdf07f494501a6546007a94c38a",
+		"salt": "gOVFAFSwhOPMtqeqHHqgYw",
+		"hash": "DEHr3BOom7koPJ6AfT3ke-TNAK4SPsGCrgU7joBwf3I",
+		"iterations": 25000
+	},
+	{
+		"slug": "riccardo-vurchio",
+		"name": "Riccardo Vurchio",
+		"className": "2C",
+		"lookup": "0192ef1836bd7db4fa3eeeca8bd39d5ce8e0798c3908d1490355789940e7ceb9",
+		"salt": "nRGAtQMRg0wcSsQj1LQNzg",
+		"hash": "vBvY8LFEiSt5O-KDjA2kukZu2fhwwKO0a5DA2A7wH60",
+		"iterations": 25000
+	},
+	{
+		"slug": "sara-maria-docuz",
+		"name": "Sara Maria Docuz",
+		"className": "1D",
+		"lookup": "318892a8bf2c33e8477b1655b0c73269638b2dcbb5ef64ffbdfcc81cdfa4f4a8",
+		"salt": "6kVxbGWu1uv_oyQBLAaSfQ",
+		"hash": "nQvwV7jneOT6G00iKIfaABKDqrefk-C8DRjFNbO2t_w",
+		"iterations": 25000
+	},
+	{
+		"slug": "sara-zaninetti",
+		"name": "Sara Zaninetti",
+		"className": "1C",
+		"lookup": "93fe98125e7e2d9a2935bdbc63388c47f9106b2dc9c07929f996582e7691d1d6",
+		"salt": "655U9W5z58TXLDsjL4eMdA",
+		"hash": "YuuJmVxgeWXVHI6okUH6_pnBzYSnsa8CCkjJniZ9zA0",
+		"iterations": 25000
+	},
+	{
+		"slug": "sofia-bottea",
+		"name": "Sofia Bottea",
+		"className": "1C",
+		"lookup": "92db04d685de33530771ada761f88a18e1c06069e587b4c3a2bd5420fb7b55a5",
+		"salt": "UEELhR4MITrVNHUMhLGTrw",
+		"hash": "gYUcmaDXeCtpqjqQkFQ9rP6gqqd4tHMNUI1UPT9u1tA",
+		"iterations": 25000
+	},
+	{
+		"slug": "stefano-malanotti",
+		"name": "Stefano Malanotti",
+		"className": "1D",
+		"lookup": "564271cbc1b4dd0c2e2164d5235941bbcba4c56ec8072eefb04fceb152812084",
+		"salt": "9Pl1D5t6kL-kZTHsp_mEJw",
+		"hash": "Gczc7w1bF_gpgE41fLWyA3sMpV0DpYGkel1Cb_2pD3g",
+		"iterations": 25000
+	},
+	{
+		"slug": "stella-panizza",
+		"name": "Stella Panizza",
+		"className": "2C",
+		"lookup": "068268e2beb58cbed84670aac263fe5c5d80d297c9ea64ca92540bcf0c3c4ef9",
+		"salt": "ptk73PPZTzHRMkgOr2GFAg",
+		"hash": "TtuYehJkShTxdOm6Ne8VOmc-7-8saLki4DapPZiEyQE",
+		"iterations": 25000
+	},
+	{
+		"slug": "thomas-ferrari",
+		"name": "Thomas Ferrari",
+		"className": "1C",
+		"lookup": "248342ee3a6b657c3fde0d14579d3d3eacd7d923320873280315fc4ddd860994",
+		"salt": "O2pRCVCj4Q5pVpKjdz-tZg",
+		"hash": "b-wPx3UvymKKTgkG-4rVqHJEUXZFHaTw5Erry4B_5xY",
+		"iterations": 25000
+	}
+]
