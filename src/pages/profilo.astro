@@ -1,0 +1,13 @@
+---
+import PageLayout from '@/layouts/PageLayout.astro';
+import ProfileStats from '@/components/ProfileStats.svelte';
+---
+
+<PageLayout
+  title="Profilo"
+  eyebrow="Area personale"
+  description="I tuoi progressi e i migliori punteggi ottenuti nei problemi."
+  class="max-w-4xl"
+>
+  <ProfileStats client:load />
+</PageLayout>

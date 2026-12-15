@@ -3,7 +3,7 @@ import GuestBanner from '@/components/GuestBanner.svelte';
 import Navbar from '@/components/Navbar.astro';
 import ThemeToggle from '@/components/ThemeToggle.svelte';
 import UserMenu from '@/components/UserMenu.svelte';
-import { SITE_NAME, navLinks } from '@/consts';
+import { MAIN_SITE_URL, SITE_NAME, navLinks, siteLinks } from '@/consts';
 import BaseLayout from '@/layouts/BaseLayout.astro';
 import { cn } from '@/utils/cn';
 
@@ -37,9 +37,14 @@ const {
 
 <BaseLayout title={documentTitle} description={description}>
   <Fragment slot="header">
-    <Navbar siteName={SITE_NAME} links={navLinks}>
-      <ThemeToggle client:load />
+    <Navbar
+      siteName={SITE_NAME}
+      homeHref={MAIN_SITE_URL}
+      sections={navLinks}
+      siteLinks={siteLinks}
+    >
       {showAuth && <UserMenu client:load />}
+      <ThemeToggle client:load />
     </Navbar>
     {showAuth && <GuestBanner client:load />}
   </Fragment>
