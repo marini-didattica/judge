@@ -3,7 +3,9 @@
   import { BookOpenText, ChevronRight, Lightbulb, Minus, Plus, SquareTerminal } from '@lucide/svelte';
   import CodeEditor from './CodeEditor.svelte';
   import ResultsPanel from './ResultsPanel.svelte';
+  import SubmissionHistory from './SubmissionHistory.svelte';
   import { JudgeClient, type RunEvent, type RunPhase } from '../lib/judge-client';
+  import { loadProfile, saveSubmission } from '../lib/session.svelte';
   import type { ProblemData, RunSummary } from '../lib/types';
   import { withBase } from '../utils/base';
 
@@ -38,6 +40,7 @@
   let saveState = $state<'saved' | 'saving' | ''>('');
   let currentTest = $state('');
   let completed = $state(0);
+  let historyKey = $state(0);
   let judge: JudgeClient | undefined;
   let warmupHandle: ReturnType<typeof setTimeout> | undefined;
 
@@ -151,9 +154,22 @@
     completed = 0;
     currentTest = '';
     phase = 'compiling';
+    const submittedCode = code;
     try {
-      const result = await judge.run(problem, code, handleEvent);
+      const result = await judge.run(problem, submittedCode, handleEvent);
       summary = result;
+      const saved = await saveSubmission({
+        problemSlug: problem.slug,
+        problemTitle: problem.title,
+        code: submittedCode,
+        score: result.score,
+        maxScore: result.maxScore,
+        passed: result.passed,
+        total: result.total,
+        durationMs: result.durationMs,
+        compileError: result.compileError ?? null,
+      });
+      if (saved) historyKey += 1;
     } finally {
       running = false;
       phase = 'finished';
@@ -180,6 +196,7 @@
   }
 
   onMount(() => {
+    void loadProfile();
     try {
       code = localStorage.getItem(storageKey) ?? problem.stub;
       const savedFontSize = Number.parseInt(localStorage.getItem(fontSizeStorageKey) ?? '', 10);
@@ -381,7 +398,7 @@
         />
 
         <footer class="flex flex-wrap items-center justify-between gap-2 border-t border-border px-4 py-2 text-[0.7rem] text-text-secondary">
-          <span>Ctrl/Cmd + Enter per eseguire · il codice resta nel browser</span>
+          <span>Ctrl/Cmd + Enter per eseguire</span>
           <div class="flex items-center gap-3">
             <span>
               {#if saveState === 'saving'}
@@ -427,6 +444,11 @@
       />
     </div>
   </div>
+
+  <SubmissionHistory
+    problem={{ slug: problem.slug, title: problem.title }}
+    refreshKey={historyKey}
+  />
 
   {#if surrenderOpen}
     <div
