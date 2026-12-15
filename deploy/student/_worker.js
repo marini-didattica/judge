@@ -16,6 +16,7 @@
  */
 
 const COOKIE_NAME = '__Host-judge_session';
+const HINT_COOKIE_NAME = '__Secure-judge_hint';
 const SESSION_SECONDS = 30 * 24 * 60 * 60;
 const GUEST_SESSION_SECONDS = 30 * 24 * 60 * 60;
 const LOGIN_PATH = '/accedi/';
@@ -189,6 +190,14 @@ function sessionCookie(token, maxAge) {
   return `${COOKIE_NAME}=${token}; Path=/; HttpOnly; Secure; SameSite=Lax; Max-Age=${maxAge}`;
 }
 
+/** Non-secret display hint so the navbar renders before its fetch completes. */
+function hintCookie(student, maxAge) {
+  const value = student
+    ? encodeURIComponent(JSON.stringify({ slug: student.slug, name: student.name }))
+    : '';
+  return `${HINT_COOKIE_NAME}=${value}; Path=/; Secure; SameSite=Lax; Max-Age=${maxAge}`;
+}
+
 function securedHeaders(extra = {}) {
   return {
     'Cache-Control': 'no-store',
@@ -225,10 +234,17 @@ function withPrivateHeaders(response) {
 }
 
 function redirect(location, extra = {}) {
-  return new Response(null, {
-    status: 303,
-    headers: securedHeaders({ Location: location, ...extra }),
-  });
+  const headers = new Headers(securedHeaders({ Location: location }));
+
+  for (const [name, value] of Object.entries(extra)) {
+    if (Array.isArray(value)) {
+      for (const item of value) headers.append(name, item);
+    } else {
+      headers.set(name, value);
+    }
+  }
+
+  return new Response(null, { status: 303, headers });
 }
 
 function methodNotAllowed(allow) {
@@ -824,7 +840,10 @@ export function createJudgeWorker(roster = BUILD_ROSTER, catalog = BUILD_CATALOG
           });
 
           return redirect(resolveNext(next), {
-            'Set-Cookie': sessionCookie(token, SESSION_SECONDS),
+            'Set-Cookie': [
+              sessionCookie(token, SESSION_SECONDS),
+              hintCookie({ slug: student.slug, name: student.name ?? student.slug }, SESSION_SECONDS),
+            ],
           });
         }
 
@@ -851,7 +870,10 @@ export function createJudgeWorker(roster = BUILD_ROSTER, catalog = BUILD_CATALOG
           });
 
           return redirect(resolveNext(next), {
-            'Set-Cookie': sessionCookie(token, GUEST_SESSION_SECONDS),
+            'Set-Cookie': [
+              sessionCookie(token, GUEST_SESSION_SECONDS),
+              hintCookie(null, 0),
+            ],
           });
         }
 
@@ -864,7 +886,7 @@ export function createJudgeWorker(roster = BUILD_ROSTER, catalog = BUILD_CATALOG
           }
 
           return redirect(LOGIN_PATH, {
-            'Set-Cookie': sessionCookie('', 0),
+            'Set-Cookie': [sessionCookie('', 0), hintCookie(null, 0)],
           });
         }
 

@@ -2,7 +2,7 @@
 import GuestBanner from '@/components/GuestBanner.svelte';
 import Navbar from '@/components/Navbar.astro';
 import ThemeToggle from '@/components/ThemeToggle.svelte';
-import UserMenu from '@/components/UserMenu.svelte';
+import UserMenu from '@/components/UserMenu.astro';
 import { MAIN_SITE_URL, SITE_NAME, navLinks, siteLinks } from '@/consts';
 import BaseLayout from '@/layouts/BaseLayout.astro';
 import { cn } from '@/utils/cn';
@@ -43,7 +43,7 @@ const {
       sections={navLinks}
       siteLinks={siteLinks}
     >
-      {showAuth && <UserMenu client:load />}
+      {showAuth && <UserMenu />}
       <ThemeToggle client:load />
     </Navbar>
     {showAuth && <GuestBanner client:load />}
