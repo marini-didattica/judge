@@ -1,6 +1,8 @@
 ---
+import GuestBanner from '@/components/GuestBanner.svelte';
 import Navbar from '@/components/Navbar.astro';
 import ThemeToggle from '@/components/ThemeToggle.svelte';
+import UserMenu from '@/components/UserMenu.svelte';
 import { SITE_NAME, navLinks } from '@/consts';
 import BaseLayout from '@/layouts/BaseLayout.astro';
 import { cn } from '@/utils/cn';
@@ -18,6 +20,8 @@ export interface Props {
   class?: string;
   /** Set to false to hide the page header (used by the problem workspace). */
   showHeader?: boolean;
+  /** Show the student menu and guest banner (hidden on the login page). */
+  showAuth?: boolean;
 }
 
 const {
@@ -27,13 +31,18 @@ const {
   eyebrow,
   class: className,
   showHeader = true,
+  showAuth = true,
 } = Astro.props;
 ---
 
 <BaseLayout title={documentTitle} description={description}>
-  <Navbar slot="header" siteName={SITE_NAME} links={navLinks}>
-    <ThemeToggle client:load />
-  </Navbar>
+  <Fragment slot="header">
+    <Navbar siteName={SITE_NAME} links={navLinks}>
+      <ThemeToggle client:load />
+      {showAuth && <UserMenu client:load />}
+    </Navbar>
+    {showAuth && <GuestBanner client:load />}
+  </Fragment>
 
   <div class={cn('mx-auto w-full max-w-6xl px-6 py-12', className)}>
     {showHeader && (

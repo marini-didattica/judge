@@ -1,0 +1,139 @@
+---
+import PageLayout from '@/layouts/PageLayout.astro';
+---
+
+<PageLayout
+  title="Accedi"
+  eyebrow="Marini Judge"
+  description="Inserisci il tuo codice personale per salvare i progressi, oppure continua come ospite."
+  showAuth={false}
+  class="max-w-3xl"
+>
+  <div class="mx-auto max-w-md rounded-xl border border-border bg-surface p-8 shadow-(--shadow-sm)">
+    <h2 class="mb-2 text-xl font-bold">Accedi ai tuoi progressi</h2>
+    <p class="leading-relaxed text-text-secondary">
+      Inserisci il codice personale fornito in classe. Le tue sottomissioni e i
+      tuoi punteggi resteranno salvati sul tuo profilo.
+    </p>
+
+    <form
+      id="judge-login-form"
+      method="POST"
+      action="/__login"
+      class="mt-6 flex flex-col gap-4"
+      novalidate
+    >
+      <input type="hidden" name="next" id="judge-login-next" value="/" />
+
+      <div class="flex flex-col gap-1">
+        <label for="judge-pin" class="text-sm font-semibold">Codice personale</label>
+        <input
+          type="password"
+          id="judge-pin"
+          name="pin"
+          required
+          autocomplete="current-password"
+          autocapitalize="characters"
+          spellcheck="false"
+          maxlength="12"
+          placeholder="Codice di 8 caratteri"
+          aria-describedby="judge-login-error"
+          class="w-full rounded-md border border-border bg-surface px-3 py-2.5 uppercase text-text transition-colors placeholder:normal-case focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/15"
+        />
+        <p id="judge-login-error" class="hidden text-sm text-error" role="alert">
+          Codice non valido. Riprova.
+        </p>
+      </div>
+
+      <button
+        type="submit"
+        class="inline-flex w-full cursor-pointer items-center justify-center rounded-md bg-accent px-6 py-3 font-semibold text-text-inverse transition-colors hover:bg-accent-hover"
+      >
+        Accedi
+      </button>
+    </form>
+
+    <div class="my-5 flex items-center gap-3 text-xs uppercase tracking-wide text-text-secondary">
+      <span class="h-px flex-1 bg-border"></span>
+      oppure
+      <span class="h-px flex-1 bg-border"></span>
+    </div>
+
+    <form id="judge-guest-form" method="POST" action="/__guest" class="flex flex-col gap-2">
+      <input type="hidden" name="next" id="judge-guest-next" value="/" />
+      <button
+        type="submit"
+        class="inline-flex w-full cursor-pointer items-center justify-center rounded-md border border-border bg-surface px-6 py-3 font-semibold text-text transition-colors hover:border-border-secondary hover:bg-bg-secondary"
+      >
+        Continua come ospite
+      </button>
+      <p class="text-center text-xs leading-relaxed text-text-secondary">
+        Puoi provare tutti i problemi, ma codici e punteggi non verranno salvati.
+      </p>
+    </form>
+  </div>
+</PageLayout>
+
+<script>
+  document.addEventListener('astro:page-load', () => {
+    const form = document.getElementById('judge-login-form');
+    const pin = document.getElementById('judge-pin');
+    const next = document.getElementById('judge-login-next');
+    const guestNext = document.getElementById('judge-guest-next');
+    const error = document.getElementById('judge-login-error');
+    const params = new URLSearchParams(window.location.search);
+    const target = params.get('next');
+
+    if (
+      form instanceof HTMLFormElement &&
+      pin instanceof HTMLInputElement &&
+      next instanceof HTMLInputElement &&
+      error instanceof HTMLElement
+    ) {
+      if (
+        target &&
+        target.startsWith('/') &&
+        !target.startsWith('//') &&
+        !target.includes('\\')
+      ) {
+        next.value = target;
+        if (guestNext instanceof HTMLInputElement) guestNext.value = target;
+      }
+
+      if (params.get('error') === '1') {
+        error.classList.remove('hidden');
+      }
+
+      const codePattern = /^[A-Z0-9]{8}$/;
+
+      form.addEventListener('submit', (event) => {
+        const value = pin.value
+          .trim()
+          .toUpperCase()
+          .replace(/[^A-Z0-9]/g, '');
+
+        pin.value = value;
+
+        if (!codePattern.test(value)) {
+          event.preventDefault();
+          error.classList.remove('hidden');
+          pin.setAttribute('aria-invalid', 'true');
+          pin.focus();
+          return;
+        }
+
+        error.classList.add('hidden');
+        pin.removeAttribute('aria-invalid');
+      });
+
+      pin.addEventListener('input', () => {
+        if (!error.classList.contains('hidden')) {
+          error.classList.add('hidden');
+          pin.removeAttribute('aria-invalid');
+        }
+      });
+
+      pin.focus();
+    }
+  });
+</script>
