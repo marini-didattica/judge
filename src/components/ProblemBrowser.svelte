@@ -1,8 +1,11 @@
 <script lang="ts">
+  import { onMount } from 'svelte';
   import { Check, ChevronDown, Search, X } from '@lucide/svelte';
   import DifficultyRange from './DifficultyRange.svelte';
   import DifficultyStars from './DifficultyStars.svelte';
   import { fuzzyScore } from '../lib/fuzzy.js';
+  import { scoreBand, scoreBandStyles } from '../lib/scores';
+  import { loadProfile, sessionState } from '../lib/session.svelte';
   import type { ProblemSummary } from '../lib/types';
   import { withBase } from '../utils/base.js';
 
@@ -11,6 +14,14 @@
   }
 
   let { problems }: Props = $props();
+
+  onMount(() => {
+    void loadProfile();
+  });
+
+  const progressBySlug = $derived(
+    new Map(sessionState.problems.map((progress) => [progress.slug, progress])),
+  );
 
   const difficultyMin = 0;
   const difficultyMax = 5;
@@ -248,6 +259,26 @@
                 </li>
               {/each}
             </ul>
+          {/if}
+
+          {#if sessionState.mode === 'student'}
+            {@const progress = progressBySlug.get(problem.slug)}
+            {#if progress}
+              {@const band = scoreBand(progress.percent)}
+              {@const styles = scoreBandStyles[band]}
+              <div class="mt-4">
+                <div class="flex items-center justify-between gap-2 text-[0.7rem] font-semibold">
+                  <span class="text-text-secondary">Miglior punteggio</span>
+                  <span class={styles.text}>{progress.percent}%</span>
+                </div>
+                <div class="mt-1.5 h-2 overflow-hidden rounded-full bg-bg-secondary">
+                  <div
+                    class={`h-full rounded-full transition-all ${styles.bar}`}
+                    style={`width: ${progress.percent}%`}
+                  ></div>
+                </div>
+              </div>
+            {/if}
           {/if}
 
           <div class="mt-auto flex items-center justify-between gap-3 pt-4 text-xs text-text-secondary">
