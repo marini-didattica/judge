@@ -1,9 +1,11 @@
 # Marini Judge
 
-A small, static, Codeforces-style Python judge for high-school students. Problem
+A small, Codeforces-style Python judge for high-school students. Problem
 statements are Markdown, solutions are written in a Monaco editor, and
-submissions are graded **inside the browser** with Pyodide. There is no backend
-and no code ever leaves the student's machine.
+submissions are graded **inside the browser** with Pyodide. A Cloudflare Pages
+worker adds PIN login (the same personal codes as the reserved material),
+guest access with a warning banner, and D1-backed submission history and
+profile statistics.
 
 The visual language is taken from the main
 [`marini-didattica.github.io`](../marini-didattica.github.io) site (Inter, OKLCH
@@ -23,7 +25,12 @@ tokens, light/dark theme, rounded surfaces, accent colour).
 - Optional editorial-style solutions.
 - Per-test time, memory and output limits; a stuck submission is killed in a
   worker without freezing the page.
-- Fully static build, no server, no database, no analytics.
+- Student login with the personal PIN from `materiale/content/students.json`,
+  plus guest mode ("Continua come ospite") with a persistent warning banner.
+- Saved submissions in D1: submission history on each problem page, progress
+  bars on the problem list, and a profile menu with per-problem best scores.
+- Grading still happens entirely in the browser; the server only stores the
+  submitted code and the verdict summary sent by the client.
 
 ## Quick start
 
@@ -178,13 +185,30 @@ who can modify the page or fabricate a verdict. It is a training tool.
 
 ## Deployment
 
-The build is a static `dist/` folder. On Cloudflare Pages (or any static host):
+The build produces a static `dist/` folder plus `dist/_worker.js`:
 
 ```bash
 npm ci
-npm run build
+npm run build        # astro build + hashed roster embedded in dist/_worker.js
 # publish dist/
 ```
+
+### Authentication, D1 and roster
+
+The Pages project `marini-didattica-judge` needs a D1 binding named **`DB`**
+(Settings → Bindings; Production and Preview if used). The worker creates its
+tables automatically (`judge_sessions`, `judge_submissions`,
+`student_login_attempts`). Without `DB`, site pages return `503`.
+
+The worker's roster is generated from materiale's `students.json`; only salted
+PIN hashes and display names are stored in `deploy/student/roster.json`:
+
+```bash
+npm run sync:roster -- ../materiale/content/students.json
+```
+
+Re-run this whenever students or codes change, then commit the updated
+`roster.json`. Existing codes are used as login PINs without rotation.
 
 Pushing to `main` deploys automatically: `.github/workflows/deploy.yml` runs
 tests and the build, then uploads `dist/` to the `marini-didattica-judge`
@@ -215,7 +239,10 @@ afterwards.
 npm test
 ```
 
-The tests load the same Python driver in Node with the Pyodide package and cover:
+`test/worker.test.mjs` covers login/guest sessions, D1 persistence, submission
+validation, history and profile statistics against an in-memory SQLite D1
+adapter. The grading tests load the same Python driver in Node with the Pyodide
+package and cover:
 stdin comparison, `input.txt` mounting, function argument unpacking, return-value
 comparison, custom graders, syntax errors, output limit and malformed
 testcases.
