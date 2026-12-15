@@ -1,4 +1,5 @@
 ---
+id: 94140927-099b-480a-929b-840558f4c92e
 title: Studenti e voti
 subtitle: Unisci due archivi e calcola le statistiche di ogni studente
 difficulty: 3

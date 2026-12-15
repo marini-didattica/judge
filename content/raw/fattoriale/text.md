@@ -1,4 +1,5 @@
 ---
+id: a278e33b-568c-43be-9777-b2b6c1beb66e
 title: Fattoriale
 subtitle: Implementa una funzione che calcola n!
 difficulty: 2

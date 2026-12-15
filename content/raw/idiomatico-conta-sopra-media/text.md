@@ -1,4 +1,5 @@
 ---
+id: 738191ad-a311-4d94-9874-6972b5f621af
 title: Quanti superano la media?
 subtitle: Conta gli elementi maggiori della media aritmetica
 difficulty: 2

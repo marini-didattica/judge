@@ -1,4 +1,5 @@
 ---
+id: af817a9e-900f-44a2-aa28-4a34be5c20fe
 title: Selection sort
 subtitle: Ordina una lista di interi con l'algoritmo di selezione
 difficulty: 2

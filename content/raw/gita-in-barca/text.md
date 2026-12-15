@@ -1,4 +1,5 @@
 ---
+id: c17add8a-1c38-49f0-8fe7-40230fabcf2f
 title: La gita in barca
 subtitle: Porta tutti al lago con il minor numero di barche
 difficulty: 2

@@ -1,4 +1,5 @@
 ---
+id: 35156afc-071c-4eb5-824e-1ceba61f9a5a
 title: Voto sufficiente o insufficiente
 subtitle: Leggi un voto e stampa se è sufficiente, insufficiente o fuori scala
 difficulty: 1

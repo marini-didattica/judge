@@ -6,7 +6,9 @@ const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const DIST = path.join(ROOT, 'dist');
 const TEMPLATE = path.join(ROOT, 'deploy', 'student', '_worker.js');
 const ROSTER = path.join(ROOT, 'deploy', 'student', 'roster.json');
-const MARKER = '/* __STUDENT_ROSTER__ */ []';
+const CATALOG = path.join(DIST, 'problems.json');
+const ROSTER_MARKER = '/* __STUDENT_ROSTER__ */ []';
+const CATALOG_MARKER = '/* __PROBLEM_CATALOG__ */ []';
 
 try {
   await access(DIST);
@@ -14,17 +16,30 @@ try {
   throw new Error('[judge] manca dist/. Esegui prima `astro build`.');
 }
 
-const [template, rosterText] = await Promise.all([
+const [template, rosterText, catalogText] = await Promise.all([
   readFile(TEMPLATE, 'utf8'),
   readFile(ROSTER, 'utf8'),
+  readFile(CATALOG, 'utf8').catch(() => {
+    throw new Error(
+      '[judge] manca dist/problems.json. Controlla src/pages/problems.json.ts e la build Astro.',
+    );
+  }),
 ]);
 
-if (!template.includes(MARKER)) {
+if (!template.includes(ROSTER_MARKER)) {
   throw new Error('[judge] segnaposto roster mancante in deploy/student/_worker.js.');
+}
+if (!template.includes(CATALOG_MARKER)) {
+  throw new Error('[judge] segnaposto catalogo mancante in deploy/student/_worker.js.');
 }
 
 const roster = JSON.parse(rosterText);
-const worker = template.replace(MARKER, () => JSON.stringify(roster));
+const catalog = JSON.parse(catalogText);
+const worker = template
+  .replace(ROSTER_MARKER, () => JSON.stringify(roster))
+  .replace(CATALOG_MARKER, () => JSON.stringify(catalog));
 await writeFile(path.join(DIST, '_worker.js'), worker, 'utf8');
 
-console.log(`[judge] dist/_worker.js pronto (${roster.length} studenti nel roster).`);
+console.log(
+  `[judge] dist/_worker.js pronto (${roster.length} studenti, ${catalog.length} problemi).`,
+);

@@ -30,6 +30,7 @@ const MAX_CODE_LENGTH = 200_000;
 const MAX_BODY_BYTES = 300_000;
 
 const BUILD_ROSTER = /* __STUDENT_ROSTER__ */ [];
+const BUILD_CATALOG = /* __PROBLEM_CATALOG__ */ [];
 
 const PUBLIC_PREFIXES = ['/fonts/', '/_astro/', '/pyodide/'];
 const PUBLIC_FILES = new Set(['/favicon.svg', '/favicon.ico', '/robots.txt']);
@@ -50,6 +51,8 @@ const SCHEMA_STATEMENTS = [
     id INTEGER PRIMARY KEY AUTOINCREMENT,
     student_slug TEXT,
     guest_id TEXT,
+    problem_id TEXT,
+    problem_version TEXT,
     problem_slug TEXT NOT NULL,
     problem_title TEXT NOT NULL,
     code TEXT NOT NULL,
@@ -71,6 +74,7 @@ const SCHEMA_STATEMENTS = [
 ];
 
 const schemaByDatabase = new WeakMap();
+const backfilledDatabases = new WeakSet();
 
 export function constantTimeEqual(a, b) {
   if (typeof a !== 'string' || typeof b !== 'string') return false;
@@ -241,6 +245,21 @@ function jsonResponse(body, status = 200) {
   });
 }
 
+async function ensureSubmissionColumns(database) {
+  const tableInfo = await database.prepare('PRAGMA table_info(judge_submissions)').all();
+  const columns = new Set((tableInfo.results ?? []).map((row) => row.name));
+
+  if (!columns.has('problem_id')) {
+    await database.prepare('ALTER TABLE judge_submissions ADD COLUMN problem_id TEXT').run();
+  }
+
+  if (!columns.has('problem_version')) {
+    await database
+      .prepare('ALTER TABLE judge_submissions ADD COLUMN problem_version TEXT')
+      .run();
+  }
+}
+
 function ensureSchema(database) {
   let ready = schemaByDatabase.get(database);
 
@@ -249,6 +268,7 @@ function ensureSchema(database) {
       for (const statement of SCHEMA_STATEMENTS) {
         await database.prepare(statement).run();
       }
+      await ensureSubmissionColumns(database);
     })().catch((error) => {
       schemaByDatabase.delete(database);
       throw error;
@@ -257,6 +277,30 @@ function ensureSchema(database) {
   }
 
   return ready;
+}
+
+function sqlString(value) {
+  return `'${String(value).replaceAll("'", "''")}'`;
+}
+
+async function backfillProblemIds(database, catalog) {
+  if (backfilledDatabases.has(database)) return;
+
+  if (catalog.length > 0) {
+    const cases = catalog
+      .map((problem) => `WHEN ${sqlString(problem.slug)} THEN ${sqlString(problem.id)}`)
+      .join(' ');
+    const slugs = catalog.map((problem) => sqlString(problem.slug)).join(', ');
+
+    await database
+      .prepare(
+        `UPDATE judge_submissions SET problem_id = CASE problem_slug ${cases} END ` +
+          `WHERE problem_id IS NULL AND problem_slug IN (${slugs})`,
+      )
+      .run();
+  }
+
+  backfilledDatabases.add(database);
 }
 
 function decodePathname(pathname) {
@@ -452,46 +496,39 @@ function parseSubmission(payload) {
 
   if (!/^[a-z0-9][a-z0-9-]{0,99}$/i.test(problemSlug)) return null;
 
-  const problemTitle =
-    typeof payload.problemTitle === 'string' && payload.problemTitle.trim()
-      ? payload.problemTitle.trim().slice(0, 200)
-      : problemSlug;
   const code = typeof payload.code === 'string' ? payload.code : '';
 
   if (code.length > MAX_CODE_LENGTH) return null;
 
-  const maxScore = clampInt(payload.maxScore, 1, 1, 10000);
-  const score = clampInt(payload.score, 0, 0, maxScore);
-  const total = clampInt(payload.total, 0, 0, 10000);
-  const passed = clampInt(payload.passed, 0, 0, total);
-  const durationMs = clampInt(payload.durationMs, 0, 0, 3_600_000);
-  const compileError =
-    typeof payload.compileError === 'string' && payload.compileError
-      ? payload.compileError.slice(0, 5000)
-      : null;
-
   return {
     problemSlug,
-    problemTitle,
     code,
-    score,
-    maxScore,
-    passed,
-    total,
-    durationMs,
-    compileError,
+    score: clampInt(payload.score, 0, 0, 10000),
+    total: clampInt(payload.total, 0, 0, 10000),
+    passed: clampInt(payload.passed, 0, 0, 10000),
+    durationMs: clampInt(payload.durationMs, 0, 0, 3_600_000),
+    compileError:
+      typeof payload.compileError === 'string' && payload.compileError
+        ? payload.compileError.slice(0, 5000)
+        : null,
   };
 }
 
-function submissionView(row) {
+function submissionView(row, catalogById, catalogBySlug) {
   const maxScore = Number(row.max_score) || 1;
   const score = Number(row.score) || 0;
   const percent = Math.max(0, Math.min(100, Math.round((score / maxScore) * 100)));
+  const current =
+    catalogById.get(row.problem_id) ?? catalogBySlug.get(row.problem_slug) ?? null;
 
   return {
     id: Number(row.id),
-    problemSlug: row.problem_slug,
-    problemTitle: row.problem_title,
+    problemId: row.problem_id ?? current?.id ?? null,
+    problemSlug: current?.slug ?? row.problem_slug,
+    problemTitle: current?.title ?? row.problem_title,
+    problemVersion: row.problem_version ?? null,
+    currentVersion: current?.version ?? null,
+    isOldTestSet: current !== null && row.problem_version !== current.version,
     score,
     maxScore,
     percent,
@@ -503,7 +540,7 @@ function submissionView(row) {
   };
 }
 
-async function handleProfile(request, env, session) {
+async function handleProfile(request, env, session, catalogById, catalogBySlug) {
   if (!env.DB) {
     return jsonResponse({ error: 'not_configured' }, 503);
   }
@@ -517,7 +554,7 @@ async function handleProfile(request, env, session) {
   }
 
   const rows = await env.DB.prepare(
-    'SELECT problem_slug, problem_title, score, max_score, created_at ' +
+    'SELECT problem_id, problem_slug, problem_title, problem_version, score, max_score, created_at ' +
       'FROM judge_submissions WHERE student_slug = ? ORDER BY created_at ASC, id ASC',
   )
     .bind(session.slug)
@@ -525,28 +562,38 @@ async function handleProfile(request, env, session) {
   const byProblem = new Map();
 
   for (const row of rows.results ?? []) {
-    const slug = row.problem_slug;
+    const current =
+      catalogById.get(row.problem_id) ?? catalogBySlug.get(row.problem_slug) ?? null;
+    const id = row.problem_id ?? current?.id ?? row.problem_slug;
+    const slug = current?.slug ?? row.problem_slug;
+    const title = current?.title ?? row.problem_title ?? slug;
     const maxScore = Math.max(1, Number(row.max_score) || 1);
     const score = Math.max(0, Number(row.score) || 0);
     const ratio = score / maxScore;
-    const existing = byProblem.get(slug);
+    const isOld =
+      current !== null && (row.problem_version ?? null) !== current.version;
+    const existing = byProblem.get(id);
 
     if (!existing) {
-      byProblem.set(slug, {
+      byProblem.set(id, {
+        id,
         slug,
-        title: row.problem_title || slug,
+        title,
         bestScore: score,
         bestMaxScore: maxScore,
         bestRatio: ratio,
         attempts: 1,
         lastSubmittedAt: Number(row.created_at) || 0,
+        hasOldTestSet: isOld,
       });
       continue;
     }
 
     existing.attempts += 1;
     existing.lastSubmittedAt = Math.max(existing.lastSubmittedAt, Number(row.created_at) || 0);
-    if (row.problem_title) existing.title = row.problem_title;
+    existing.title = title;
+    existing.slug = slug;
+    existing.hasOldTestSet = existing.hasOldTestSet || isOld;
 
     if (ratio > existing.bestRatio) {
       existing.bestScore = score;
@@ -557,6 +604,7 @@ async function handleProfile(request, env, session) {
 
   const problems = [...byProblem.values()]
     .map((problem) => ({
+      id: problem.id,
       slug: problem.slug,
       title: problem.title,
       bestScore: problem.bestScore,
@@ -564,6 +612,7 @@ async function handleProfile(request, env, session) {
       percent: Math.max(0, Math.min(100, Math.round(problem.bestRatio * 100))),
       attempts: problem.attempts,
       lastSubmittedAt: problem.lastSubmittedAt,
+      hasOldTestSet: problem.hasOldTestSet,
     }))
     .sort(
       (a, b) =>
@@ -581,7 +630,14 @@ async function handleProfile(request, env, session) {
   });
 }
 
-async function handleSubmissions(request, env, session, url) {
+async function handleSubmissions(
+  request,
+  env,
+  session,
+  url,
+  catalogById,
+  catalogBySlug,
+) {
   if (!env.DB) {
     return jsonResponse({ error: 'not_configured' }, 503);
   }
@@ -597,17 +653,30 @@ async function handleSubmissions(request, env, session, url) {
       return jsonResponse({ error: 'invalid_problem' }, 400);
     }
 
-    const rows = await env.DB.prepare(
-      'SELECT id, problem_slug, problem_title, score, max_score, passed, total, ' +
-        'duration_ms, compile_error, created_at FROM judge_submissions ' +
-        'WHERE student_slug = ? AND problem_slug = ? ' +
-        'ORDER BY created_at DESC, id DESC LIMIT 50',
-    )
-      .bind(session.slug, problemSlug)
-      .all();
+    const catalogProblem = catalogBySlug.get(problemSlug) ?? null;
+    const rows = catalogProblem
+      ? await env.DB.prepare(
+          'SELECT id, problem_id, problem_version, problem_slug, problem_title, score, max_score, ' +
+            'passed, total, duration_ms, compile_error, created_at FROM judge_submissions ' +
+            'WHERE student_slug = ? AND ' +
+            '(problem_id = ? OR (problem_id IS NULL AND problem_slug = ?)) ' +
+            'ORDER BY created_at DESC, id DESC LIMIT 50',
+        )
+          .bind(session.slug, catalogProblem.id, problemSlug)
+          .all()
+      : await env.DB.prepare(
+          'SELECT id, problem_id, problem_version, problem_slug, problem_title, score, max_score, ' +
+            'passed, total, duration_ms, compile_error, created_at FROM judge_submissions ' +
+            'WHERE student_slug = ? AND problem_slug = ? ' +
+            'ORDER BY created_at DESC, id DESC LIMIT 50',
+        )
+          .bind(session.slug, problemSlug)
+          .all();
 
     return jsonResponse({
-      submissions: (rows.results ?? []).map((row) => submissionView(row)),
+      submissions: (rows.results ?? []).map((row) =>
+        submissionView(row, catalogById, catalogBySlug),
+      ),
     });
   }
 
@@ -636,35 +705,53 @@ async function handleSubmissions(request, env, session, url) {
       return jsonResponse({ error: 'invalid_submission' }, 400);
     }
 
+    const catalogProblem = catalogBySlug.get(submission.problemSlug) ?? null;
+
+    if (catalogProblem === null) {
+      return jsonResponse({ error: 'invalid_problem' }, 400);
+    }
+
+    const maxScore = Math.max(1, Number(catalogProblem.subtaskCount) || 1);
+    const score = Math.min(maxScore, Math.max(0, submission.score));
+    const total = Math.min(
+      Math.max(1, Number(catalogProblem.testCount) || maxScore),
+      Math.max(0, submission.total),
+    );
+    const passed = Math.min(total, Math.max(0, submission.passed));
     const studentSlug = session.kind === 'student' ? session.slug : null;
     const guestId = session.kind === 'guest' ? session.guestId : null;
     const createdAt = Date.now();
 
     const row = await env.DB.prepare(
       'INSERT INTO judge_submissions ' +
-        '(student_slug, guest_id, problem_slug, problem_title, code, score, max_score, ' +
-        'passed, total, duration_ms, compile_error, created_at) ' +
-        'VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?) ' +
-        'RETURNING id, problem_slug, problem_title, score, max_score, passed, total, ' +
-        'duration_ms, compile_error, created_at',
+        '(student_slug, guest_id, problem_id, problem_version, problem_slug, problem_title, code, ' +
+        'score, max_score, passed, total, duration_ms, compile_error, created_at) ' +
+        'VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?) ' +
+        'RETURNING id, problem_id, problem_version, problem_slug, problem_title, score, max_score, ' +
+        'passed, total, duration_ms, compile_error, created_at',
     )
       .bind(
         studentSlug,
         guestId,
-        submission.problemSlug,
-        submission.problemTitle,
+        catalogProblem.id,
+        catalogProblem.version,
+        catalogProblem.slug,
+        catalogProblem.title,
         submission.code,
-        submission.score,
-        submission.maxScore,
-        submission.passed,
-        submission.total,
+        score,
+        maxScore,
+        passed,
+        total,
         submission.durationMs,
         submission.compileError,
         createdAt,
       )
       .first();
 
-    return jsonResponse({ submission: submissionView(row) }, 201);
+    return jsonResponse(
+      { submission: submissionView(row, catalogById, catalogBySlug) },
+      201,
+    );
   }
 
   return new Response('Method Not Allowed', {
@@ -673,9 +760,12 @@ async function handleSubmissions(request, env, session, url) {
   });
 }
 
-export function createJudgeWorker(roster = BUILD_ROSTER) {
+export function createJudgeWorker(roster = BUILD_ROSTER, catalog = BUILD_CATALOG) {
   const normalizedRoster = Array.isArray(roster) ? roster : [];
   const rosterBySlug = new Map(normalizedRoster.map((entry) => [entry.slug, entry]));
+  const normalizedCatalog = Array.isArray(catalog) ? catalog : [];
+  const catalogById = new Map(normalizedCatalog.map((entry) => [entry.id, entry]));
+  const catalogBySlug = new Map(normalizedCatalog.map((entry) => [entry.slug, entry]));
 
   return {
     async fetch(request, env) {
@@ -797,13 +887,27 @@ export function createJudgeWorker(roster = BUILD_ROSTER) {
           }
 
           await ensureSchema(env.DB);
+          await backfillProblemIds(env.DB, normalizedCatalog);
           const session = await readSession(request, env, rosterBySlug);
 
           if (pathname === '/api/profile') {
-            return handleProfile(request, env, session);
+            return handleProfile(
+              request,
+              env,
+              session,
+              catalogById,
+              catalogBySlug,
+            );
           }
 
-          return handleSubmissions(request, env, session, url);
+          return handleSubmissions(
+            request,
+            env,
+            session,
+            url,
+            catalogById,
+            catalogBySlug,
+          );
         }
 
         if (pathname === LOGIN_PATH && (method === 'GET' || method === 'HEAD')) {

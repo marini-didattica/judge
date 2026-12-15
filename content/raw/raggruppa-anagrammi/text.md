@@ -1,4 +1,5 @@
 ---
+id: a70c18b9-f412-4cdf-bdbc-a606dbc3ed4c
 title: Raggruppa gli anagrammi
 subtitle: Raggruppa una lista di parole in gruppi di anagrammi, senza dizionari né insiemi
 difficulty: 3

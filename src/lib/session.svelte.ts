@@ -9,6 +9,7 @@ export interface StudentProfile {
 }
 
 export interface ProblemProgress {
+  id: string;
   slug: string;
   title: string;
   bestScore: number;
@@ -16,12 +17,17 @@ export interface ProblemProgress {
   percent: number;
   attempts: number;
   lastSubmittedAt: number;
+  hasOldTestSet: boolean;
 }
 
 export interface SubmissionRecord {
   id: number;
+  problemId: string | null;
   problemSlug: string;
   problemTitle: string;
+  problemVersion: string | null;
+  currentVersion: string | null;
+  isOldTestSet: boolean;
   score: number;
   maxScore: number;
   percent: number;

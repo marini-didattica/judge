@@ -1,4 +1,5 @@
 ---
+id: 2d8420a7-955d-4155-838e-bcee4ddd800e
 title: Stato del magazzino
 subtitle: Applica carichi e scarichi e calcola il valore finale delle scorte
 difficulty: 3

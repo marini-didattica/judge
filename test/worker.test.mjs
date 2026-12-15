@@ -29,7 +29,41 @@ const students = {
 };
 
 const roster = buildStudentRoster(students, 1_000);
-const worker = createJudgeWorker(roster);
+const catalog = [
+  {
+    id: 'id-somma',
+    version: 'v-somma-1',
+    slug: 'somma',
+    title: 'Somma di due numeri',
+    subtitle: null,
+    difficulty: 1,
+    timeLimitMs: 2000,
+    memoryLimitMb: 128,
+    tags: ['input'],
+    mode: 'stdin',
+    subtaskCount: 2,
+    testCount: 2,
+    hasSolutions: false,
+    hasCustomGrader: false,
+  },
+  {
+    id: 'id-fattoriale',
+    version: 'v-fattoriale-1',
+    slug: 'fattoriale',
+    title: 'Fattoriale',
+    subtitle: null,
+    difficulty: 2,
+    timeLimitMs: 2000,
+    memoryLimitMb: 128,
+    tags: ['funzioni'],
+    mode: 'function',
+    subtaskCount: 4,
+    testCount: 4,
+    hasSolutions: true,
+    hasCustomGrader: false,
+  },
+];
+const worker = createJudgeWorker(roster, catalog);
 
 function makeEnv(overrides = {}) {
   const database = new DatabaseSync(':memory:');
@@ -304,6 +338,9 @@ describe('judge submissions API', () => {
     assert.equal(firstData.submission.score, 1);
     assert.equal(firstData.submission.maxScore, 2);
     assert.equal(firstData.submission.percent, 50);
+    assert.equal(firstData.submission.problemId, 'id-somma');
+    assert.equal(firstData.submission.problemVersion, 'v-somma-1');
+    assert.equal(firstData.submission.isOldTestSet, false);
 
     const second = await worker.fetch(
       submissionRequest(
@@ -369,14 +406,25 @@ describe('judge submissions API', () => {
     assert.equal(profile.problems.length, 2);
 
     const somma = profile.problems.find((problem) => problem.slug === 'somma');
+    assert.equal(somma.id, 'id-somma');
     assert.equal(somma.bestScore, 2);
     assert.equal(somma.bestMaxScore, 2);
     assert.equal(somma.percent, 100);
     assert.equal(somma.attempts, 2);
+    assert.equal(somma.hasOldTestSet, false);
 
     const fattoriale = profile.problems.find((problem) => problem.slug === 'fattoriale');
     assert.equal(fattoriale.percent, 0);
     assert.equal(fattoriale.attempts, 1);
+
+    const guestRows = database
+      .prepare('SELECT student_slug, guest_id, code, problem_id, problem_version FROM judge_submissions WHERE student_slug IS NULL')
+      .all();
+    assert.equal(guestRows.length, 1);
+    assert.ok(guestRows[0].guest_id);
+    assert.equal(guestRows[0].code, 'print(3)');
+    assert.equal(guestRows[0].problem_id, 'id-somma');
+    assert.equal(guestRows[0].problem_version, 'v-somma-1');
 
     const historyResponse = await worker.fetch(
       request('/api/submissions?problem=somma', studentCookie),
@@ -388,12 +436,37 @@ describe('judge submissions API', () => {
     assert.equal(history.submissions[0].score, 2);
     assert.equal(history.submissions[1].percent, 50);
 
-    const guestRows = database
-      .prepare('SELECT student_slug, guest_id, code FROM judge_submissions WHERE student_slug IS NULL')
-      .all();
-    assert.equal(guestRows.length, 1);
-    assert.ok(guestRows[0].guest_id);
-    assert.equal(guestRows[0].code, 'print(3)');
+  });
+
+  test('marks submissions from older test versions without changing their frozen score', async () => {
+    const { env, database } = makeEnv();
+    const { cookie } = await login('ABCD1234', env);
+
+    const first = await worker.fetch(
+      submissionRequest({ ...baseSubmission, score: 1, maxScore: 2 }, cookie),
+      env,
+    );
+    assert.equal(first.status, 201);
+
+    database
+      .prepare("UPDATE judge_submissions SET problem_version = 'v-somma-old'")
+      .run();
+
+    const history = await (
+      await worker.fetch(request('/api/submissions?problem=somma', cookie), env)
+    ).json();
+    assert.equal(history.submissions.length, 1);
+    assert.equal(history.submissions[0].score, 1);
+    assert.equal(history.submissions[0].percent, 50);
+    assert.equal(history.submissions[0].isOldTestSet, true);
+    assert.equal(history.submissions[0].problemVersion, 'v-somma-old');
+
+    const profile = await (
+      await worker.fetch(request('/api/profile', cookie), env)
+    ).json();
+    assert.equal(profile.problems.length, 1);
+    assert.equal(profile.problems[0].percent, 50);
+    assert.equal(profile.problems[0].hasOldTestSet, true);
   });
 
   test('validates submission payloads and problem slugs', async () => {
@@ -418,7 +491,14 @@ describe('judge submissions API', () => {
     );
     assert.equal(clamped.status, 201);
     const data = await clamped.json();
-    assert.equal(data.submission.score, 4);
+    assert.equal(data.submission.score, 2);
+    assert.equal(data.submission.problemId, 'id-somma');
     assert.equal(data.submission.percent, 100);
+
+    const unknown = await worker.fetch(
+      submissionRequest({ ...baseSubmission, problemSlug: 'not-a-problem' }, cookie),
+      env,
+    );
+    assert.equal(unknown.status, 400);
   });
 });

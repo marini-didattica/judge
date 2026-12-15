@@ -1,4 +1,5 @@
 ---
+id: b8960aed-17e7-408b-96b8-aa914e1e353b
 title: Conta le vocali
 subtitle: Restituisci quante volte compare ogni vocale in una stringa
 difficulty: 2

@@ -1,4 +1,5 @@
 ---
+id: cc99e80b-6e14-4807-9086-12e768c3a115
 title: Primo, ultimo e centrale
 subtitle: Costruisci una lista con il primo, l'ultimo e l'elemento centrale
 difficulty: 1

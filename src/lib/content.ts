@@ -1,5 +1,6 @@
 import { readdir, readFile } from 'node:fs/promises';
 import { existsSync } from 'node:fs';
+import { createHash } from 'node:crypto';
 import { basename, extname, join, relative, sep } from 'node:path';
 import matter from 'gray-matter';
 import { renderMarkdown } from './markdown';
@@ -14,6 +15,8 @@ import type {
 const CONTENT_ROOT = join(process.cwd(), 'content', 'raw');
 
 interface Frontmatter {
+  /** Immutable problem identifier. Required; never change it when editing. */
+  id?: string;
   title?: string;
   subtitle?: string;
   difficulty?: number;
@@ -159,6 +162,12 @@ async function readProblemMeta(dirName: string): Promise<ProblemMeta> {
   const parsed = matter(rawText);
   const frontmatter = parsed.data as Frontmatter;
 
+  if (!asString(frontmatter.id)) {
+    throw new Error(
+      `[judge] ${dirName}: missing immutable "id" in text.md frontmatter.`,
+    );
+  }
+
   const stub = await readFile(stubPath, 'utf8');
   if (!stub.trim()) {
     throw new Error(
@@ -207,13 +216,37 @@ function toSummary(meta: ProblemMeta): ProblemSummary {
     subtaskNames.add(test.subtask ?? `test ${test.name}`);
   }
 
+  const slug = asString(meta.frontmatter.slug) || meta.dirName;
+  const timeLimitMs = Math.max(100, Number(meta.frontmatter['time-limit'] ?? 2000));
+  const memoryLimitMb = Math.max(16, Number(meta.frontmatter['memory-limit'] ?? 128));
+  const version = createHash('sha256')
+    .update(
+      JSON.stringify({
+        driverVersion: 1,
+        mode: meta.mode,
+        entry: meta.entry ?? null,
+        timeLimitMs,
+        memoryLimitMb,
+        grader: meta.grader,
+        tests: meta.tests.map((test) => ({
+          name: test.name,
+          subtask: test.subtask,
+          source: test.source,
+        })),
+      }),
+    )
+    .digest('hex')
+    .slice(0, 16);
+
   return {
-    slug: asString(meta.frontmatter.slug) || meta.dirName,
+    id: asString(meta.frontmatter.id) as string,
+    version,
+    slug,
     title: asString(meta.frontmatter.title) || meta.dirName,
     subtitle: asString(meta.frontmatter.subtitle),
     difficulty: Math.min(5, Math.max(0, Number(meta.frontmatter.difficulty ?? 1))),
-    timeLimitMs: Math.max(100, Number(meta.frontmatter['time-limit'] ?? 2000)),
-    memoryLimitMb: Math.max(16, Number(meta.frontmatter['memory-limit'] ?? 128)),
+    timeLimitMs,
+    memoryLimitMb,
     tags: asStringArray(meta.frontmatter.tags),
     mode: meta.mode,
     subtaskCount: subtaskNames.size,
@@ -255,35 +288,49 @@ async function listProblemDirs(): Promise<string[]> {
     .sort(naturalCompare);
 }
 
-function assertUniqueSlugs(problems: Pick<ProblemSummary, 'slug' | 'title'>[]): void {
-  const seen = new Map<string, string>();
+function assertUniqueProblems(
+  problems: Pick<ProblemSummary, 'id' | 'slug' | 'title'>[],
+): void {
+  const seenSlugs = new Map<string, string>();
+  const seenIds = new Map<string, string>();
+
   for (const problem of problems) {
-    const previous = seen.get(problem.slug);
-    if (previous) {
+    const previousSlug = seenSlugs.get(problem.slug);
+    if (previousSlug) {
       throw new Error(
-        `[judge] duplicate problem slug "${problem.slug}" (${previous} and ${problem.title}). Set a different "slug" in text.md.`,
+        `[judge] duplicate problem slug "${problem.slug}" (${previousSlug} and ${problem.title}). Set a different "slug" in text.md.`,
       );
     }
-    seen.set(problem.slug, problem.title);
+    seenSlugs.set(problem.slug, problem.title);
+
+    const previousId = seenIds.get(problem.id);
+    if (previousId) {
+      throw new Error(
+        `[judge] duplicate immutable problem id "${problem.id}" (${previousId} and ${problem.title}).`,
+      );
+    }
+    seenIds.set(problem.id, problem.title);
   }
 }
 
 export async function loadProblemSummaries(): Promise<ProblemSummary[]> {
   const dirs = await listProblemDirs();
   const summaries = await Promise.all(dirs.map(async (dir) => toSummary(await readProblemMeta(dir))));
-  assertUniqueSlugs(summaries);
+  assertUniqueProblems(summaries);
   return summaries.sort((a, b) => naturalCompare(a.title, b.title));
 }
 
 export async function loadProblems(): Promise<ProblemData[]> {
   const dirs = await listProblemDirs();
   const problems = await Promise.all(dirs.map(loadProblem));
-  assertUniqueSlugs(problems);
+  assertUniqueProblems(problems);
   return problems.sort((a, b) => naturalCompare(a.title, b.title));
 }
 
 export function summarize(problem: ProblemData): ProblemSummary {
   const {
+    id,
+    version,
     slug,
     title,
     subtitle,
@@ -298,6 +345,8 @@ export function summarize(problem: ProblemData): ProblemSummary {
     hasCustomGrader,
   } = problem;
   return {
+    id,
+    version,
     slug,
     title,
     subtitle,

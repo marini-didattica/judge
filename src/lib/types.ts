@@ -18,6 +18,10 @@ export interface SolutionDoc {
 }
 
 export interface ProblemSummary {
+  /** Immutable problem identifier; never changes even if the slug changes. */
+  id: string;
+  /** Hash of the judging-relevant content (tests, grader, limits). */
+  version: string;
   slug: string;
   title: string;
   subtitle?: string;

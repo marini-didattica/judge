@@ -1,4 +1,5 @@
 ---
+id: 729350ae-ebb4-48c0-8d3a-b172bd147988
 title: Due stringhe sono anagrammi?
 subtitle: Confronta le frequenze dei caratteri di due parole
 difficulty: 2

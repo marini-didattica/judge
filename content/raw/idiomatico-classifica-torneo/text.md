@@ -1,4 +1,5 @@
 ---
+id: 2b2ece4b-f706-40e6-b24a-dd21312cdc3b
 title: Classifica del torneo
 subtitle: Calcola punti e statistiche di ogni squadra a partire dai risultati
 difficulty: 3

@@ -1,4 +1,5 @@
 ---
+id: a290e231-1dae-46e7-baac-4bc02aa06934
 title: Vendite per prodotto
 subtitle: Unisci prodotti e vendite, calcola gli incassi e filtra per soglia
 difficulty: 3

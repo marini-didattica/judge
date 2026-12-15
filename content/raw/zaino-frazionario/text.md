@@ -1,4 +1,5 @@
 ---
+id: 0246b5cd-6643-419e-9d10-d58358544e51
 title: Lo zaino frazionario
 subtitle: Massimizza il valore trasportato potendo prendere frazioni
 difficulty: 3

@@ -1,4 +1,5 @@
 ---
+id: 3bf54e72-1557-41f7-bb17-8351e0d371f0
 title: Ricerca lineare
 subtitle: Trova l'indice della prima occorrenza di un valore
 difficulty: 2

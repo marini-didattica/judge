@@ -1,4 +1,5 @@
 ---
+id: da5a15f6-5232-4908-89a4-79f9f6d727dc
 title: Somma e media di una lista
 subtitle: Calcola somma e media senza usare sum()
 difficulty: 1

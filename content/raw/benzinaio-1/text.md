@@ -1,4 +1,5 @@
 ---
+id: d3957b1b-ea58-444a-8a98-1664b283cd88
 title: Benzinaio 1
 subtitle: Raggiungi la destinazione con il minor numero di soste
 difficulty: 3

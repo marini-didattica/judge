@@ -1,4 +1,5 @@
 ---
+id: 06874288-9f43-4aa1-933b-b53d37c858bf
 title: Azzera i numeri negativi
 subtitle: Sostituisci i valori negativi con zero, modificando la lista
 difficulty: 2

@@ -1,4 +1,5 @@
 ---
+id: 79c2affd-2150-4acb-a8a8-8ebd95a417a8
 title: Ritardi in biblioteca
 subtitle: Aggrega i prestiti e riepiloga i ritardi di ogni libro
 difficulty: 3

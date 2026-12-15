@@ -1,4 +1,5 @@
 ---
+id: 17711bcd-7c4c-4137-be47-9edb44f934d0
 title: Risultati elettorali
 subtitle: Aggrega i voti per candidato e calcola le percentuali
 difficulty: 3

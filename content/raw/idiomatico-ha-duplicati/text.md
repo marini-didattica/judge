@@ -1,4 +1,5 @@
 ---
+id: 679110b0-cabe-4b08-862d-5e3a19ae7c3e
 title: Ci sono duplicati?
 subtitle: Stabilisci se un valore compare più di una volta
 difficulty: 1

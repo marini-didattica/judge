@@ -108,6 +108,14 @@
                   <span class="text-xs text-text-secondary">
                     {submission.passed}/{submission.total} test
                   </span>
+                  {#if submission.isOldTestSet}
+                    <span
+                      class="inline-flex items-center rounded-full border border-warning/40 bg-warning/10 px-2 py-0.5 text-[0.65rem] font-semibold text-warning"
+                      title="Punteggio congelato: questa sottomissione è stata eseguita con una versione precedente dei testcase."
+                    >
+                      Test precedenti
+                    </span>
+                  {/if}
                 </div>
                 <span class="text-[0.7rem] tabular-nums text-text-secondary">
                   {submission.durationMs} ms

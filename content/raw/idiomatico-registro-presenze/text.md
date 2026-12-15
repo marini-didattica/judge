@@ -1,4 +1,5 @@
 ---
+id: 467c52f6-9b9c-452b-b784-c1f47a4779ce
 title: Registro presenze
 subtitle: Calcola le percentuali di presenza e segnala chi è sotto soglia
 difficulty: 3

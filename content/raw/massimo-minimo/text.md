@@ -1,4 +1,5 @@
 ---
+id: 8c3549ab-f644-47ea-b22f-d01a3c72432a
 title: Massimo e minimo
 subtitle: Trova il valore più grande e il più piccolo di una lista
 difficulty: 2

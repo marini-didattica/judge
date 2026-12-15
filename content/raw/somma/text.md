@@ -1,4 +1,5 @@
 ---
+id: adc0c265-5ef1-43ee-bcf6-e1713fa7d678
 title: Somma di due numeri
 subtitle: "Il classico primo problema: leggi due interi da un file e stampa la somma"
 difficulty: 1

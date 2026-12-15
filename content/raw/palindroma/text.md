@@ -1,4 +1,5 @@
 ---
+id: eda9a4c5-1839-4d2c-901f-3061de1fc6c1
 title: Una stringa è palindroma?
 subtitle: Stabilisci se una parola si legge uguale nei due versi
 difficulty: 2

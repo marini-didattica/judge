@@ -1,4 +1,5 @@
 ---
+id: 3d853c79-4d67-4643-b2ca-8e70c0a538b6
 title: Massimo di una lista
 subtitle: Trova il valore più grande in una lista di interi
 difficulty: 1

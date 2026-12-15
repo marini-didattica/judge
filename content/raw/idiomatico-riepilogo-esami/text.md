@@ -1,4 +1,5 @@
 ---
+id: 339e027a-9f7f-415e-b8be-bd0118f145f8
 title: Riepilogo esami
 subtitle: Calcola media pesata e crediti degli esami superati
 difficulty: 4

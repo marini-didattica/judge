@@ -1,4 +1,5 @@
 ---
+id: a60f52cb-cc4b-4c57-b9c6-17dd63cbbd46
 title: Ruota la lista a sinistra
 subtitle: Sposta i primi k elementi in fondo
 difficulty: 2

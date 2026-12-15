@@ -1,4 +1,5 @@
 ---
+id: 1424b0c5-a441-4da5-87e9-a0e3df1fe597
 title: Classifica di gara
 subtitle: Somma i tempi dei passaggi e calcola il distacco dal vincitore
 difficulty: 3

@@ -112,10 +112,20 @@
                       >
                         {problem.title}
                       </a>
-                      <span
-                        class={`shrink-0 rounded-full border px-2 py-0.5 text-[0.68rem] font-bold ${styles.badge}`}
-                      >
-                        {problem.percent}%
+                      <span class="flex shrink-0 items-center gap-1.5">
+                        {#if problem.hasOldTestSet}
+                          <span
+                            class="rounded-full border border-warning/40 bg-warning/10 px-1.5 py-0.5 text-[0.6rem] font-semibold text-warning"
+                            title="Alcune sottomissioni usano una versione precedente dei testcase; il punteggio resta congelato."
+                          >
+                            Test precedenti
+                          </span>
+                        {/if}
+                        <span
+                          class={`rounded-full border px-2 py-0.5 text-[0.68rem] font-bold ${styles.badge}`}
+                        >
+                          {problem.percent}%
+                        </span>
                       </span>
                     </div>
                     <div class="mt-2 h-1.5 overflow-hidden rounded-full bg-bg-secondary">

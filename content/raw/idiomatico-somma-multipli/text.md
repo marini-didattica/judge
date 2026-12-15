@@ -1,4 +1,5 @@
 ---
+id: 980712f8-dd47-4199-808e-aaafd5a55012
 title: Somma dei multipli di 3
 subtitle: Somma i multipli di 3 minori di un limite
 difficulty: 1

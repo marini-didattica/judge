@@ -1,4 +1,5 @@
 ---
+id: 0130695d-05fe-407d-a9b3-8273bece27ae
 title: Tutte le posizioni di un valore
 subtitle: Trova ogni posizione in cui compare un numero
 difficulty: 2

@@ -1,4 +1,5 @@
 ---
+id: 65b36712-c437-4ef0-a51f-edb33887bd81
 title: Benzinaio 2
 subtitle: Minimizza il costo del carburante per raggiungere la destinazione
 difficulty: 4

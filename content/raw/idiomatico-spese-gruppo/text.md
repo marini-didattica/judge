@@ -1,4 +1,5 @@
 ---
+id: ac60aa51-32bd-4a5e-a98d-a4527acd9ccf
 title: Spese di gruppo
 subtitle: Dividi le spese e calcola il saldo di ogni partecipante
 difficulty: 4
