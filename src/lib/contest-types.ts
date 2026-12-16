@@ -4,6 +4,7 @@ export interface ContestTeam {
   id: string;
   name: string;
   code: string;
+  members: string[];
 }
 
 export interface ContestProblemConfig {

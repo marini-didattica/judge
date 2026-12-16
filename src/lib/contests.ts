@@ -137,6 +137,18 @@ function parseTeams(file: string, value: unknown): ContestTeam[] {
     seenIds.add(id);
 
     const name = stringField(file, raw.name, `teams[${index}].name`);
+    let members: string[] = [];
+    if (raw.members !== undefined) {
+      if (!Array.isArray(raw.members)) {
+        fail(file, `teams[${index}].members deve essere un array di stringhe.`);
+      }
+      members = raw.members.map((member, memberIndex) => {
+        if (typeof member !== 'string' || !member.trim()) {
+          fail(file, `teams[${index}].members[${memberIndex}] deve essere una stringa non vuota.`);
+        }
+        return member.trim().slice(0, 120);
+      });
+    }
     const code = stringField(file, raw.code, `teams[${index}].code`).toUpperCase();
     if (!TEAM_CODE_PATTERN.test(code)) {
       fail(file, `teams[${index}].code deve avere 6-12 caratteri A-Z/0-9.`);
@@ -146,7 +158,7 @@ function parseTeams(file: string, value: unknown): ContestTeam[] {
     }
     seenCodes.add(code);
 
-    return { id, name, code };
+    return { id, name, code, members };
   });
 }
 

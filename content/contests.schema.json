@@ -35,7 +35,12 @@
         "properties": {
           "id": { "type": "string", "pattern": "^[A-Za-z0-9][A-Za-z0-9_-]{0,99}$" },
           "name": { "type": "string", "minLength": 1, "maxLength": 120 },
-          "code": { "type": "string", "pattern": "^[A-Za-z0-9]{6,12}$" }
+          "code": { "type": "string", "pattern": "^[A-Za-z0-9]{6,12}$" },
+          "members": {
+            "type": "array",
+            "default": [],
+            "items": { "type": "string", "minLength": 1, "maxLength": 120 }
+          }
         }
       }
     }

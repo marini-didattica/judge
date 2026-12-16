@@ -13,8 +13,9 @@ build viene validato e sincronizzato nel database D1 dal workflow di deploy.
 - `problems`: array non vuoto di `{ "problemId", "label"?, "points"? }`.
   `problemId` è l'`id` immutabile del problema in `content/raw/*/text.md`; le
   etichette mancanti diventano A, B, C…; `points` default 100.
-- `teams`: array non vuoto di `{ "id", "name", "code" }`. Il codice squadra ha
-  6–12 caratteri `A-Z`/`0-9` ed è il codice con cui la squadra accede alla gara.
+- `teams`: array non vuoto di `{ "id", "name", "code", "members"? }`. Il codice
+  squadra ha 6–12 caratteri `A-Z`/`0-9` ed è il codice con cui la squadra
+  accede alla gara. `members` è una lista opzionale di nomi (default `[]`).
 
 ## Esempio
 
@@ -30,7 +31,12 @@ build viene validato e sincronizzato nel database D1 dal workflow di deploy.
     { "problemId": "COLLA-L-ID-DEL-PROBLEMA", "label": "A", "points": 100 }
   ],
   "teams": [
-    { "id": "squadra-1", "name": "Squadra 1", "code": "ABC123" }
+    {
+      "id": "squadra-1",
+      "name": "Squadra 1",
+      "code": "ABC123",
+      "members": ["Nome 1", "Nome 2"]
+    }
   ]
 }
 ```

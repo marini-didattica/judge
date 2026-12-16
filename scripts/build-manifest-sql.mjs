@@ -100,6 +100,13 @@ const lines = [
     position INTEGER NOT NULL,
     PRIMARY KEY (contest_id, problem_id)
   );`,
+  `CREATE TABLE IF NOT EXISTS contest_team_members (
+    contest_id TEXT NOT NULL,
+    team_id TEXT NOT NULL,
+    member TEXT NOT NULL,
+    position INTEGER NOT NULL,
+    PRIMARY KEY (contest_id, team_id, position)
+  );`,
   `CREATE TABLE IF NOT EXISTS contest_submissions (
     id INTEGER PRIMARY KEY AUTOINCREMENT,
     contest_id TEXT NOT NULL,
@@ -202,6 +209,7 @@ for (const contest of contests) {
       updated_at = excluded.updated_at,
       archived_at = NULL;`,
     `DELETE FROM contest_teams WHERE contest_id = ${sql(contest.id)};`,
+    `DELETE FROM contest_team_members WHERE contest_id = ${sql(contest.id)};`,
     `DELETE FROM contest_problems WHERE contest_id = ${sql(contest.id)};`,
   );
 
@@ -210,6 +218,12 @@ for (const contest of contests) {
       `INSERT INTO contest_teams (contest_id, team_id, name, code)
       VALUES (${sql(contest.id)}, ${sql(team.id)}, ${sql(team.name)}, ${sql(team.code)});`,
     );
+    (team.members ?? []).forEach((member, position) => {
+      lines.push(
+        `INSERT INTO contest_team_members (contest_id, team_id, member, position)
+        VALUES (${sql(contest.id)}, ${sql(team.id)}, ${sql(member)}, ${position});`,
+      );
+    });
   }
 
   (contest.problems ?? []).forEach((problem, position) => {
