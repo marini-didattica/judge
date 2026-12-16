@@ -620,6 +620,71 @@ describe('contest system', () => {
     assert.equal(endedProblem.headers.get('Location'), '/contests/gara-finita/');
   });
 
+  test('allows login and submissions at contest start and rejects submissions after it ends', async () => {
+    const { env } = makeEnv();
+    const future = contests.find((contest) => contest.slug === 'gara-futura');
+    const startMs = Date.parse(future.startsAt);
+    const endMs = Date.parse(future.endsAt);
+    const realNow = Date.now;
+
+    try {
+      Date.now = () => startMs;
+
+      const login = await worker.fetch(
+        postForm('/__contest/login', { contest: 'gara-futura', code: 'GAMMA3' }),
+        env,
+      );
+      assert.equal(login.status, 303);
+      assert.equal(login.headers.get('Location'), '/contests/gara-futura/');
+      const setCookie = login.headers.get('Set-Cookie');
+      assert.ok(setCookie);
+      const cookie = setCookie.split(';')[0];
+
+      const problemPage = await worker.fetch(
+        request('/contests/gara-futura/problem/somma/', cookie),
+        env,
+      );
+      assert.equal(problemPage.status, 200);
+
+      const save = () =>
+        worker.fetch(
+          new Request('https://judge.example/api/contests/gara-futura/submissions', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json', Cookie: cookie },
+            body: JSON.stringify({
+              problemId: 'id-somma',
+              code: 'print(a + b)',
+              score: 2,
+              maxScore: 2,
+              passed: 2,
+              total: 2,
+              durationMs: 20,
+            }),
+          }),
+          env,
+        );
+
+      const atStart = await save();
+      assert.equal(atStart.status, 201);
+
+      Date.now = () => endMs;
+
+      const afterEnd = await save();
+      assert.equal(afterEnd.status, 403);
+      assert.equal((await afterEnd.json()).error, 'contest_not_active');
+
+      const endedLogin = await worker.fetch(
+        postForm('/__contest/login', { contest: 'gara-futura', code: 'GAMMA3' }),
+        env,
+      );
+      assert.equal(endedLogin.status, 303);
+      assert.equal(endedLogin.headers.get('Location'), '/contests/gara-futura/');
+      assert.equal(endedLogin.headers.get('Set-Cookie'), null);
+    } finally {
+      Date.now = realNow;
+    }
+  });
+
   test('saves team submissions and builds scoreboard, summary and distributions', async () => {
     const { env } = makeEnv();
     const login = await worker.fetch(

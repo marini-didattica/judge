@@ -122,6 +122,14 @@
         "Agata Pretti",
         "Alessandro Battocletti"
       ]
+    },
+    {
+      "id": "prof-mario-mattone",
+      "name": "Prof. Mario Mattone",
+      "code": "MATTONE",
+      "members": [
+        "Maria Mattini"
+      ]
     }
   ]
 }
