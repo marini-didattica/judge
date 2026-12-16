@@ -4,7 +4,7 @@ title: Finestra più pesante
 subtitle: Trova la somma massima di k elementi consecutivi
 difficulty: 4
 tags: [liste, finestra, scorrimento, funzioni]
-time-limit: 2500
+time-limit: 2000
 memory-limit: 128
 mode: function
 entry: finestra_massima
@@ -27,5 +27,6 @@ finestra_massima([1, 2, 3, 4], 2) == 7   # finestra [3, 4]
 finestra_massima([-5, -2, -8], 2) == -7  # finestra [-5, -2]
 ```
 
-Nei test grandi conviene usare una somma scorrevole invece di ricalcolare ogni
-finestra.
+**Vincolo:** la soluzione deve essere **O(n)**. Il test grande usa una finestra
+ampia: ricalcolare la somma di ogni finestra va oltre il limite di tempo; serve
+una somma scorrevole.

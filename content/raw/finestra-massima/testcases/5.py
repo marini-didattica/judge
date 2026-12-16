@@ -1,2 +1,2 @@
-input = (list(range(1, 30001)), 500)
-output = sum(range(29501, 30001))
+input = (list(range(1, 300001)), 2000)
+output = sum(range(298001, 300001))

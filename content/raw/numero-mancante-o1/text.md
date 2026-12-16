@@ -24,10 +24,8 @@ creare una lista di conteggio o un'altra lista proporzionale a `n`.
 L'idea classica è usare la formula `n * (n + 1) // 2 - somma(numeri)` (o una
 somma calcolata con un ciclo).
 
-I test sono divisi in due subtask:
-- una piccola subtask di casi base;
-- una subtask grande con limite di memoria stretto, che fallisce se allochi
-  una seconda lista di lunghezza `n`.
+I test sono divisi in 4 subtask: due casi base e due casi grandi con limite di
+memoria stretto, che falliscono se allochi una seconda lista di lunghezza `n`.
 
-La soluzione con lista di supporto può comunque ottenere i punti della
-piccola subtask.
+La soluzione con lista di supporto supera i due casi base e ottiene 2 punti
+sui 4 subtotali, ma fallisce i casi grandi.

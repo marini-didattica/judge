@@ -4,7 +4,7 @@ title: Media mobile a k
 subtitle: Calcola le medie di tutte le finestre consecutive di lunghezza k in tempo O(n)
 difficulty: 3
 tags: [liste, finestra, scorrimento, funzioni]
-time-limit: 3000
+time-limit: 2000
 memory-limit: 128
 mode: function
 entry: media_mobile
@@ -23,9 +23,9 @@ lunghezza `k`, nell'ordine da sinistra a destra.
 Il numero di elementi del risultato è `len(numeri) - k + 1`.
 
 **Vincolo:** la soluzione deve essere **O(n)** nel numero di elementi della
-lista: nei test grandi i casi con `k` grande sono progettati per far scadere
-il tempo a chi ricalcola la somma della finestra da capo (ad esempio con
-`somma = sum(numeri[i:i+k])`).
+lista. Il test grande usa una finestra `k` ampia: ricalcolare la somma di ogni
+finestra da capo (ad esempio con `somma = sum(numeri[i:i+k])`) va oltre il
+limite di tempo; serve una somma scorrevole.
 
 ### Esempio
 
