@@ -1,0 +1,127 @@
+{
+  "id": "contest-2c-natale-2026",
+  "slug": "2c-natale-2026",
+  "title": "Contest natalizio 2C",
+  "description": "Gara a squadre di programmazione — Natale 2026",
+  "startsAt": "2026-12-10T08:05:00+01:00",
+  "endsAt": "2026-12-22T09:20:00+01:00",
+  "problems": [
+    {
+      "problemId": "8c3549ab-f644-47ea-b22f-d01a3c72432a",
+      "label": "A",
+      "points": 100
+    },
+    {
+      "problemId": "75595f42-a157-4118-bce9-3b092cc4879d",
+      "label": "B",
+      "points": 100
+    },
+    {
+      "problemId": "de41f9aa-eee1-425f-aa34-50160b4386c1",
+      "label": "C",
+      "points": 100
+    },
+    {
+      "problemId": "5407ee6a-39b2-4e7b-ad9c-cf83eb13d6b3",
+      "label": "D",
+      "points": 100
+    },
+    {
+      "problemId": "af817a9e-900f-44a2-aa28-4a34be5c20fe",
+      "label": "E",
+      "points": 100
+    },
+    {
+      "problemId": "729350ae-ebb4-48c0-8d3a-b172bd147988",
+      "label": "F",
+      "points": 100
+    },
+    {
+      "problemId": "b569a644-444a-4aaa-918a-006210845529",
+      "label": "G",
+      "points": 100
+    },
+    {
+      "problemId": "db1d9a7f-0382-4110-a89f-7b56c2b0ee16",
+      "label": "H",
+      "points": 100
+    },
+    {
+      "problemId": "e7f61d41-55df-4bd3-9d87-989921b0113c",
+      "label": "I",
+      "points": 100
+    },
+    {
+      "problemId": "470c0723-15fc-4833-a791-b0560343f132",
+      "label": "J",
+      "points": 100
+    },
+    {
+      "problemId": "bdc8e14e-b490-4a34-9871-f88b823416b8",
+      "label": "K",
+      "points": 100
+    },
+    {
+      "problemId": "c06960f4-4314-43c3-bf3c-75d50ddb9a87",
+      "label": "L",
+      "points": 100
+    }
+  ],
+  "teams": [
+    {
+      "id": "team-1",
+      "name": "Squadra 1",
+      "code": "NAT2C01",
+      "members": [
+        "Gabriele Zuech",
+        "Giovanni Zambelli",
+        "Gemma Penasa",
+        "Davide Veronesi"
+      ]
+    },
+    {
+      "id": "team-2",
+      "name": "Squadra 2",
+      "code": "NAT2C02",
+      "members": [
+        "Carlo Ferrari",
+        "Riccardo Vurchio",
+        "Alessandra Bonetti",
+        "Milena Sesureac"
+      ]
+    },
+    {
+      "id": "team-3",
+      "name": "Squadra 3",
+      "code": "NAT2C03",
+      "members": [
+        "Francesco Pilloni",
+        "Stella Panizza",
+        "Davide Dagostin",
+        "Diego Lorenzi"
+      ]
+    },
+    {
+      "id": "team-4",
+      "name": "Squadra 4",
+      "code": "NAT2C04",
+      "members": [
+        "Filippo Visintainer",
+        "Laura Moscon",
+        "Nicolò Mezzena",
+        "Renato Filippi"
+      ]
+    },
+    {
+      "id": "team-5",
+      "name": "Squadra 5",
+      "code": "NAT2C05",
+      "members": [
+        "Gianluca Perazzolli",
+        "Daniele Dal Savio",
+        "Agata Pretti",
+        "Alessandro Battocletti"
+      ]
+    }
+  ]
+}
