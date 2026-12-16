@@ -9,6 +9,7 @@
     running: boolean;
     currentTest?: string;
     completed?: number;
+    contestMode?: boolean;
   }
 
   let {
@@ -18,6 +19,7 @@
     running,
     currentTest = '',
     completed = 0,
+    contestMode = false,
   }: Props = $props();
 
   let expanded = $state<Record<string, boolean>>({});
@@ -189,7 +191,7 @@
 
                   {#if expanded[test.name]}
                     <div class="space-y-3 border-t border-border bg-bg-secondary/40 px-3 py-3 text-xs">
-                      {#if test.message}
+                      {#if test.message && !contestMode}
                         <div>
                           <p class="mb-1 font-semibold text-text-secondary">Messaggio</p>
                           <pre class="max-h-52 max-w-full overflow-auto whitespace-pre-wrap font-mono text-[0.7rem]">{test.message}</pre>
@@ -206,25 +208,29 @@
                           <pre class="max-h-44 max-w-full overflow-auto whitespace-pre-wrap rounded-md border border-border bg-surface p-2 font-mono text-[0.7rem]">{pretty(test.input)}</pre>
                         </div>
                       {/if}
-                      <div class="grid min-w-0 gap-3 sm:grid-cols-2">
+                      <div class={['grid min-w-0 gap-3', contestMode ? 'grid-cols-1' : 'sm:grid-cols-2']}>
                         {#if problem.mode === 'stdin'}
                           <div class="min-w-0">
                             <p class="mb-1 font-semibold text-text-secondary">stdout prodotto</p>
                             <pre class="max-h-44 max-w-full overflow-auto whitespace-pre-wrap rounded-md border border-border bg-surface p-2 font-mono text-[0.7rem]">{pretty(test.stdout)}</pre>
                           </div>
-                          <div class="min-w-0">
-                            <p class="mb-1 font-semibold text-text-secondary">stdout atteso</p>
-                            <pre class="max-h-44 max-w-full overflow-auto whitespace-pre-wrap rounded-md border border-border bg-surface p-2 font-mono text-[0.7rem]">{pretty(test.expectedStdout)}</pre>
-                          </div>
+                          {#if !contestMode}
+                            <div class="min-w-0">
+                              <p class="mb-1 font-semibold text-text-secondary">stdout atteso</p>
+                              <pre class="max-h-44 max-w-full overflow-auto whitespace-pre-wrap rounded-md border border-border bg-surface p-2 font-mono text-[0.7rem]">{pretty(test.expectedStdout)}</pre>
+                            </div>
+                          {/if}
                         {:else}
                           <div class="min-w-0">
                             <p class="mb-1 font-semibold text-text-secondary">valore restituito</p>
                             <pre class="max-h-44 max-w-full overflow-auto whitespace-pre-wrap rounded-md border border-border bg-surface p-2 font-mono text-[0.7rem]">{pretty(test.output)}</pre>
                           </div>
-                          <div class="min-w-0">
-                            <p class="mb-1 font-semibold text-text-secondary">valore atteso</p>
-                            <pre class="max-h-44 max-w-full overflow-auto whitespace-pre-wrap rounded-md border border-border bg-surface p-2 font-mono text-[0.7rem]">{pretty(test.expectedOutput)}</pre>
-                          </div>
+                          {#if !contestMode}
+                            <div class="min-w-0">
+                              <p class="mb-1 font-semibold text-text-secondary">valore atteso</p>
+                              <pre class="max-h-44 max-w-full overflow-auto whitespace-pre-wrap rounded-md border border-border bg-surface p-2 font-mono text-[0.7rem]">{pretty(test.expectedOutput)}</pre>
+                            </div>
+                          {/if}
                         {/if}
                       </div>
                     </div>

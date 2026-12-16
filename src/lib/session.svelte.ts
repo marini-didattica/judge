@@ -38,6 +38,17 @@ export interface SubmissionRecord {
   createdAt: number;
 }
 
+export interface ContestSubmissionPayload {
+  problemId: string;
+  code: string;
+  score: number;
+  maxScore: number;
+  passed: number;
+  total: number;
+  durationMs: number;
+  compileError?: string | null;
+}
+
 export interface SaveSubmissionPayload {
   problemSlug: string;
   problemTitle: string;
@@ -145,6 +156,26 @@ export async function saveSubmission(
     return data.submission ?? null;
   } catch {
     return null;
+  }
+}
+
+export async function saveContestSubmission(
+  contestSlug: string,
+  payload: ContestSubmissionPayload,
+): Promise<boolean> {
+  try {
+    const response = await fetch(
+      withBase(`/api/contests/${encodeURIComponent(contestSlug)}/submissions`),
+      {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
+        credentials: 'same-origin',
+        body: JSON.stringify(payload),
+      },
+    );
+    return response.ok;
+  } catch {
+    return false;
   }
 }
 

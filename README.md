@@ -210,6 +210,24 @@ npm run sync:roster -- ../materiale/content/students.json
 Re-run this whenever students or codes change, then commit the updated
 `roster.json`. Existing codes are used as login PINs without rotation.
 
+### Contests
+
+Contests are defined by JSON files in `content/contests/` (see
+`content/contests/README.md` and `content/contests.schema.json`). Each contest
+references problems by immutable `problemId` and defines teams with unique
+access codes. On build the catalog is validated, embedded in the worker and
+included in `dist/d1-sync.sql`.
+
+Routes:
+
+- `/contests/` — public contest landing page;
+- `/contests/<slug>/login/` — team code login;
+- `/contests/<slug>/` — countdown before the start, problem list during the
+  contest, public summary with statistics and scoreboard after the end;
+- `/contests/<slug>/problem/<problem>/` — contest problem workspace (solutions
+  and expected outputs are hidden during contests);
+- `/contests/<slug>/scoreboard/` — public live scoreboard grid.
+
 ### Problem IDs, versions and D1 admin manifest
 
 Every problem has a required immutable `id` in `text.md` frontmatter. The URL

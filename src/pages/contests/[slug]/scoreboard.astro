@@ -1,0 +1,50 @@
+---
+import ContestScoreboard from '@/components/ContestScoreboard.svelte';
+import PageLayout from '@/layouts/PageLayout.astro';
+import { loadContests } from '@/lib/contests';
+import { withBase } from '@/utils/base';
+
+export async function getStaticPaths() {
+  const contests = await loadContests();
+  return contests.map((contest) => ({
+    params: { slug: contest.slug },
+    props: {
+      contest: {
+        slug: contest.slug,
+        title: contest.title,
+        description: contest.description,
+        startsAt: contest.startsAt,
+        endsAt: contest.endsAt,
+      },
+    },
+  }));
+}
+
+const { contest } = Astro.props;
+---
+
+<PageLayout
+  title={`Classifica — ${contest.title}`}
+  eyebrow="Classifica in diretta"
+  description={contest.description}
+  showAuth={false}
+  class="max-w-6xl"
+>
+  <div class="mb-5 flex flex-wrap items-center justify-between gap-3">
+    <p class="text-sm text-text-secondary">
+      Punteggi per problema e totale delle squadre, aggiornati automaticamente.
+    </p>
+    <a
+      href={withBase(`/contests/${contest.slug}/`)}
+      class="inline-flex items-center rounded-md border border-border px-3 py-1.5 text-xs font-semibold text-text-secondary no-underline transition-colors hover:bg-bg-secondary hover:text-text"
+    >
+      ← Pagina gara
+    </a>
+  </div>
+  <ContestScoreboard client:load contestSlug={contest.slug} />
+  <p class="mt-4 text-center text-xs">
+    <a href={withBase('/contests/')} class="text-text-secondary no-underline hover:text-accent">
+      Tutte le gare
+    </a>
+  </p>
+</PageLayout>

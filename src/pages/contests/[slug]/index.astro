@@ -1,0 +1,393 @@
+---
+import ContestScoreboard from '@/components/ContestScoreboard.svelte';
+import PageLayout from '@/layouts/PageLayout.astro';
+import { loadContests } from '@/lib/contests';
+import { withBase } from '@/utils/base';
+
+export async function getStaticPaths() {
+  const contests = await loadContests();
+  return contests.map((contest) => ({
+    params: { slug: contest.slug },
+    props: {
+      contest: {
+        slug: contest.slug,
+        title: contest.title,
+        description: contest.description,
+        startsAt: contest.startsAt,
+        endsAt: contest.endsAt,
+        problems: contest.problems.map((problem) => ({
+          problemId: problem.problemId,
+          slug: problem.slug,
+          title: problem.title,
+          subtitle: problem.subtitle ?? '',
+          difficulty: problem.difficulty,
+          tags: problem.tags,
+          mode: problem.mode,
+          testCount: problem.testCount,
+          subtaskCount: problem.subtaskCount,
+          timeLimitMs: problem.timeLimitMs,
+          memoryLimitMb: problem.memoryLimitMb,
+          label: problem.label,
+          points: problem.points,
+        })),
+      },
+    },
+  }));
+}
+
+const { contest } = Astro.props;
+const pageData = JSON.stringify({
+  slug: contest.slug,
+  title: contest.title,
+  startsAt: contest.startsAt,
+  endsAt: contest.endsAt,
+  problems: contest.problems,
+}).replace(/</g, '\\u003c');
+
+function stars(difficulty: number): string {
+  const value = Math.max(0, Math.min(5, Math.round(difficulty)));
+  return `${'★'.repeat(value)}${'☆'.repeat(5 - value)}`;
+}
+---
+
+<PageLayout
+  title={contest.title}
+  eyebrow="Gara"
+  description={contest.description}
+  showAuth={false}
+  class="max-w-5xl"
+>
+  <script type="application/json" id="contest-page-data" set:html={pageData} />
+
+  <div id="contest-team-bar" class="mb-5 hidden items-center justify-between gap-3 rounded-lg border border-border bg-bg-secondary/50 px-4 py-2.5 text-sm">
+    <span class="text-text-secondary">
+      Squadra: <strong id="contest-team-name" class="text-text"></strong>
+    </span>
+    <form method="POST" action="/__contest/logout">
+      <button
+        type="submit"
+        class="cursor-pointer rounded-md border border-border px-3 py-1.5 text-xs font-semibold text-text-secondary transition-colors hover:bg-surface hover:text-text"
+      >
+        Esci dalla gara
+      </button>
+    </form>
+  </div>
+
+  <section id="contest-countdown" class="hidden rounded-xl border border-border bg-surface p-8 text-center">
+    <p class="text-xs font-semibold uppercase tracking-wide text-accent">La gara sta per iniziare</p>
+    <h2 class="mt-2 text-2xl font-extrabold tracking-tight sm:text-3xl">{contest.title}</h2>
+    <p id="countdown-label" class="mt-4 text-sm font-semibold uppercase tracking-wide text-text-secondary">
+      Inizia tra
+    </p>
+    <div id="countdown-grid" class="mt-5 flex flex-wrap items-start justify-center gap-3 sm:gap-5">
+      {[
+        ['days', 'giorni'],
+        ['hours', 'ore'],
+        ['minutes', 'minuti'],
+        ['seconds', 'secondi'],
+      ].map(([key, label]) => (
+        <div class="flex min-w-16 flex-col items-center rounded-lg border border-border bg-bg-secondary/50 px-3 py-3 sm:min-w-20">
+          <span id={`countdown-${key}`} class="text-3xl font-extrabold tabular-nums text-text sm:text-4xl">00</span>
+          <span class="mt-1 text-[0.65rem] font-semibold uppercase tracking-wide text-text-secondary">{label}</span>
+        </div>
+      ))}
+    </div>
+    <p class="mt-5 text-xs text-text-secondary">
+      I problemi compariranno qui all’inizio della gara.
+    </p>
+  </section>
+
+  <section id="contest-active" class="hidden">
+    <div class="mb-5 flex flex-wrap items-center justify-between gap-3">
+      <div>
+        <h2 class="text-xl font-extrabold tracking-tight">Problemi della gara</h2>
+        <p class="mt-1 text-sm text-text-secondary">
+          Clicca un problema per aprirlo. Le soluzioni non sono disponibili durante la gara.
+        </p>
+      </div>
+      <a
+        href={withBase(`/contests/${contest.slug}/scoreboard/`)}
+        class="inline-flex items-center rounded-md border border-border px-3 py-2 text-xs font-semibold text-text-secondary no-underline transition-colors hover:bg-bg-secondary hover:text-text"
+      >
+        Classifica in diretta
+      </a>
+    </div>
+
+    <div class="grid gap-5 sm:grid-cols-2">
+      {contest.problems.map((problem) => (
+        <a
+          href={withBase(`/contests/${contest.slug}/problem/${problem.slug}/`)}
+          class="group flex h-full flex-col rounded-xl border border-border bg-surface p-5 no-underline transition-all hover:border-accent hover:shadow-(--shadow-md)"
+        >
+          <div class="flex items-start justify-between gap-3">
+            <div class="min-w-0">
+              <p class="text-xs font-semibold uppercase tracking-wide text-accent">
+                Problema {problem.label} · {problem.points} punti
+              </p>
+              <h3 class="mt-1 text-lg font-bold text-text transition-colors group-hover:text-accent">
+                {problem.title}
+              </h3>
+              {problem.subtitle && (
+                <p class="mt-1 line-clamp-2 text-sm text-text-secondary">{problem.subtitle}</p>
+              )}
+            </div>
+            <span class="shrink-0 text-sm tracking-wide text-accent" aria-label={`Difficoltà ${problem.difficulty} su 5`}>
+              {stars(problem.difficulty)}
+            </span>
+          </div>
+
+          <div class="mt-4 flex flex-wrap gap-1.5">
+            {problem.tags.map((tag) => (
+              <span class="inline-flex items-center rounded-full border border-border bg-bg-secondary px-2.5 py-0.5 text-xs font-medium text-text-secondary">
+                {tag}
+              </span>
+            ))}
+          </div>
+
+          <div class="mt-auto flex items-center justify-between gap-3 pt-4 text-xs text-text-secondary">
+            <span>{problem.testCount} test · {problem.subtaskCount} subtask</span>
+            <span class="font-semibold text-accent">Apri →</span>
+          </div>
+        </a>
+      ))}
+    </div>
+  </section>
+
+  <section id="contest-summary" class="hidden">
+    <div id="contest-summary-list">
+      <div class="mb-5">
+        <h2 class="text-xl font-extrabold tracking-tight">Riepilogo della gara</h2>
+        <p class="mt-1 text-sm text-text-secondary">
+          La gara è terminata. Statistiche sui problemi e risultati delle squadre.
+        </p>
+      </div>
+      <div id="contest-summary-problems" class="grid gap-5 sm:grid-cols-2"></div>
+    </div>
+
+    <div id="contest-problem-detail" class="hidden"></div>
+  </section>
+
+  <div id="contest-scoreboard-wrap" class="mt-8 hidden">
+    <ContestScoreboard client:load contestSlug={contest.slug} />
+  </div>
+</PageLayout>
+
+<script is:inline>
+  (function () {
+    var dataEl = document.getElementById('contest-page-data');
+    if (!dataEl) return;
+    var contest = JSON.parse(dataEl.textContent || '{}');
+    var startMs = Date.parse(contest.startsAt);
+    var endMs = Date.parse(contest.endsAt);
+
+    var countdownEl = document.getElementById('contest-countdown');
+    var activeEl = document.getElementById('contest-active');
+    var summaryEl = document.getElementById('contest-summary');
+    var scoreboardWrap = document.getElementById('contest-scoreboard-wrap');
+    var teamBar = document.getElementById('contest-team-bar');
+    var teamName = document.getElementById('contest-team-name');
+
+    var summaryLoaded = false;
+    var currentPhase = '';
+
+    function esc(value) {
+      return String(value == null ? '' : value).replace(/[&<>"']/g, function (c) {
+        return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c];
+      });
+    }
+
+    function band(percent) {
+      if (percent >= 100) return { badge: 'border-success/30 bg-success/10 text-success', bar: 'bg-success' };
+      if (percent >= 70) return { badge: 'border-accent/30 bg-accent/10 text-accent', bar: 'bg-accent' };
+      if (percent >= 40) return { badge: 'border-warning/40 bg-warning/10 text-warning', bar: 'bg-warning' };
+      return { badge: 'border-error/30 bg-error/10 text-error', bar: 'bg-error' };
+    }
+
+    function show(el, visible) {
+      if (!el) return;
+      el.classList.toggle('hidden', !visible);
+    }
+
+    function setPhase(phase) {
+      currentPhase = phase;
+      show(countdownEl, phase === 'upcoming');
+      show(activeEl, phase === 'active');
+      show(summaryEl, phase === 'ended');
+      show(scoreboardWrap, phase !== 'upcoming');
+      if (phase === 'ended') void loadSummary();
+    }
+
+    function formatRemaining(ms) {
+      var total = Math.max(0, Math.floor(ms / 1000));
+      return {
+        days: String(Math.floor(total / 86400)).padStart(2, '0'),
+        hours: String(Math.floor((total % 86400) / 3600)).padStart(2, '0'),
+        minutes: String(Math.floor((total % 3600) / 60)).padStart(2, '0'),
+        seconds: String(total % 60).padStart(2, '0'),
+      };
+    }
+
+    function tick() {
+      var now = Date.now();
+      if (now < startMs) {
+        setPhase('upcoming');
+        var parts = formatRemaining(startMs - now);
+        for (var key in parts) {
+          var el = document.getElementById('countdown-' + key);
+          if (el) el.textContent = parts[key];
+        }
+        return;
+      }
+      if (now < endMs) {
+        setPhase('active');
+        var countdownLabel = document.getElementById('countdown-label');
+        var grid = document.getElementById('countdown-grid');
+        var note = document.querySelector('#contest-countdown p:last-child');
+        if (countdownLabel) countdownLabel.textContent = 'Tempo rimanente';
+        if (note) note.textContent = 'La gara è in corso: scegli un problema e inizia a programmare.';
+        var remaining = formatRemaining(endMs - now);
+        for (var key2 in remaining) {
+          var el2 = document.getElementById('countdown-' + key2);
+          if (el2) el2.textContent = remaining[key2];
+        }
+        void grid;
+        return;
+      }
+      setPhase('ended');
+    }
+
+    function loadSummary() {
+      if (summaryLoaded) return;
+      summaryLoaded = true;
+      var list = document.getElementById('contest-summary-problems');
+      if (!list) return;
+      list.innerHTML = '<p class="text-sm text-text-secondary">Caricamento riepilogo…</p>';
+
+      fetch('/api/contests/' + encodeURIComponent(contest.slug) + '/summary', {
+        headers: { Accept: 'application/json' },
+        credentials: 'same-origin',
+      })
+        .then(function (response) { if (!response.ok) throw new Error('summary'); return response.json(); })
+        .then(function (payload) {
+          if (!payload.problems || payload.problems.length === 0) {
+            list.innerHTML = '<p class="text-sm text-text-secondary">Nessun dato disponibile.</p>';
+            return;
+          }
+          list.innerHTML = payload.problems.map(function (problem) {
+            return (
+              '<article class="flex h-full flex-col rounded-xl border border-border bg-surface p-5">' +
+                '<div class="flex items-start justify-between gap-3">' +
+                  '<div class="min-w-0 cursor-pointer" data-open-contest-problem="' + esc(problem.id) + '">' +
+                    '<p class="text-xs font-semibold uppercase tracking-wide text-accent">Problema ' + esc(problem.label) + ' · ' + esc(problem.points) + ' punti</p>' +
+                    '<h3 class="mt-1 text-lg font-bold text-text hover:text-accent">' + esc(problem.title) + '</h3>' +
+                  '</div>' +
+                  '<a class="shrink-0 text-xs font-semibold text-text-secondary no-underline hover:text-accent" href="/problems/' + encodeURIComponent(problem.slug) + '/">Apri sul Judge ↗</a>' +
+                '</div>' +
+                '<dl class="m-0 mt-4 grid grid-cols-2 gap-3 text-xs">' +
+                  '<div><dt class="text-text-secondary">Squadre che hanno provato</dt><dd class="m-0 mt-0.5 text-base font-extrabold text-text">' + esc(problem.teamsAttempted) + '</dd></div>' +
+                  '<div><dt class="text-text-secondary">Squadre che hanno risolto</dt><dd class="m-0 mt-0.5 text-base font-extrabold text-text">' + esc(problem.solvedTeams) + '</dd></div>' +
+                  '<div><dt class="text-text-secondary">Media punteggio</dt><dd class="m-0 mt-0.5 text-base font-extrabold text-text">' + esc(problem.avgPercent) + '%</dd></div>' +
+                  '<div><dt class="text-text-secondary">Media punti</dt><dd class="m-0 mt-0.5 text-base font-extrabold text-text">' + esc(problem.avgPoints) + '</dd></div>' +
+                '</dl>' +
+                '<button type="button" data-open-contest-problem="' + esc(problem.id) + '" class="mt-4 inline-flex cursor-pointer items-center justify-center rounded-md border border-border px-3 py-2 text-xs font-semibold text-text-secondary transition-colors hover:bg-bg-secondary hover:text-text">Dettaglio punteggi</button>' +
+              '</article>'
+            );
+          }).join('');
+        })
+        .catch(function () {
+          list.innerHTML = '<p class="text-sm text-error">Impossibile caricare il riepilogo.</p>';
+        });
+    }
+
+    function showProblemDetail(problemId) {
+      var list = document.getElementById('contest-summary-list');
+      var detail = document.getElementById('contest-problem-detail');
+      if (!list || !detail) return;
+      list.classList.add('hidden');
+      detail.classList.remove('hidden');
+      detail.innerHTML = '<p class="py-6 text-sm text-text-secondary">Caricamento dettaglio…</p>';
+
+      fetch('/api/contests/' + encodeURIComponent(contest.slug) + '/problems/' + encodeURIComponent(problemId) + '/results', {
+        headers: { Accept: 'application/json' },
+        credentials: 'same-origin',
+      })
+        .then(function (response) { if (!response.ok) throw new Error('results'); return response.json(); })
+        .then(function (payload) {
+          var maxCount = Math.max.apply(null, [1].concat(payload.distribution.map(function (b) { return b.count; })));
+          var bars = payload.distribution.map(function (bucket) {
+            var height = bucket.count === 0 ? 0 : Math.max(6, Math.round((bucket.count / maxCount) * 100));
+            return (
+              '<div class="flex h-full flex-1 flex-col items-center justify-end gap-1.5">' +
+                '<span class="text-[0.68rem] font-semibold tabular-nums text-text-secondary">' + esc(bucket.count) + '</span>' +
+                '<div class="w-full rounded-t-md bg-accent/70" style="height:' + height + '%"></div>' +
+                '<span class="whitespace-nowrap text-[0.62rem] text-text-secondary">' + esc(bucket.label) + '</span>' +
+              '</div>'
+            );
+          }).join('');
+
+          var teams = payload.teams.length === 0
+            ? '<p class="mt-4 rounded-lg border border-dashed border-border p-6 text-center text-sm text-text-secondary">Nessuna squadra ha svolto questo problema.</p>'
+            : '<ul class="m-0 mt-4 flex list-none flex-col gap-2 p-0">' + payload.teams.map(function (team) {
+                var style = band(team.percent);
+                return (
+                  '<li class="rounded-lg border border-border bg-bg-secondary/30 px-3 py-2.5 sm:px-4">' +
+                    '<div class="flex flex-wrap items-center justify-between gap-2">' +
+                      '<div><p class="text-sm font-semibold text-text">' + esc(team.name) + '</p>' +
+                      '<p class="mt-0.5 text-xs text-text-secondary">' + esc(team.bestScore) + '/' + esc(team.bestMaxScore) + ' subtask · ' + esc(team.attempts) + ' tentativi · ' + esc(team.pointsEarned) + ' punti</p></div>' +
+                      '<span class="rounded-full border px-2 py-0.5 text-[0.68rem] font-bold ' + style.badge + '">' + esc(team.percent) + '%</span>' +
+                    '</div>' +
+                    '<div class="mt-2 h-1.5 overflow-hidden rounded-full bg-bg-secondary"><div class="h-full rounded-full ' + style.bar + '" style="width:' + team.percent + '%"></div></div>' +
+                  '</li>'
+                );
+              }).join('') + '</ul>';
+
+          detail.innerHTML =
+            '<button type="button" id="contest-detail-back" class="mb-5 inline-flex cursor-pointer items-center gap-1.5 rounded-md border border-border px-3 py-1.5 text-xs font-semibold text-text-secondary transition-colors hover:bg-bg-secondary hover:text-text">← Torna al riepilogo</button>' +
+            '<div class="flex flex-wrap items-start justify-between gap-3">' +
+              '<div><p class="text-xs font-semibold uppercase tracking-wide text-accent">Problema ' + esc(payload.problem.label) + ' · ' + esc(payload.problem.points) + ' punti</p>' +
+              '<h2 class="mt-1 text-xl font-extrabold tracking-tight">' + esc(payload.problem.title) + '</h2></div>' +
+              '<a class="text-xs font-semibold text-text-secondary no-underline hover:text-accent" href="/problems/' + encodeURIComponent(payload.problem.slug) + '/">Apri sul Judge ↗</a>' +
+            '</div>' +
+            '<section class="mt-5 rounded-xl border border-border bg-surface p-5">' +
+              '<h3 class="text-sm font-bold">Distribuzione dei punteggi</h3>' +
+              '<div class="mt-5 overflow-x-auto pb-1"><div class="flex min-w-[34rem] items-end gap-2" style="height:10rem">' + bars + '</div></div>' +
+            '</section>' +
+            '<section class="mt-5 rounded-xl border border-border bg-surface p-5">' +
+              '<h3 class="text-sm font-bold">Punteggi delle squadre</h3>' + teams +
+            '</section>';
+
+          var back = document.getElementById('contest-detail-back');
+          if (back) back.addEventListener('click', function () {
+            detail.classList.add('hidden');
+            list.classList.remove('hidden');
+          });
+        })
+        .catch(function () {
+          detail.innerHTML = '<p class="text-sm text-error">Impossibile caricare il dettaglio.</p>';
+        });
+    }
+
+    summaryEl?.addEventListener('click', function (event) {
+      var target = event.target instanceof Element ? event.target.closest('[data-open-contest-problem]') : null;
+      if (target) showProblemDetail(target.getAttribute('data-open-contest-problem'));
+    });
+
+    fetch('/api/contests/' + encodeURIComponent(contest.slug) + '/session', {
+      headers: { Accept: 'application/json' },
+      credentials: 'same-origin',
+    })
+      .then(function (response) { return response.ok ? response.json() : null; })
+      .then(function (payload) {
+        if (payload && payload.team && teamBar && teamName) {
+          teamName.textContent = payload.team.name;
+          teamBar.classList.remove('hidden');
+          teamBar.classList.add('flex');
+        }
+      })
+      .catch(function () {});
+
+    tick();
+    var timer = setInterval(tick, 1000);
+    window.addEventListener('pagehide', function () { clearInterval(timer); }, { once: true });
+  })();
+</script>

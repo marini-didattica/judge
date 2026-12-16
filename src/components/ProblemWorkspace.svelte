@@ -5,12 +5,17 @@
   import ResultsPanel from './ResultsPanel.svelte';
   import SubmissionHistory from './SubmissionHistory.svelte';
   import { JudgeClient, type RunEvent, type RunPhase } from '../lib/judge-client';
-  import { loadProfile, saveSubmission } from '../lib/session.svelte';
+  import {
+    loadProfile,
+    saveContestSubmission,
+    saveSubmission,
+  } from '../lib/session.svelte';
   import type { ProblemData, RunSummary } from '../lib/types';
   import { withBase } from '../utils/base';
 
   interface Props {
     problem: ProblemData;
+    contest?: { slug: string; title?: string };
   }
 
   type Tab = 'statement' | 'solutions' | 'submissions';
@@ -22,7 +27,7 @@
     badge?: number;
   }
 
-  let { problem }: Props = $props();
+  let { problem, contest }: Props = $props();
 
   const storageKey = `judge:code:${problem.slug}`;
   const fontSizeStorageKey = 'judge:editor:font-size';
@@ -49,7 +54,7 @@
   let countdownTimer: ReturnType<typeof setInterval> | undefined;
   let cancelButton: HTMLButtonElement | undefined = $state();
 
-  const hasSolutions = problem.solutions.length > 0;
+  const hasSolutions = !contest && problem.solutions.length > 0;
 
   function clearCountdown(): void {
     if (countdownTimer) {
@@ -158,18 +163,31 @@
     try {
       const result = await judge.run(problem, submittedCode, handleEvent);
       summary = result;
-      const saved = await saveSubmission({
-        problemSlug: problem.slug,
-        problemTitle: problem.title,
-        code: submittedCode,
-        score: result.score,
-        maxScore: result.maxScore,
-        passed: result.passed,
-        total: result.total,
-        durationMs: result.durationMs,
-        compileError: result.compileError ?? null,
-      });
-      if (saved) historyKey += 1;
+      if (contest) {
+        await saveContestSubmission(contest.slug, {
+          problemId: problem.id,
+          code: submittedCode,
+          score: result.score,
+          maxScore: result.maxScore,
+          passed: result.passed,
+          total: result.total,
+          durationMs: result.durationMs,
+          compileError: result.compileError ?? null,
+        });
+      } else {
+        const saved = await saveSubmission({
+          problemSlug: problem.slug,
+          problemTitle: problem.title,
+          code: submittedCode,
+          score: result.score,
+          maxScore: result.maxScore,
+          passed: result.passed,
+          total: result.total,
+          durationMs: result.durationMs,
+          compileError: result.compileError ?? null,
+        });
+        if (saved) historyKey += 1;
+      }
     } finally {
       running = false;
       phase = 'finished';
@@ -441,14 +459,17 @@
         {running}
         {currentTest}
         {completed}
+        contestMode={Boolean(contest)}
       />
     </div>
   </div>
 
-  <SubmissionHistory
-    problem={{ slug: problem.slug, title: problem.title }}
-    refreshKey={historyKey}
-  />
+  {#if !contest}
+    <SubmissionHistory
+      problem={{ slug: problem.slug, title: problem.title }}
+      refreshKey={historyKey}
+    />
+  {/if}
 
   {#if surrenderOpen}
     <div
