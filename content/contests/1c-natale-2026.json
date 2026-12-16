@@ -1,0 +1,96 @@
+{
+  "id": "contest-1c-natale-2026",
+  "slug": "1c-natale-2026",
+  "title": "Contest natalizio 1C",
+  "description": "Gara a squadre di programmazione — Natale 2026",
+  "startsAt": "2026-12-17T10:45:00+01:00",
+  "endsAt": "2026-12-17T12:00:00+01:00",
+  "problems": [
+    {
+      "problemId": "8c3549ab-f644-47ea-b22f-d01a3c72432a",
+      "label": "A",
+      "points": 100
+    },
+    {
+      "problemId": "75595f42-a157-4118-bce9-3b092cc4879d",
+      "label": "B",
+      "points": 100
+    },
+    {
+      "problemId": "eda9a4c5-1839-4d2c-901f-3061de1fc6c1",
+      "label": "C",
+      "points": 100
+    },
+    {
+      "problemId": "ecb7e098-e6ae-46cc-8993-9324de6c9f56",
+      "label": "D",
+      "points": 100
+    },
+    {
+      "problemId": "bcee88c7-858c-4c2f-bca4-00335c3466ea",
+      "label": "E",
+      "points": 100
+    },
+    {
+      "problemId": "15ddddeb-acd7-4984-8452-2a13d1047766",
+      "label": "F",
+      "points": 100
+    },
+    {
+      "problemId": "0130695d-05fe-407d-a9b3-8273bece27ae",
+      "label": "G",
+      "points": 100
+    },
+    {
+      "problemId": "5adde073-8409-4623-b95f-cc7998d1bb15",
+      "label": "H",
+      "points": 100
+    },
+    {
+      "problemId": "f54c35c4-d446-4922-a5ed-15315202a59a",
+      "label": "I",
+      "points": 100
+    },
+    {
+      "problemId": "fb3a0256-ebec-4bb1-944d-85ed3721beb8",
+      "label": "J",
+      "points": 100
+    },
+    {
+      "problemId": "c309f64a-e48b-4933-a99a-c4c7d4a05ddf",
+      "label": "K",
+      "points": 100
+    },
+    {
+      "problemId": "c7cdf837-4c50-44c4-ba94-f66e764c5b77",
+      "label": "L",
+      "points": 100
+    }
+  ],
+  "teams": [
+    {
+      "id": "team-1",
+      "name": "Squadra 1",
+      "code": "NAT1C01",
+      "members": []
+    },
+    {
+      "id": "team-2",
+      "name": "Squadra 2",
+      "code": "NAT1C02",
+      "members": []
+    },
+    {
+      "id": "team-3",
+      "name": "Squadra 3",
+      "code": "NAT1C03",
+      "members": []
+    },
+    {
+      "id": "team-4",
+      "name": "Squadra 4",
+      "code": "NAT1C04",
+      "members": []
+    }
+  ]
+}
