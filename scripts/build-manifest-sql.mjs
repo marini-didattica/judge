@@ -125,7 +125,7 @@ const lines = [
     created_at INTEGER NOT NULL
   );`,
   `CREATE INDEX IF NOT EXISTS idx_contest_submissions_contest
-    ON contest_submissions (contest_id, problem_id, team_id, created_at)`,
+    ON contest_submissions (contest_id, problem_id, team_id, created_at);`,
 ];
 
 for (const problem of catalog) {
