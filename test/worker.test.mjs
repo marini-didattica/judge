@@ -684,6 +684,26 @@ describe('contest system', () => {
     });
     assert.equal(invalidProblem.status, 400);
 
+    const alphaProgressResponse = await worker.fetch(
+      request('/api/contests/gara-attiva/progress', alphaCookie),
+      env,
+    );
+    assert.equal(alphaProgressResponse.status, 200);
+    const alphaProgress = await alphaProgressResponse.json();
+    assert.equal(alphaProgress.progress['id-somma'].percent, 100);
+    assert.equal(alphaProgress.progress['id-fattoriale'], undefined);
+
+    const betaProgress = await (
+      await worker.fetch(request('/api/contests/gara-attiva/progress', betaCookie), env)
+    ).json();
+    assert.equal(betaProgress.progress['id-somma'].percent, 50);
+
+    const noSessionProgress = await worker.fetch(
+      request('/api/contests/gara-attiva/progress'),
+      env,
+    );
+    assert.equal(noSessionProgress.status, 401);
+
     const scoreboard = await (
       await worker.fetch(request('/api/contests/gara-attiva/scoreboard'), env)
     ).json();

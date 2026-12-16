@@ -889,7 +889,7 @@ function parseContestApiPath(pathname) {
   const parts = pathname.slice('/api/contests/'.length).split('/').filter(Boolean);
   if (parts.length === 2) {
     const [slug, action] = parts;
-    if (['scoreboard', 'summary', 'session', 'submissions'].includes(action)) {
+    if (['scoreboard', 'summary', 'session', 'submissions', 'progress'].includes(action)) {
       return { kind: action, slug };
     }
   }
@@ -1521,6 +1521,33 @@ export function createJudgeWorker(roster = BUILD_ROSTER, catalog = BUILD_CATALOG
 
           if (!env.DB) return jsonResponse({ error: 'not_configured' }, 503);
           await ensureSchema(env.DB);
+
+          if (contestApi.kind === 'progress') {
+            const session = await readContestSession(request, env, contestsById);
+            if (!session || session.contest.id !== contest.id) {
+              return jsonResponse({ error: 'unauthorized' }, 401);
+            }
+            const rows = await env.DB.prepare(
+              'SELECT id, team_id, problem_id, problem_version, problem_slug, problem_title, ' +
+                'score, max_score, passed, total, duration_ms, compile_error, created_at ' +
+                'FROM contest_submissions WHERE contest_id = ? AND team_id = ? ' +
+                'ORDER BY created_at ASC, id ASC',
+            )
+              .bind(contest.id, session.team.id)
+              .all();
+            const best = aggregateContestBest(rows.results ?? []);
+            const progress = {};
+            for (const entry of best.values()) {
+              progress[entry.problemId] = {
+                problemId: entry.problemId,
+                score: entry.score,
+                maxScore: entry.maxScore,
+                percent: percentRounded(entry.ratio),
+                attempts: entry.attempts,
+              };
+            }
+            return jsonResponse({ progress });
+          }
 
           if (contestApi.kind === 'scoreboard') {
             return handleContestScoreboard(request, env, contest);

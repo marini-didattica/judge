@@ -144,6 +144,16 @@ function stars(difficulty: number): string {
             ))}
           </div>
 
+          <div data-contest-progress={problem.problemId} class="mt-4 hidden">
+            <div class="flex items-center justify-between gap-2 text-[0.7rem] font-semibold">
+              <span class="text-text-secondary">Miglior punteggio</span>
+              <span data-progress-percent class="text-text-secondary"></span>
+            </div>
+            <div class="mt-1.5 h-2 overflow-hidden rounded-full bg-bg-secondary">
+              <div data-progress-bar class="h-full rounded-full transition-all" style="width: 0%"></div>
+            </div>
+          </div>
+
           <div class="mt-auto flex items-center justify-between gap-3 pt-4 text-xs text-text-secondary">
             <span>{problem.testCount} test · {problem.subtaskCount} subtask</span>
             <span class="font-semibold text-accent">Apri →</span>
@@ -197,10 +207,10 @@ function stars(difficulty: number): string {
     }
 
     function band(percent) {
-      if (percent >= 100) return { badge: 'border-success/30 bg-success/10 text-success', bar: 'bg-success' };
-      if (percent >= 70) return { badge: 'border-accent/30 bg-accent/10 text-accent', bar: 'bg-accent' };
-      if (percent >= 40) return { badge: 'border-warning/40 bg-warning/10 text-warning', bar: 'bg-warning' };
-      return { badge: 'border-error/30 bg-error/10 text-error', bar: 'bg-error' };
+      if (percent >= 100) return { badge: 'border-success/30 bg-success/10 text-success', bar: 'bg-success', text: 'text-success' };
+      if (percent >= 70) return { badge: 'border-accent/30 bg-accent/10 text-accent', bar: 'bg-accent', text: 'text-accent' };
+      if (percent >= 40) return { badge: 'border-warning/40 bg-warning/10 text-warning', bar: 'bg-warning', text: 'text-warning' };
+      return { badge: 'border-error/30 bg-error/10 text-error', bar: 'bg-error', text: 'text-error' };
     }
 
     function show(el, visible) {
@@ -208,13 +218,50 @@ function stars(difficulty: number): string {
       el.classList.toggle('hidden', !visible);
     }
 
+    function loadProgress() {
+      if (currentPhase !== 'active') return;
+      fetch('/api/contests/' + encodeURIComponent(contest.slug) + '/progress', {
+        headers: { Accept: 'application/json' },
+        credentials: 'same-origin',
+      })
+        .then(function (response) { return response.ok ? response.json() : null; })
+        .then(function (payload) {
+          if (!payload || !payload.progress) return;
+          var nodes = document.querySelectorAll('[data-contest-progress]');
+          for (var i = 0; i < nodes.length; i += 1) {
+            var node = nodes[i];
+            var problemId = node.getAttribute('data-contest-progress');
+            var entry = payload.progress[problemId];
+            if (!entry) {
+              node.classList.add('hidden');
+              continue;
+            }
+            var style = band(entry.percent);
+            var pct = node.querySelector('[data-progress-percent]');
+            var bar = node.querySelector('[data-progress-bar]');
+            if (pct) {
+              pct.textContent = entry.percent + '%';
+              pct.className = 'text-[0.7rem] font-bold ' + style.text;
+            }
+            if (bar) {
+              bar.className = 'h-full rounded-full transition-all ' + style.bar;
+              bar.style.width = entry.percent + '%';
+            }
+            node.classList.remove('hidden');
+          }
+        })
+        .catch(function () {});
+    }
+
     function setPhase(phase) {
+      var changed = phase !== currentPhase;
       currentPhase = phase;
       show(countdownEl, phase === 'upcoming');
       show(activeEl, phase === 'active');
       show(summaryEl, phase === 'ended');
       show(scoreboardWrap, phase !== 'upcoming');
       if (phase === 'ended') void loadSummary();
+      if (changed && phase === 'active') loadProgress();
     }
 
     function formatRemaining(ms) {
@@ -388,6 +435,15 @@ function stars(difficulty: number): string {
 
     tick();
     var timer = setInterval(tick, 1000);
-    window.addEventListener('pagehide', function () { clearInterval(timer); }, { once: true });
+    var progressTimer = setInterval(function () {
+      if (currentPhase === 'active') loadProgress();
+    }, 10000);
+    window.addEventListener('pageshow', function () {
+      if (currentPhase === 'active') loadProgress();
+    });
+    window.addEventListener('pagehide', function () {
+      clearInterval(timer);
+      clearInterval(progressTimer);
+    }, { once: true });
   })();
 </script>
