@@ -73,11 +73,10 @@
       "name": "Squadra 1",
       "code": "NAT1C01",
       "members": [
-        "Emma Bertoldi",
-        "Leonard Ymeraj",
+        "Giulia Inama",
         "Isabella Fox",
-        "Martin Caserotti",
-        "Thomas Ferrari"
+        "Nicolò Melis",
+        "Martin Caserotti"
       ]
     },
     {
@@ -87,9 +86,7 @@
       "members": [
         "Cristian Grigore Grad",
         "Luca Valentini",
-        "Sofia Bottea",
-        "Francesco Pizzolla",
-        "Federico Fantelli"
+        "Greta Telini"
       ]
     },
     {
@@ -98,8 +95,8 @@
       "code": "NAT1C03",
       "members": [
         "Martin Bruni",
-        "Alessio Orrico",
-        "Greta Telini",
+        "Sara Zaninetti",
+        "Leonard Ymeraj",
         "Diego Larcher"
       ]
     },
@@ -109,9 +106,8 @@
       "code": "NAT1C04",
       "members": [
         "Lorenzo Rizzi",
-        "Giulia Inama",
-        "Sara Zaninetti",
-        "Nicolò Melis"
+        "Sofia Bottea",
+        "Alessio Orrico"
       ]
     }
   ]

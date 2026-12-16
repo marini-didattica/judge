@@ -3,8 +3,8 @@
   "slug": "1d-natale-2026",
   "title": "Contest natalizio 1D",
   "description": "Gara a squadre di programmazione — Natale 2026",
-  "startsAt": "2026-12-11T08:05:00+01:00",
-  "endsAt": "2026-12-11T09:20:00+01:00",
+  "startsAt": "2026-12-21T08:05:00+01:00",
+  "endsAt": "2026-12-21T09:20:00+01:00",
   "problems": [
     {
       "problemId": "5015fc69-ec40-4094-bf18-c167fdb71ec2",
@@ -76,8 +76,7 @@
         "Gabriele Campi",
         "Arturo Barbaro",
         "Federico Branz",
-        "Florian Bertolini",
-        "Sara Maria Docuz"
+        "Florian Bertolini"
       ]
     },
     {
@@ -88,8 +87,7 @@
         "Gabriel Mesttchian",
         "Lorenzo Angeli",
         "Martino Rosati",
-        "Elif Midjaiti",
-        "Alessandro Massimo Laccona"
+        "Sara Maria Docuz"
       ]
     },
     {
@@ -100,8 +98,7 @@
         "Aurora Valentinelli",
         "Stefano Malanotti",
         "Lorenzo Quatrale",
-        "Milena Fondriest",
-        "Benedetta Pellegrini"
+        "Milena Fondriest"
       ]
     },
     {
@@ -109,8 +106,8 @@
       "name": "Squadra 4",
       "code": "NAT1D04",
       "members": [
-        "Riccardo Melis",
         "Matei Pupez",
+        "Riccardo Melis",
         "Damian Dalpiaz",
         "Chris Lorenzoni"
       ]
