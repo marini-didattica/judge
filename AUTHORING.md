@@ -195,13 +195,20 @@ Puoi restituire un booleano oppure una tupla `(bool, messaggio)`. Se sollevi
 `AssertionError`, il test fallisce e il messaggio viene mostrato. Un altro
 errore nel grader viene segnalato come errore del grader.
 
-Un grader personalizzato ha accesso anche al correttore predefinito:
+Un grader personalizzato ha accesso anche al correttore predefinito, al
+sorgente inviato dallo studente e a un piccolo controllo statico delle chiamate
+vietate:
 
 ```python
-from judge_grader import default_grade
+from judge_grader import default_grade, forbidden_call, source
 
 
 def grade(input, stdin, output, stdout, expected_output, expected_stdout):
+    # `source` è il codice Python dello studente; `forbidden_call` cerca chiamate
+    # a funzioni/metodi come sorted(), .sort(), min(), max()...
+    vietata = forbidden_call(source, {"sorted", "sort"})
+    if vietata:
+        return False, f"Non usare {vietata}()"
     # Accetta i float con una piccola tolleranza, poi usa il confronto normale.
     if isinstance(output, float) and isinstance(expected_output, float):
         return abs(output - expected_output) <= 1e-6, "valore troppo diverso"

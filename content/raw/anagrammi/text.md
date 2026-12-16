@@ -4,8 +4,8 @@ title: Due stringhe sono anagrammi?
 subtitle: Confronta le frequenze dei caratteri di due parole
 difficulty: 2
 tags: [stringhe, funzioni]
-time-limit: 2000
-memory-limit: 128
+time-limit: 3000
+memory-limit: 16
 mode: function
 entry: sono_anagrammi
 ---
@@ -41,12 +41,18 @@ sono_anagrammi("a", "") == False
 sono_anagrammi("aab", "abb") == False
 ```
 
+**Vincolo:** la soluzione deve essere **O(len(a) + len(b))** nel tempo e usare
+**O(1)** memoria aggiuntiva. Poiché le lettere minuscole sono solo 26, usa una
+lista fissa di 26 contatori: incrementa i contatori per i caratteri di `a`,
+decrementali per quelli di `b` e verifica che alla fine siano tutti zero.
+
 ## Avvertenze
 
 - Restituisci un booleano; non stampare nulla.
-- Non usare `sorted()`, `.count()` o `Counter`: conta le occorrenze con cicli
-  annidati, come nella lezione.
-- Non usare `dict` né `set`.
+- Usa una lista di 26 contatori; non usare `sorted()`, `.count()`, `Counter`,
+  `dict` né `set`.
+- Non usare due cicli annidati per confrontare tutti i caratteri: il test
+  grande contiene stringhe da più di due milioni di caratteri.
 - Controlla subito la lunghezza: se è diversa, le stringhe non possono essere
   anagrammi.
 - Attenzione ai caratteri ripetuti: `"aab"` e `"abb"` hanno le stesse lettere

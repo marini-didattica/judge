@@ -25,9 +25,14 @@ invertendone l'ordine. Deve restituire `None`.
 - non puoi usare il metodo `lista.reverse()`;
 - usa uno scambio a due indici (sinistra/destra) con memoria aggiuntiva O(1).
 
+## Complessità
+
+La soluzione deve essere **O(n)** nel tempo e **O(1)** memoria aggiuntiva. Il
+correttore rifiuta `reverse()`, lo slicing e le copie della lista.
+
 Il test grande (800.000 elementi) ha un limite di memoria stretto: se allochi
-una copia della lista, l'esecuzione termina con memoria esaurita. La lista originale viene
-controllata dopo la chiamata.
+una copia della lista, l'esecuzione termina con memoria esaurita. La lista
+originale viene controllata dopo la chiamata.
 
 ### Esempio
 

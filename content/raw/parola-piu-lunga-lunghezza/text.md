@@ -5,7 +5,7 @@ subtitle: Trova la parola più lunga in una lista e restituiscine anche la lungh
 difficulty: 2
 tags: [stringhe, liste, funzioni]
 time-limit: 2000
-memory-limit: 128
+memory-limit: 16
 mode: function
 entry: parola_piu_lunga
 ---
@@ -26,3 +26,9 @@ lunghezza restituisci la prima che compare nella lista.
 parola_piu_lunga(["ciao", "programmazione", "test"]) == ("programmazione", 14)
 parola_piu_lunga(["uno", "due", "tre"]) == ("uno", 3)
 ```
+
+## Complessità
+
+La soluzione deve essere **O(n)** nel tempo e usare **O(1)** memoria
+aggiuntiva. Il test grande (2.500.000 parole) ha un limite di memoria stretto:
+ordinare o copiare la lista fa fallire il test.

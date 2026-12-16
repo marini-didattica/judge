@@ -5,7 +5,7 @@ subtitle: Trova la somma degli elementi della più lunga sequenza crescente cons
 difficulty: 4
 tags: [liste, scansione, algoritmi, funzioni]
 time-limit: 2000
-memory-limit: 128
+memory-limit: 16
 mode: function
 entry: peso_salita_piu_lunga
 ---
@@ -30,3 +30,11 @@ peso_salita_piu_lunga([1, 2, 3, 0, 4, 5]) == 6   # [1, 2, 3]
 peso_salita_piu_lunga([5, 4, 3]) == 5             # una sola salita di un elemento
 peso_salita_piu_lunga([-1, 0, 1, 2, -5, 1, 2, 3, 4]) == 10  # [1, 2, 3, 4]
 ```
+
+## Complessità
+
+La soluzione deve essere **O(n)** nel tempo e usare **O(1)** memoria
+aggiuntiva, aggiornando la salita corrente mentre scorri la lista. I test
+grandi (una salita di 800.000 elementi e 2.000.000 di elementi con tante
+salite) fanno fallire soluzioni quadratiche, copie/slicing della lista o
+soluzioni che memorizzano tutte le salite.

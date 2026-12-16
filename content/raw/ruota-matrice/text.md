@@ -5,7 +5,7 @@ subtitle: Ruota di 90 gradi in senso orario una matrice quadrata
 difficulty: 4
 tags: [matrici, liste, indici, funzioni]
 time-limit: 2000
-memory-limit: 128
+memory-limit: 16
 mode: function
 entry: ruota_matrice
 ---
@@ -27,3 +27,10 @@ La matrice originale non deve essere modificata. Per ogni `i` e `j`:
 ```python
 ruota_matrice([[1, 2], [3, 4]]) == [[3, 1], [4, 2]]
 ```
+
+## Complessità
+
+La soluzione deve essere **O(n²)** nel tempo e restituire una nuova matrice
+`n × n` (spazio **O(n²)** per il risultato, senza modificare l'originale). Il
+test grande usa una matrice 800 × 800: un algoritmo più che quadratico va oltre
+il limite di tempo.

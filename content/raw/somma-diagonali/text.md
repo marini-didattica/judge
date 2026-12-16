@@ -5,7 +5,7 @@ subtitle: Somma la diagonale principale e quella secondaria contando il centro u
 difficulty: 3
 tags: [matrici, liste, cicli, funzioni]
 time-limit: 2000
-memory-limit: 128
+memory-limit: 16
 mode: function
 entry: somma_diagonali
 ---
@@ -29,3 +29,10 @@ entrambe le diagonali ma va contato **una sola volta**.
 somma_diagonali([[1, 2], [3, 4]]) == 10
 somma_diagonali([[1, 2, 3], [4, 5, 6], [7, 8, 9]]) == 25
 ```
+
+## Complessità
+
+La soluzione deve essere **O(n)** nel tempo e usare **O(1)** memoria
+aggiuntiva, scorrendo solo le due diagonali. Il test grande usa una matrice
+logica 20001 × 20001: scandirla tutta richiede O(n²) tempo e copiarla richiede
+troppa memoria.

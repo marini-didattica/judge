@@ -5,7 +5,7 @@ subtitle: Trova il valore che compare più volte usando una lista di conteggio
 difficulty: 3
 tags: [liste, conteggio, algoritmi, funzioni]
 time-limit: 2000
-memory-limit: 128
+memory-limit: 16
 mode: function
 entry: numero_piu_frequente
 ---
@@ -30,3 +30,11 @@ restituisci il **valore più piccolo**.
 numero_piu_frequente([1, 2, 2, 3, 3]) == 2
 numero_piu_frequente([3, 1, 3, 1, 2]) == 1
 ```
+
+## Complessità
+
+La soluzione deve essere **O(n)** nel tempo e usare **O(n)** memoria per la
+lista di conteggio. Non usare dizionari, insiemi o ordinamenti: il correttore
+rifiuta `sorted()`, `.sort()`, `dict`, `set` e `Counter`. Il test grande
+(400.000 elementi) fa fallire algoritmi quadratici come contare le occorrenze
+con `numeri.count()` per ogni valore.

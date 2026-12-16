@@ -5,7 +5,7 @@ subtitle: Somma tutti i numeri primi presenti in una lista
 difficulty: 3
 tags: [liste, numeri-primi, cicli, funzioni]
 time-limit: 2000
-memory-limit: 128
+memory-limit: 16
 mode: function
 entry: somma_primi
 ---
@@ -25,3 +25,11 @@ somma di tutti i numeri primi presenti. I numeri minori di 2 non sono primi.
 somma_primi([2, 3, 4, 5]) == 10
 somma_primi([0, 1, -2, 8]) == 0
 ```
+
+## Complessità
+
+La soluzione deve essere **O(n · √m)** nel tempo, dove `m` è il valore massimo
+della lista, e usare **O(1)** memoria aggiuntiva: per ogni numero controlla i
+divisori fino a `√n` senza copiare né ordinare la lista. I test grandi
+(800.000 numeri pari e 67.500 primi tra 1000 e 2000) fanno fallire soluzioni
+che creano copie, ordinano la lista o provano tutti i divisori fino a `n`.

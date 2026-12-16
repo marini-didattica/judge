@@ -8,6 +8,7 @@ export const JUDGE_DRIVER = String.raw`
 import io
 import json
 import os
+import reprlib
 import sys
 import traceback
 
@@ -71,9 +72,24 @@ def _format_exc(exc):
     return _truncate(text)
 
 
+_short_repr = reprlib.Repr()
+_short_repr.maxstring = 2000
+_short_repr.maxother = 2000
+_short_repr.maxlist = 64
+_short_repr.maxtuple = 64
+_short_repr.maxset = 64
+_short_repr.maxfrozenset = 64
+_short_repr.maxdict = 32
+_short_repr.maxarray = 64
+_short_repr.maxdeque = 64
+_short_repr.maxlong = 2000
+_short_repr.maxlevel = 4
+_short_repr.fillvalue = "..."
+
+
 def _safe_repr(value, limit=6000):
     try:
-        return _truncate(repr(value), limit)
+        return _truncate(_short_repr.repr(value), limit)
     except BaseException:
         return "<valore non rappresentabile>"
 
@@ -96,21 +112,45 @@ def default_grade(input, stdin, output, stdout, expected_output, expected_stdout
         return False
 
 
-# Custom graders can do: from judge_grader import default_grade
+def _forbidden_call(source, names):
+    """Return the first forbidden builtin/method call found in source, or None."""
+    import ast
+
+    try:
+        tree = ast.parse(source or "")
+    except BaseException:
+        return None
+    names = set(names)
+    for node in ast.walk(tree):
+        if isinstance(node, ast.Call):
+            target = node.func
+            if isinstance(target, ast.Name) and target.id in names:
+                return target.id
+            if isinstance(target, ast.Attribute) and target.attr in names:
+                return target.attr
+    return None
+
+
+# Custom graders can do: from judge_grader import default_grade, source, forbidden_call
 _grader_module = type(sys)("judge_grader")
 _grader_module.default_grade = default_grade
 _grader_module.normalize_stdout = _normalize_stdout
+_grader_module.source = ""
+_grader_module.forbidden_call = _forbidden_call
 sys.modules["judge_grader"] = _grader_module
 
 _compiled_solution = None
 _compiled_solution_error = None
+_compiled_source = ""
 
 
 def __judge_compile(payload_json):
-    global _compiled_solution, _compiled_solution_error
+    global _compiled_solution, _compiled_solution_error, _compiled_source
     data = json.loads(payload_json)
     _compiled_solution = None
     _compiled_solution_error = None
+    _compiled_source = data.get("source", "")
+    _grader_module.source = _compiled_source
     try:
         _compiled_solution = compile(data["source"], "solution.py", "exec")
         return json.dumps({"ok": True})
@@ -252,6 +292,7 @@ def __judge_run(payload_json):
     if verdict == "accepted":
         try:
             if grader_source:
+                _grader_module.source = _compiled_source
                 grader_ns = {"__name__": "__judge_grader__"}
                 exec(compile(grader_source, "grader.py", "exec"), grader_ns)
                 grade_fn = grader_ns.get("grade")

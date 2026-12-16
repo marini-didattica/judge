@@ -1,3 +1,3 @@
 def media_mobile(numeri: list[int], k: int) -> list[float]:
-    # TODO: usa una somma scorrevole per ottenere O(n)
+    # TODO: somma scorrevole in O(n) tempo e O(1) spazio aggiuntivo
     pass

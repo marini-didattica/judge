@@ -152,6 +152,36 @@ def grade(input, stdin, output, stdout, expected_output, expected_stdout):
   assert.equal(rejected.message, 'valore sbagliato');
 });
 
+test('custom grader can inspect submitted source and reject forbidden calls', () => {
+  const grader = `
+from judge_grader import default_grade, forbidden_call, source
+
+def grade(input, stdin, output, stdout, expected_output, expected_stdout):
+    bad = forbidden_call(source, {"sorted", "sort"})
+    if bad:
+        return False, "chiamata vietata: " + bad
+    return default_grade(input, stdin, output, stdout, expected_output, expected_stdout)
+`;
+  const rejected = run({
+    mode: 'function',
+    entry: 'f',
+    source: 'def f(numeri):\n    return sorted(numeri)[0]',
+    testSource: 'input = ([3, 1, 2],)\noutput = 1',
+    grader,
+  });
+  assert.equal(rejected.verdict, 'wrong_answer');
+  assert.match(rejected.message, /chiamata vietata: sorted/);
+
+  const accepted = run({
+    mode: 'function',
+    entry: 'f',
+    source: 'def f(numeri):\n    minimo = numeri[0]\n    for x in numeri[1:]:\n        if x < minimo:\n            minimo = x\n    return minimo',
+    testSource: 'input = ([3, 1, 2],)\noutput = 1',
+    grader,
+  });
+  assert.equal(accepted.verdict, 'accepted');
+});
+
 test('custom grader supports AssertionError', () => {
   const result = run({
     mode: 'function',

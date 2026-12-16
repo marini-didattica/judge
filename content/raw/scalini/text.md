@@ -5,7 +5,7 @@ subtitle: Conta in quanti modi diversi puoi salire una scala di n gradini con pa
 difficulty: 4
 tags: [algoritmi, programmazione-dinamica, liste, funzioni]
 time-limit: 2000
-memory-limit: 128
+memory-limit: 16
 mode: function
 entry: scalini
 ---
@@ -27,7 +27,10 @@ Per convenzione:
 - `scalini(3) == 4`.
 
 **Vincolo:** la soluzione deve essere **iterativa** (nessuna funzione
-ricorsiva). Puoi usare una lista di appoggio oppure tre variabili.
+ricorsiva), in **O(n)** tempo e **O(1)** spazio aggiuntivo. Usa solo tre
+variabili per gli ultimi tre valori: non creare una lista di `n + 1` valori.
+Il test grande (`n = 30000`) ha un limite di memoria stretto e fallisce se
+allochi la tabella di programmazione dinamica.
 
 ### Esempio
 

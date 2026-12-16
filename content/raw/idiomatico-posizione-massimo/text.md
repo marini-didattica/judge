@@ -5,7 +5,7 @@ subtitle: Trova l'indice della prima occorrenza del valore più grande
 difficulty: 2
 tags: [python-idiomatico, liste, funzioni]
 time-limit: 2000
-memory-limit: 128
+memory-limit: 16
 mode: function
 entry: posizione_massimo
 ---
@@ -46,3 +46,9 @@ posizione_massimo([1, 2, 3, 4]) == 3
 - I valori sono numeri interi, anche negativi.
 - Restituisci un intero; non stampare nulla.
 - Non modificare la lista ricevuta.
+
+## Complessità
+
+La soluzione deve essere **O(n)** nel tempo e usare **O(1)** memoria
+aggiuntiva, con una sola scansione della lista. Il test grande (800.000
+elementi) ha un limite di memoria stretto: non copiare né ordinare la lista.

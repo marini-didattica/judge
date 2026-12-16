@@ -5,7 +5,7 @@ subtitle: Calcola le medie di tutte le finestre consecutive di lunghezza k in te
 difficulty: 3
 tags: [liste, finestra, scorrimento, funzioni]
 time-limit: 2000
-memory-limit: 128
+memory-limit: 16
 mode: function
 entry: media_mobile
 ---
@@ -22,10 +22,12 @@ lunghezza `k`, nell'ordine da sinistra a destra.
 
 Il numero di elementi del risultato è `len(numeri) - k + 1`.
 
-**Vincolo:** la soluzione deve essere **O(n)** nel numero di elementi della
-lista. Il test grande usa una finestra `k` ampia: ricalcolare la somma di ogni
-finestra da capo (ad esempio con `somma = sum(numeri[i:i+k])`) va oltre il
-limite di tempo; serve una somma scorrevole.
+**Vincolo:** la soluzione deve essere **O(n)** nel tempo e usare **O(1)**
+memoria aggiuntiva oltre alla lista dei risultati. Usa una somma scorrevole:
+non ricalcolare ogni finestra da capo e non creare liste di prefissi o copie
+della lista (nemmeno `numeri[:k]` per la prima finestra). Il test grande
+(800.000 elementi, `k` vicino a `n`) ha un limite di memoria stretto e fa
+fallire sia le soluzioni O(nk) sia quelle che allocano O(n) memoria extra.
 
 ### Esempio
 

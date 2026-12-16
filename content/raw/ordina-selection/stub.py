@@ -1,3 +1,3 @@
-def ordina(numeri: list[int]) -> list[int] | None:
-    # TODO: ordina la lista in modo crescente con il selection sort
+def ordina(numeri: list[int]) -> None:
+    # TODO: selection sort in place (O(n^2) tempo, O(1) spazio)
     pass

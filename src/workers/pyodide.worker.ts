@@ -37,7 +37,7 @@ function post(message: WorkerOutbound): void {
 
 function currentMemoryBytes(): number {
   try {
-    const heap = pyodide?.API?.HEAPU8;
+    const heap = pyodide?._module?.HEAPU8 ?? pyodide?.API?.HEAPU8;
     if (heap?.buffer) return heap.buffer.byteLength as number;
   } catch {
     // Fall through.

@@ -4,8 +4,8 @@ title: Una stringa è palindroma?
 subtitle: Stabilisci se una parola si legge uguale nei due versi
 difficulty: 2
 tags: [stringhe, funzioni]
-time-limit: 2000
-memory-limit: 128
+time-limit: 3000
+memory-limit: 16
 mode: function
 entry: e_palindroma
 ---
@@ -48,3 +48,10 @@ e_palindroma("abca") == False
 - Attenzione alla condizione del ciclo: per una stringa di lunghezza pari i due
   indici si incontrano; per una dispari il carattere centrale non va confrontato
   con nulla.
+
+## Complessità
+
+La soluzione deve essere **O(n)** nel tempo e usare **O(1)** memoria
+aggiuntiva, confrontando i caratteri simmetrici con due indici. Il test grande
+usa una stringa palindroma di 12.000.000 di caratteri: creare una copia della
+stringa (ad esempio con `testo[::-1]`) fa fallire il test per memoria.

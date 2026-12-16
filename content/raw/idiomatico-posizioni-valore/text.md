@@ -5,7 +5,7 @@ subtitle: Trova ogni posizione in cui compare un numero
 difficulty: 2
 tags: [python-idiomatico, liste, funzioni]
 time-limit: 2000
-memory-limit: 128
+memory-limit: 16
 mode: function
 entry: posizioni_di
 ---
@@ -47,3 +47,9 @@ posizioni_di([-1, 0, -1, 0], -1) == [0, 2]
 - I valori sono numeri interi, anche negativi.
 - Restituisci una lista di interi; non stampare nulla.
 - Non modificare la lista ricevuta.
+
+## Complessità
+
+La soluzione deve essere **O(n)** nel tempo e usare solo la memoria necessaria
+per la lista restituita (oltre a quella, **O(1)**). Il test grande (800.000
+elementi) ha un limite di memoria stretto: non copiare né ordinare la lista.

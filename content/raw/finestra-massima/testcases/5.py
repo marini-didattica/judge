@@ -1,2 +1,2 @@
-input = (list(range(1, 300001)), 2000)
-output = sum(range(298001, 300001))
+input = (list(range(1, 800001)), 798000)
+output = (2001 + 800000) * 798000 // 2

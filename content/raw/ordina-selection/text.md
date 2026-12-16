@@ -5,7 +5,7 @@ subtitle: Ordina una lista di interi con l'algoritmo di selezione
 difficulty: 2
 tags: [liste, ordinamento, funzioni]
 time-limit: 2000
-memory-limit: 128
+memory-limit: 16
 mode: function
 entry: ordina
 ---
@@ -22,33 +22,49 @@ elementi in modo **crescente** usando il **selection sort**: a ogni passo cerca
 il minimo della parte non ancora ordinata e lo scambia con il primo elemento di
 quella parte.
 
-Puoi scegliere una delle due strategie:
+La funzione deve modificare la lista **sul posto** e restituire `None` (è
+accettato anche restituire la stessa lista ricevuta). Non costruire una nuova
+lista.
 
-- ordinare la lista **sul posto** e restituire `None`;
-- costruire e restituire una **nuova lista** ordinata.
-
-Il correttore accetta entrambe.
+**Complessità:** il selection sort impiega **O(n²)** confronti nel caso peggiore
+e usa **O(1)** memoria aggiuntiva. I test grandi contengono liste fino a 4000
+elementi e fanno fallire algoritmi più che quadratici, copie della lista o
+l'uso di ordinamenti già pronti.
 
 ## Esempi
 
 ```python
-ordina([5, 3, 8, 1, 9]) == [1, 3, 5, 8, 9]
-ordina([1, 2, 3]) == [1, 2, 3]
-ordina([3, 3, 1]) == [1, 3, 3]
+numeri = [5, 3, 8, 1, 9]
+ordina(numeri)
+numeri == [1, 3, 5, 8, 9]
+
+numeri = [1, 2, 3]
+ordina(numeri)
+numeri == [1, 2, 3]
 ```
 
 Altri casi limite:
 
 ```python
-ordina([]) == []
-ordina([7]) == [7]
-ordina([-1, -5, 0, 5, -10]) == [-10, -5, -1, 0, 5]
+numeri = [3, 3, 1]
+ordina(numeri)
+numeri == [1, 3, 3]
+
+vuota = []
+ordina(vuota)
+vuota == []
+
+numeri = [-1, -5, 0, 5, -10]
+ordina(numeri)
+numeri == [-10, -5, -1, 0, 5]
 ```
 
 ## Avvertenze
 
 - Non usare `sorted()`, `.sort()` né `min()`/`max()`: l'obiettivo è scrivere
   l'algoritmo di selezione.
+- Non creare copie della lista (niente slicing, `list(...)` o comprensioni):
+  lavora direttamente su `numeri` in memoria O(1).
 - Usa due cicli annidati: quello esterno fissa la posizione `i`, quello interno
   cerca l'indice del minimo tra `i` e la fine della lista.
 - Dopo il ciclo interno, scambia `numeri[i]` con `numeri[indice_minimo]` usando

@@ -1,2 +1,2 @@
-input = (list(range(1, 250001)), 2500)
+input = (list(range(1, 800001)), 798000)
 output = None

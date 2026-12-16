@@ -5,7 +5,7 @@ subtitle: Trova il valore più grande e il più piccolo di una lista
 difficulty: 2
 tags: [liste, funzioni]
 time-limit: 2000
-memory-limit: 128
+memory-limit: 16
 mode: function
 entry: massimo_e_minimo
 ---
@@ -37,7 +37,13 @@ massimo_e_minimo([0, -1, 1]) == (1, -1)
 
 ## Avvertenze
 
-- Non usare `max()`, `min()` né `sorted()`: scorri la lista una sola volta.
+- Non usare `max()`, `min()`, `sorted()` né `.sort()`: scorri la lista una sola volta.
 - Inizializza massimo e minimo con il **primo elemento** (`numeri[0]`), non con
   `0`: così il codice funziona anche con liste di soli numeri negativi.
 - Restituisci una tupla `(massimo, minimo)`; non stampare nulla.
+
+## Complessità
+
+La soluzione deve scorrere la lista una sola volta: **O(n)** tempo e **O(1)**
+memoria aggiuntiva. Il test grande (800.000 elementi) ha un limite di memoria
+stretto: creare una copia della lista o ordinarla fa fallire il test.

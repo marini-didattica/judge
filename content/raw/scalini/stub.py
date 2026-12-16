@@ -1,3 +1,3 @@
 def scalini(n: int) -> int:
-    # TODO: soluzione iterativa, senza ricorsione
+    # TODO: tre variabili, O(n) tempo e O(1) spazio
     pass

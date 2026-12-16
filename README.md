@@ -128,7 +128,9 @@ def grade(input, stdin, output, stdout, expected_output, expected_stdout):
 The parameters have the same meaning in both modes; fields that do not apply
 are `None` (except `stdout`, which is always a string). Assertions can be used
 instead of a boolean. The default grader is importable as
-`from judge_grader import default_grade`.
+`from judge_grader import default_grade`. A custom grader can also inspect the
+submitted code with `from judge_grader import source, forbidden_call` (for
+example to reject `sorted()`/`.sort()` in complexity exercises).
 
 Full authoring documentation is available in
 [`AUTHORING.md`](./AUTHORING.md).
