@@ -5,6 +5,7 @@ import { fileURLToPath } from 'node:url';
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const DIST = path.join(ROOT, 'dist');
 const CATALOG = path.join(DIST, 'problems.json');
+const CONTESTS = path.join(DIST, 'contests.json');
 const ROSTER = path.join(ROOT, 'deploy', 'student', 'roster.json');
 const OUTPUT = path.join(DIST, 'd1-sync.sql');
 
@@ -14,12 +15,14 @@ try {
   throw new Error('[judge] manca dist/. Esegui prima `astro build`.');
 }
 
-const [catalog, roster] = await Promise.all([
+const [catalog, roster, contests] = await Promise.all([
   readFile(CATALOG, 'utf8'),
   readFile(ROSTER, 'utf8'),
-]).then(([catalogText, rosterText]) => [
+  readFile(CONTESTS, 'utf8').catch(() => '[]'),
+]).then(([catalogText, rosterText, contestsText]) => [
   JSON.parse(catalogText),
   JSON.parse(rosterText),
+  JSON.parse(contestsText),
 ]);
 
 function sql(value) {
@@ -72,6 +75,50 @@ const lines = [
     compile_error TEXT,
     created_at INTEGER NOT NULL
   );`,
+  `CREATE TABLE IF NOT EXISTS contests (
+    id TEXT PRIMARY KEY,
+    slug TEXT NOT NULL UNIQUE,
+    title TEXT NOT NULL,
+    description TEXT NOT NULL,
+    starts_at TEXT NOT NULL,
+    ends_at TEXT NOT NULL,
+    updated_at INTEGER NOT NULL,
+    archived_at INTEGER
+  );`,
+  `CREATE TABLE IF NOT EXISTS contest_teams (
+    contest_id TEXT NOT NULL,
+    team_id TEXT NOT NULL,
+    name TEXT NOT NULL,
+    code TEXT NOT NULL,
+    PRIMARY KEY (contest_id, team_id)
+  );`,
+  `CREATE TABLE IF NOT EXISTS contest_problems (
+    contest_id TEXT NOT NULL,
+    problem_id TEXT NOT NULL,
+    label TEXT NOT NULL,
+    points INTEGER NOT NULL,
+    position INTEGER NOT NULL,
+    PRIMARY KEY (contest_id, problem_id)
+  );`,
+  `CREATE TABLE IF NOT EXISTS contest_submissions (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    contest_id TEXT NOT NULL,
+    team_id TEXT NOT NULL,
+    problem_id TEXT NOT NULL,
+    problem_version TEXT,
+    problem_slug TEXT NOT NULL,
+    problem_title TEXT NOT NULL,
+    code TEXT NOT NULL,
+    score INTEGER NOT NULL,
+    max_score INTEGER NOT NULL,
+    passed INTEGER NOT NULL,
+    total INTEGER NOT NULL,
+    duration_ms INTEGER NOT NULL,
+    compile_error TEXT,
+    created_at INTEGER NOT NULL
+  );`,
+  `CREATE INDEX IF NOT EXISTS idx_contest_submissions_contest
+    ON contest_submissions (contest_id, problem_id, team_id, created_at)`,
 ];
 
 for (const problem of catalog) {
@@ -137,7 +184,53 @@ if (roster.length > 0) {
   lines.push(`UPDATE judge_students SET archived_at = ${now} WHERE archived_at IS NULL;`);
 }
 
+for (const contest of contests) {
+  lines.push(
+    `INSERT INTO contests (
+      id, slug, title, description, starts_at, ends_at, updated_at, archived_at
+    ) VALUES (
+      ${sql(contest.id)}, ${sql(contest.slug)}, ${sql(contest.title)},
+      ${sql(contest.description ?? '')}, ${sql(contest.startsAt)}, ${sql(contest.endsAt)},
+      ${now}, NULL
+    )
+    ON CONFLICT(id) DO UPDATE SET
+      slug = excluded.slug,
+      title = excluded.title,
+      description = excluded.description,
+      starts_at = excluded.starts_at,
+      ends_at = excluded.ends_at,
+      updated_at = excluded.updated_at,
+      archived_at = NULL;`,
+    `DELETE FROM contest_teams WHERE contest_id = ${sql(contest.id)};`,
+    `DELETE FROM contest_problems WHERE contest_id = ${sql(contest.id)};`,
+  );
+
+  for (const team of contest.teams ?? []) {
+    lines.push(
+      `INSERT INTO contest_teams (contest_id, team_id, name, code)
+      VALUES (${sql(contest.id)}, ${sql(team.id)}, ${sql(team.name)}, ${sql(team.code)});`,
+    );
+  }
+
+  (contest.problems ?? []).forEach((problem, position) => {
+    lines.push(
+      `INSERT INTO contest_problems (contest_id, problem_id, label, points, position)
+      VALUES (${sql(contest.id)}, ${sql(problem.problemId)}, ${sql(problem.label)}, ${sql(problem.points)}, ${position});`,
+    );
+  });
+}
+
+if (contests.length > 0) {
+  lines.push(
+    `UPDATE contests SET archived_at = ${now} WHERE archived_at IS NULL AND id NOT IN (${contests
+      .map((contest) => sql(contest.id))
+      .join(', ')});`,
+  );
+} else {
+  lines.push(`UPDATE contests SET archived_at = ${now} WHERE archived_at IS NULL;`);
+}
+
 await writeFile(OUTPUT, `${lines.join('\n\n')}\n`, 'utf8');
 console.log(
-  `[judge] dist/d1-sync.sql pronto (${catalog.length} problemi, ${roster.length} studenti).`,
+  `[judge] dist/d1-sync.sql pronto (${catalog.length} problemi, ${roster.length} studenti, ${contests.length} gare).`,
 );

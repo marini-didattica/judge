@@ -63,7 +63,46 @@ const catalog = [
     hasCustomGrader: false,
   },
 ];
-const worker = createJudgeWorker(roster, catalog);
+const nowMs = Date.now();
+const contests = [
+  {
+    id: 'c-active',
+    slug: 'gara-attiva',
+    title: 'Gara attiva',
+    description: 'Gara in corso',
+    startsAt: new Date(nowMs - 60 * 60 * 1000).toISOString(),
+    endsAt: new Date(nowMs + 60 * 60 * 1000).toISOString(),
+    problems: [
+      { problemId: 'id-somma', label: 'A', points: 100, slug: 'somma', title: 'Somma di due numeri', difficulty: 1 },
+      { problemId: 'id-fattoriale', label: 'B', points: 50, slug: 'fattoriale', title: 'Fattoriale', difficulty: 2 },
+    ],
+    teams: [
+      { id: 't-alpha', name: 'Alpha', code: 'ALPHA1' },
+      { id: 't-beta', name: 'Beta', code: 'BETA22' },
+    ],
+  },
+  {
+    id: 'c-upcoming',
+    slug: 'gara-futura',
+    title: 'Gara futura',
+    description: 'Prossima gara',
+    startsAt: new Date(nowMs + 60 * 60 * 1000).toISOString(),
+    endsAt: new Date(nowMs + 2 * 60 * 60 * 1000).toISOString(),
+    problems: [{ problemId: 'id-somma', label: 'A', points: 100, slug: 'somma', title: 'Somma di due numeri', difficulty: 1 }],
+    teams: [{ id: 't-gamma', name: 'Gamma', code: 'GAMMA3' }],
+  },
+  {
+    id: 'c-ended',
+    slug: 'gara-finita',
+    title: 'Gara finita',
+    description: 'Gara conclusa',
+    startsAt: new Date(nowMs - 2 * 60 * 60 * 1000).toISOString(),
+    endsAt: new Date(nowMs - 60 * 60 * 1000).toISOString(),
+    problems: [{ problemId: 'id-somma', label: 'A', points: 100, slug: 'somma', title: 'Somma di due numeri', difficulty: 1 }],
+    teams: [{ id: 't-delta', name: 'Delta', code: 'DELTA4' }],
+  },
+];
+const worker = createJudgeWorker(roster, catalog, contests);
 
 function makeEnv(overrides = {}) {
   const database = new DatabaseSync(':memory:');
@@ -500,5 +539,188 @@ describe('judge submissions API', () => {
       env,
     );
     assert.equal(unknown.status, 400);
+  });
+});
+
+
+describe('contest system', () => {
+  test('exposes upcoming contest publicly with CORS for main site', async () => {
+    const { env } = makeEnv();
+    const response = await worker.fetch(
+      new Request('https://judge.example/api/contests/public', {
+        headers: { Origin: 'https://didattica.mattia-marini.com' },
+      }),
+      env,
+    );
+    assert.equal(response.status, 200);
+    assert.equal(
+      response.headers.get('Access-Control-Allow-Origin'),
+      'https://didattica.mattia-marini.com',
+    );
+    const data = await response.json();
+    assert.equal(data.upcoming.slug, 'gara-futura');
+  });
+
+  test('logs a team into the active contest and gates contest pages', async () => {
+    const { env } = makeEnv();
+
+    const beforeLogin = await worker.fetch(
+      request('/contests/gara-attiva/'),
+      env,
+    );
+    assert.equal(beforeLogin.status, 303);
+    assert.equal(beforeLogin.headers.get('Location'), '/contests/gara-attiva/login/');
+
+    const wrong = await worker.fetch(
+      postForm('/__contest/login', { contest: 'gara-attiva', code: 'NOPE99' }),
+      env,
+    );
+    assert.equal(wrong.headers.get('Location'), '/contests/gara-attiva/login/?error=1');
+
+    const login = await worker.fetch(
+      postForm('/__contest/login', { contest: 'gara-attiva', code: 'alpha1' }),
+      env,
+    );
+    assert.equal(login.status, 303);
+    assert.equal(login.headers.get('Location'), '/contests/gara-attiva/');
+    const cookie = login.headers.get('Set-Cookie').split(';')[0];
+    assert.ok(cookie.startsWith('__Host-judge_contest='));
+
+    const page = await worker.fetch(request('/contests/gara-attiva/', cookie), env);
+    assert.equal(page.status, 200);
+
+    const problemPage = await worker.fetch(
+      request('/contests/gara-attiva/problem/somma/', cookie),
+      env,
+    );
+    assert.equal(problemPage.status, 200);
+
+    const problemWithoutSession = await worker.fetch(
+      request('/contests/gara-attiva/problem/somma/'),
+      env,
+    );
+    assert.equal(problemWithoutSession.status, 303);
+
+    const endedPublic = await worker.fetch(request('/contests/gara-finita/'), env);
+    assert.equal(endedPublic.status, 200);
+
+    const endedLogin = await worker.fetch(
+      postForm('/__contest/login', { contest: 'gara-finita', code: 'DELTA4' }),
+      env,
+    );
+    assert.equal(endedLogin.status, 303);
+    assert.equal(endedLogin.headers.get('Location'), '/contests/gara-finita/');
+    assert.equal(endedLogin.headers.get('Set-Cookie'), null);
+
+    const endedProblem = await worker.fetch(
+      request('/contests/gara-finita/problem/somma/', cookie),
+      env,
+    );
+    assert.equal(endedProblem.status, 303);
+    assert.equal(endedProblem.headers.get('Location'), '/contests/gara-finita/');
+  });
+
+  test('saves team submissions and builds scoreboard, summary and distributions', async () => {
+    const { env } = makeEnv();
+    const login = await worker.fetch(
+      postForm('/__contest/login', { contest: 'gara-attiva', code: 'ALPHA1' }),
+      env,
+    );
+    const alphaCookie = login.headers.get('Set-Cookie').split(';')[0];
+    const betaLogin = await worker.fetch(
+      postForm('/__contest/login', { contest: 'gara-attiva', code: 'BETA22' }),
+      env,
+    );
+    const betaCookie = betaLogin.headers.get('Set-Cookie').split(';')[0];
+
+    const unauthorized = await worker.fetch(
+      new Request('https://judge.example/api/contests/gara-attiva/submissions', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ problemId: 'id-somma', code: 'print(1)', score: 1 }),
+      }),
+      env,
+    );
+    assert.equal(unauthorized.status, 401);
+
+    const save = (cookie, body) =>
+      worker.fetch(
+        new Request('https://judge.example/api/contests/gara-attiva/submissions', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json', Cookie: cookie },
+          body: JSON.stringify(body),
+        }),
+        env,
+      );
+
+    const alphaAttempt = await save(alphaCookie, {
+      problemId: 'id-somma',
+      code: 'print(a + b)',
+      score: 2,
+      maxScore: 2,
+      passed: 2,
+      total: 2,
+      durationMs: 20,
+    });
+    assert.equal(alphaAttempt.status, 201);
+    const alphaData = await alphaAttempt.json();
+    assert.equal(alphaData.submission.percent, 100);
+
+    const betaAttempt = await save(betaCookie, {
+      problemId: 'id-somma',
+      code: 'print(1)',
+      score: 1,
+      maxScore: 2,
+      passed: 1,
+      total: 2,
+      durationMs: 30,
+    });
+    assert.equal(betaAttempt.status, 201);
+
+    const invalidProblem = await save(alphaCookie, {
+      problemId: 'id-unknown',
+      code: 'x',
+      score: 0,
+    });
+    assert.equal(invalidProblem.status, 400);
+
+    const scoreboard = await (
+      await worker.fetch(request('/api/contests/gara-attiva/scoreboard'), env)
+    ).json();
+    assert.deepEqual(scoreboard.teams.map((team) => team.name), ['Alpha', 'Beta']);
+    assert.equal(scoreboard.teams[0].total, 100);
+    assert.equal(scoreboard.teams[1].total, 50);
+    assert.equal(scoreboard.teams[0].problems['id-somma'].percent, 100);
+    assert.equal(scoreboard.teams[1].problems['id-somma'].percent, 50);
+    assert.equal(scoreboard.teams[1].problems['id-fattoriale'], null);
+
+    const summary = await (
+      await worker.fetch(request('/api/contests/gara-attiva/summary'), env)
+    ).json();
+    assert.equal(summary.problems[0].teamsAttempted, 2);
+    assert.equal(summary.problems[0].solvedTeams, 1);
+    assert.equal(summary.problems[0].avgPercent, 75);
+    assert.equal(summary.problems[1].teamsAttempted, 0);
+
+    const results = await (
+      await worker.fetch(request('/api/contests/gara-attiva/problems/id-somma/results'), env)
+    ).json();
+    assert.deepEqual(results.teams.map((team) => team.name), ['Alpha', 'Beta']);
+    assert.equal(results.teams[0].percent, 100);
+    assert.equal(results.teams[1].percent, 50);
+    assert.equal(results.distribution.find((bucket) => bucket.label === '100%').count, 1);
+    assert.equal(results.distribution.find((bucket) => bucket.label === '50-59%').count, 1);
+
+    const sessionInfo = await (
+      await worker.fetch(request('/api/contests/gara-attiva/session', alphaCookie), env)
+    ).json();
+    assert.equal(sessionInfo.team.name, 'Alpha');
+
+    const logout = await worker.fetch(
+      request('/__contest/logout', alphaCookie, 'POST'),
+      env,
+    );
+    assert.equal(logout.status, 303);
+    assert.equal(logout.headers.get('Location'), '/contests/');
   });
 });

@@ -16,6 +16,8 @@
  */
 
 const COOKIE_NAME = '__Host-judge_session';
+const CONTEST_COOKIE_NAME = '__Host-judge_contest';
+const CONTEST_SESSION_SECONDS = 30 * 24 * 60 * 60;
 const HINT_COOKIE_NAME = '__Secure-judge_hint';
 const SESSION_SECONDS = 30 * 24 * 60 * 60;
 const GUEST_SESSION_SECONDS = 30 * 24 * 60 * 60;
@@ -32,6 +34,7 @@ const MAX_BODY_BYTES = 300_000;
 
 const BUILD_ROSTER = /* __STUDENT_ROSTER__ */ [];
 const BUILD_CATALOG = /* __PROBLEM_CATALOG__ */ [];
+const BUILD_CONTESTS = /* __CONTEST_CATALOG__ */ [];
 
 const PUBLIC_PREFIXES = ['/fonts/', '/_astro/', '/pyodide/'];
 const PUBLIC_FILES = new Set(['/favicon.svg', '/favicon.ico', '/robots.txt']);
@@ -72,6 +75,34 @@ const SCHEMA_STATEMENTS = [
     failures INTEGER NOT NULL,
     reset_at INTEGER NOT NULL
   )`,
+  `CREATE TABLE IF NOT EXISTS contest_sessions (
+    token_hash TEXT PRIMARY KEY,
+    contest_id TEXT NOT NULL,
+    team_id TEXT NOT NULL,
+    created_at INTEGER NOT NULL,
+    expires_at INTEGER NOT NULL
+  )`,
+  `CREATE INDEX IF NOT EXISTS idx_contest_sessions_expires
+    ON contest_sessions (expires_at)`,
+  `CREATE TABLE IF NOT EXISTS contest_submissions (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    contest_id TEXT NOT NULL,
+    team_id TEXT NOT NULL,
+    problem_id TEXT NOT NULL,
+    problem_version TEXT,
+    problem_slug TEXT NOT NULL,
+    problem_title TEXT NOT NULL,
+    code TEXT NOT NULL,
+    score INTEGER NOT NULL,
+    max_score INTEGER NOT NULL,
+    passed INTEGER NOT NULL,
+    total INTEGER NOT NULL,
+    duration_ms INTEGER NOT NULL,
+    compile_error TEXT,
+    created_at INTEGER NOT NULL
+  )`,
+  `CREATE INDEX IF NOT EXISTS idx_contest_submissions_contest
+    ON contest_submissions (contest_id, problem_id, team_id, created_at)`,
 ];
 
 const schemaByDatabase = new WeakMap();
@@ -188,6 +219,10 @@ function getCookie(request, name) {
 
 function sessionCookie(token, maxAge) {
   return `${COOKIE_NAME}=${token}; Path=/; HttpOnly; Secure; SameSite=Lax; Max-Age=${maxAge}`;
+}
+
+function contestCookie(token, maxAge) {
+  return `${CONTEST_COOKIE_NAME}=${token}; Path=/; HttpOnly; Secure; SameSite=Lax; Max-Age=${maxAge}`;
 }
 
 /** Non-secret display hint so the navbar renders before its fetch completes. */
@@ -776,12 +811,449 @@ async function handleSubmissions(
   });
 }
 
-export function createJudgeWorker(roster = BUILD_ROSTER, catalog = BUILD_CATALOG) {
+
+const CONTEST_PUBLIC_ORIGIN = 'https://didattica.mattia-marini.com';
+
+function contestStartMs(contest) {
+  return Date.parse(contest.startsAt);
+}
+
+function contestEndMs(contest) {
+  return Date.parse(contest.endsAt);
+}
+
+function contestPhase(contest, now = Date.now()) {
+  if (now < contestStartMs(contest)) return 'upcoming';
+  if (now >= contestEndMs(contest)) return 'ended';
+  return 'active';
+}
+
+function contestPublicView(contest) {
+  return {
+    id: contest.id,
+    slug: contest.slug,
+    title: contest.title,
+    description: contest.description ?? '',
+    startsAt: contest.startsAt,
+    endsAt: contest.endsAt,
+    problems: contest.problems.map((problem) => ({
+      problemId: problem.problemId,
+      label: problem.label,
+      points: problem.points,
+      slug: problem.slug,
+      title: problem.title,
+      difficulty: problem.difficulty,
+    })),
+  };
+}
+
+function corsHeaders(request) {
+  const origin = request.headers.get('Origin');
+  if (origin === CONTEST_PUBLIC_ORIGIN) {
+    return {
+      'Access-Control-Allow-Origin': origin,
+      'Access-Control-Allow-Methods': 'GET, OPTIONS',
+      'Access-Control-Allow-Headers': 'Content-Type',
+      Vary: 'Origin',
+    };
+  }
+  return {};
+}
+
+function publicContestJson(request, body, status = 200) {
+  const headers = securedHeaders({
+    'Content-Type': 'application/json; charset=utf-8',
+    ...corsHeaders(request),
+  });
+  return new Response(JSON.stringify(body), { status, headers });
+}
+
+function parseContestPagePath(pathname) {
+  if (pathname === '/contests' || pathname === '/contests/') {
+    return { kind: 'landing' };
+  }
+  if (!pathname.startsWith('/contests/')) return null;
+  const parts = pathname.slice('/contests/'.length).split('/').filter(Boolean);
+  if (parts.length === 0) return { kind: 'landing' };
+  const [slug, ...rest] = parts;
+  if (rest.length === 0) return { kind: 'contest', slug };
+  if (rest.length === 1 && rest[0] === 'login') return { kind: 'login', slug };
+  if (rest.length === 1 && rest[0] === 'scoreboard') return { kind: 'scoreboard', slug };
+  if (rest[0] === 'problem') return { kind: 'problem', slug };
+  return { kind: 'unknown', slug };
+}
+
+function parseContestApiPath(pathname) {
+  if (pathname === '/api/contests/public') return { kind: 'public' };
+  if (!pathname.startsWith('/api/contests/')) return null;
+  const parts = pathname.slice('/api/contests/'.length).split('/').filter(Boolean);
+  if (parts.length === 2) {
+    const [slug, action] = parts;
+    if (['scoreboard', 'summary', 'session', 'submissions'].includes(action)) {
+      return { kind: action, slug };
+    }
+  }
+  if (parts.length === 4 && parts[1] === 'problems' && parts[3] === 'results') {
+    return { kind: 'results', slug: parts[0], problemId: parts[2] };
+  }
+  return null;
+}
+
+async function createContestSession(database, contestId, teamId) {
+  const token = toBase64Url(crypto.getRandomValues(new Uint8Array(32)));
+  const tokenHash = await sha256Hex(token);
+  const now = Math.floor(Date.now() / 1000);
+  const expiresAt = now + CONTEST_SESSION_SECONDS;
+
+  await database
+    .prepare(
+      'INSERT INTO contest_sessions (token_hash, contest_id, team_id, created_at, expires_at) ' +
+        'VALUES (?, ?, ?, ?, ?)',
+    )
+    .bind(tokenHash, contestId, teamId, now, expiresAt)
+    .run();
+  await database
+    .prepare('DELETE FROM contest_sessions WHERE expires_at <= ?')
+    .bind(now)
+    .run();
+
+  return token;
+}
+
+async function readContestSession(request, env, contestsById) {
+  if (!env.DB) return null;
+  const token = getCookie(request, CONTEST_COOKIE_NAME);
+  if (!token) return null;
+
+  await ensureSchema(env.DB);
+  const row = await env.DB.prepare(
+    'SELECT contest_id, team_id, expires_at FROM contest_sessions WHERE token_hash = ?',
+  )
+    .bind(await sha256Hex(token))
+    .first();
+  const now = Math.floor(Date.now() / 1000);
+
+  if (!row || typeof row.expires_at !== 'number' || row.expires_at <= now) return null;
+
+  const contest = contestsById.get(row.contest_id) ?? null;
+  const team = contest?.teams.find((item) => item.id === row.team_id) ?? null;
+  if (!contest || !team) return null;
+
+  return { contest, team, token };
+}
+
+async function deleteContestSession(database, token) {
+  if (!token) return;
+  await database
+    .prepare('DELETE FROM contest_sessions WHERE token_hash = ?')
+    .bind(await sha256Hex(token))
+    .run();
+}
+
+async function loadContestSubmissionRows(database, contestId) {
+  const rows = await database
+    .prepare(
+      'SELECT id, team_id, problem_id, problem_version, problem_slug, problem_title, ' +
+        'score, max_score, passed, total, duration_ms, compile_error, created_at ' +
+        'FROM contest_submissions WHERE contest_id = ? ORDER BY created_at ASC, id ASC',
+    )
+    .bind(contestId)
+    .all();
+  return rows.results ?? [];
+}
+
+function aggregateContestBest(rows) {
+  const byTeamProblem = new Map();
+  const byTeam = new Map();
+
+  for (const row of rows) {
+    const key = `${row.team_id}\u0000${row.problem_id}`;
+    const maxScore = Math.max(1, Number(row.max_score) || 1);
+    const score = Math.max(0, Number(row.score) || 0);
+    const ratio = score / maxScore;
+    const existing = byTeamProblem.get(key);
+
+    if (!existing) {
+      byTeamProblem.set(key, {
+        teamId: row.team_id,
+        problemId: row.problem_id,
+        score,
+        maxScore,
+        ratio,
+        attempts: 1,
+        lastSubmittedAt: Number(row.created_at) || 0,
+      });
+      continue;
+    }
+    existing.attempts += 1;
+    existing.lastSubmittedAt = Math.max(existing.lastSubmittedAt, Number(row.created_at) || 0);
+    if (ratio > existing.ratio) {
+      existing.score = score;
+      existing.maxScore = maxScore;
+      existing.ratio = ratio;
+    }
+  }
+
+  return byTeamProblem;
+}
+
+function percentRounded(ratio) {
+  return Math.max(0, Math.min(100, Math.round(ratio * 100)));
+}
+
+async function handleContestScoreboard(request, env, contest) {
+  const rows = await loadContestSubmissionRows(env.DB, contest.id);
+  const best = aggregateContestBest(rows);
+  const problems = contest.problems.map((problem) => ({
+    id: problem.problemId,
+    slug: problem.slug,
+    title: problem.title,
+    label: problem.label,
+    points: problem.points,
+  }));
+  const teams = contest.teams.map((team) => ({
+    id: team.id,
+    name: team.name,
+    total: 0,
+    problems: {},
+  }));
+  const teamMap = new Map(teams.map((team) => [team.id, team]));
+
+  for (const problem of contest.problems) {
+    for (const team of teams) {
+      const entry = best.get(`${team.id}\u0000${problem.problemId}`);
+      if (!entry) {
+        team.problems[problem.problemId] = null;
+        continue;
+      }
+      const pointsEarned = Math.round(problem.points * entry.ratio);
+      team.problems[problem.problemId] = {
+        score: entry.score,
+        maxScore: entry.maxScore,
+        percent: percentRounded(entry.ratio),
+        pointsEarned,
+        attempts: entry.attempts,
+      };
+      team.total += pointsEarned;
+    }
+    void teamMap;
+  }
+
+  teams.sort((a, b) => b.total - a.total || a.name.localeCompare(b.name, 'it'));
+
+  return publicContestJson(request, {
+    contest: {
+      id: contest.id,
+      slug: contest.slug,
+      title: contest.title,
+      startsAt: contest.startsAt,
+      endsAt: contest.endsAt,
+    },
+    problems,
+    teams,
+    updatedAt: Date.now(),
+  });
+}
+
+async function handleContestSummary(request, env, contest) {
+  const rows = await loadContestSubmissionRows(env.DB, contest.id);
+  const best = aggregateContestBest(rows);
+  const problems = contest.problems.map((problem) => {
+    const entries = [...best.values()].filter((entry) => entry.problemId === problem.problemId);
+    const teamsAttempted = entries.length;
+    const solvedTeams = entries.filter((entry) => percentRounded(entry.ratio) === 100).length;
+    const avgPercent = entries.length
+      ? Math.round(
+          entries.reduce((sum, entry) => sum + percentRounded(entry.ratio), 0) /
+            entries.length,
+        )
+      : 0;
+    const avgPoints = entries.length
+      ? Math.round(
+          entries.reduce((sum, entry) => sum + problem.points * entry.ratio, 0) /
+            entries.length,
+        )
+      : 0;
+
+    return {
+      id: problem.problemId,
+      slug: problem.slug,
+      title: problem.title,
+      label: problem.label,
+      points: problem.points,
+      teamsAttempted,
+      solvedTeams,
+      avgPercent,
+      avgPoints,
+    };
+  });
+
+  return publicContestJson(request, {
+    contest: {
+      id: contest.id,
+      slug: contest.slug,
+      title: contest.title,
+      description: contest.description ?? '',
+      startsAt: contest.startsAt,
+      endsAt: contest.endsAt,
+    },
+    problems,
+  });
+}
+
+async function handleContestProblemResults(request, env, contest, problemId) {
+  const problem = contest.problems.find((item) => item.problemId === problemId);
+  if (!problem) return publicContestJson(request, { error: 'not_found' }, 404);
+
+  const rows = (await loadContestSubmissionRows(env.DB, contest.id)).filter(
+    (row) => row.problem_id === problemId,
+  );
+  const best = aggregateContestBest(rows);
+  const teamNames = new Map(contest.teams.map((team) => [team.id, team.name]));
+  const teams = [...best.values()]
+    .map((entry) => ({
+      id: entry.teamId,
+      name: teamNames.get(entry.teamId) ?? entry.teamId,
+      bestScore: entry.score,
+      bestMaxScore: entry.maxScore,
+      percent: percentRounded(entry.ratio),
+      pointsEarned: Math.round(problem.points * entry.ratio),
+      attempts: entry.attempts,
+      lastSubmittedAt: entry.lastSubmittedAt,
+    }))
+    .sort((a, b) => b.percent - a.percent || a.name.localeCompare(b.name, 'it'));
+  const distribution = Array.from({ length: 11 }, (_, index) => ({
+    label: index === 10 ? '100%' : `${index * 10}-${index * 10 + 9}%`,
+    count: 0,
+  }));
+  for (const team of teams) {
+    const bucket = team.percent >= 100 ? 10 : Math.floor(team.percent / 10);
+    distribution[bucket].count += 1;
+  }
+
+  return publicContestJson(request, {
+    problem: {
+      id: problem.problemId,
+      slug: problem.slug,
+      title: problem.title,
+      label: problem.label,
+      points: problem.points,
+    },
+    distribution,
+    teams,
+  });
+}
+
+async function handleContestSubmissionPost(request, env, contest, team, catalogById) {
+  const phase = contestPhase(contest);
+  if (phase !== 'active') {
+    return jsonResponse({ error: 'contest_not_active' }, 403);
+  }
+
+  const contentLength = Number(request.headers.get('Content-Length') ?? 0);
+  if (contentLength > MAX_BODY_BYTES) {
+    return jsonResponse({ error: 'payload_too_large' }, 413);
+  }
+
+  let payload;
+  try {
+    payload = await request.json();
+  } catch {
+    return jsonResponse({ error: 'invalid_json' }, 400);
+  }
+
+  if (!payload || typeof payload !== 'object' || Array.isArray(payload)) {
+    return jsonResponse({ error: 'invalid_submission' }, 400);
+  }
+
+  const problemId = typeof payload.problemId === 'string' ? payload.problemId.trim() : '';
+  const contestProblem = contest.problems.find((item) => item.problemId === problemId);
+  const catalogProblem = catalogById.get(problemId) ?? null;
+
+  if (!contestProblem || !catalogProblem) {
+    return jsonResponse({ error: 'invalid_problem' }, 400);
+  }
+
+  const code = typeof payload.code === 'string' ? payload.code : '';
+  if (code.length > MAX_CODE_LENGTH) {
+    return jsonResponse({ error: 'invalid_submission' }, 400);
+  }
+
+  const maxScore = Math.max(1, Number(catalogProblem.subtaskCount) || 1);
+  const score = Math.min(maxScore, Math.max(0, clampInt(payload.score, 0, 0, 10000)));
+  const total = Math.min(
+    Math.max(1, Number(catalogProblem.testCount) || maxScore),
+    Math.max(0, clampInt(payload.total, 0, 0, 10000)),
+  );
+  const passed = Math.min(total, Math.max(0, clampInt(payload.passed, 0, 0, 10000)));
+  const durationMs = clampInt(payload.durationMs, 0, 0, 3_600_000);
+  const compileError =
+    typeof payload.compileError === 'string' && payload.compileError
+      ? payload.compileError.slice(0, 5000)
+      : null;
+  const createdAt = Date.now();
+
+  const row = await env.DB.prepare(
+    'INSERT INTO contest_submissions ' +
+      '(contest_id, team_id, problem_id, problem_version, problem_slug, problem_title, code, ' +
+      'score, max_score, passed, total, duration_ms, compile_error, created_at) ' +
+      'VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?) ' +
+      'RETURNING id, problem_id, problem_version, problem_slug, problem_title, score, max_score, ' +
+      'passed, total, duration_ms, compile_error, created_at',
+  )
+    .bind(
+      contest.id,
+      team.id,
+      catalogProblem.id,
+      catalogProblem.version,
+      catalogProblem.slug,
+      catalogProblem.title,
+      code,
+      score,
+      maxScore,
+      passed,
+      total,
+      durationMs,
+      compileError,
+      createdAt,
+    )
+    .first();
+
+  return jsonResponse(
+    {
+      submission: {
+        id: Number(row.id),
+        problemId: row.problem_id,
+        problemSlug: row.problem_slug,
+        problemTitle: row.problem_title,
+        problemVersion: row.problem_version,
+        score: Number(row.score),
+        maxScore: Number(row.max_score),
+        percent: percentRounded(Number(row.score) / Math.max(1, Number(row.max_score))),
+        passed: Number(row.passed),
+        total: Number(row.total),
+        durationMs: Number(row.duration_ms),
+        createdAt: Number(row.created_at),
+      },
+    },
+    201,
+  );
+}
+
+async function servePublicContestAsset(request, env) {
+  const response = await env.ASSETS.fetch(request);
+  return withPrivateHeaders(response);
+}
+
+export function createJudgeWorker(roster = BUILD_ROSTER, catalog = BUILD_CATALOG, contests = BUILD_CONTESTS) {
   const normalizedRoster = Array.isArray(roster) ? roster : [];
   const rosterBySlug = new Map(normalizedRoster.map((entry) => [entry.slug, entry]));
   const normalizedCatalog = Array.isArray(catalog) ? catalog : [];
   const catalogById = new Map(normalizedCatalog.map((entry) => [entry.id, entry]));
   const catalogBySlug = new Map(normalizedCatalog.map((entry) => [entry.slug, entry]));
+  const normalizedContests = Array.isArray(contests) ? contests : [];
+  const contestsBySlug = new Map(normalizedContests.map((entry) => [entry.slug, entry]));
+  const contestsById = new Map(normalizedContests.map((entry) => [entry.id, entry]));
 
   return {
     async fetch(request, env) {
@@ -797,6 +1269,57 @@ export function createJudgeWorker(roster = BUILD_ROSTER, catalog = BUILD_CATALOG
         }
 
         const method = request.method;
+
+        if (pathname === '/__contest/login') {
+          if (method !== 'POST') return methodNotAllowed('POST');
+          const form = await request.formData().catch(() => null);
+
+          if (!form) return redirect('/contests/?error=1');
+
+          const slug = String(form.get('contest') ?? '').trim();
+          const contest = contestsBySlug.get(slug) ?? null;
+
+          if (!contest) return redirect('/contests/?error=1');
+
+          const phase = contestPhase(contest);
+          if (phase === 'ended') return redirect(`/contests/${contest.slug}/`);
+
+          if (!env.DB) {
+            return new Response('Contest authentication is not configured', {
+              status: 503,
+              headers: securedHeaders(),
+            });
+          }
+
+          const code = String(form.get('code') ?? '').trim().toUpperCase();
+          let team = null;
+          for (const candidate of contest.teams) {
+            if (constantTimeEqual(candidate.code, code)) team = candidate;
+          }
+
+          if (team === null) {
+            return redirect(`/contests/${contest.slug}/login/?error=1`);
+          }
+
+          await ensureSchema(env.DB);
+          await deleteContestSession(env.DB, getCookie(request, CONTEST_COOKIE_NAME));
+          const token = await createContestSession(env.DB, contest.id, team.id);
+
+          return redirect(`/contests/${contest.slug}/`, {
+            'Set-Cookie': contestCookie(token, CONTEST_SESSION_SECONDS),
+          });
+        }
+
+        if (pathname === '/__contest/logout') {
+          if (method !== 'POST') return methodNotAllowed('POST');
+          if (env.DB) {
+            await ensureSchema(env.DB);
+            await deleteContestSession(env.DB, getCookie(request, CONTEST_COOKIE_NAME));
+          }
+          return redirect('/contests/', {
+            'Set-Cookie': contestCookie('', 0),
+          });
+        }
 
         if (pathname === LOGIN_POST_PATH) {
           if (method !== 'POST') return methodNotAllowed('POST');
@@ -894,6 +1417,119 @@ export function createJudgeWorker(roster = BUILD_ROSTER, catalog = BUILD_CATALOG
           return redirect(`${LOGIN_PATH}${url.search}`);
         }
 
+        const contestApi = parseContestApiPath(pathname);
+        if (contestApi) {
+          if (contestApi.kind === 'public') {
+            const headers = {
+              ...securedHeaders({ 'Content-Type': 'application/json; charset=utf-8' }),
+              ...corsHeaders(request),
+            };
+            if (method === 'OPTIONS') {
+              return new Response(null, {
+                status: 204,
+                headers: {
+                  ...corsHeaders(request),
+                  'Access-Control-Allow-Methods': 'GET, OPTIONS',
+                  'Access-Control-Allow-Headers': 'Content-Type',
+                  'Cache-Control': 'no-store',
+                },
+              });
+            }
+            if (method !== 'GET') {
+              return new Response(JSON.stringify({ error: 'method_not_allowed' }), {
+                status: 405,
+                headers: { ...headers, Allow: 'GET, OPTIONS' },
+              });
+            }
+            const now = Date.now();
+            const upcoming =
+              normalizedContests
+                .filter((contest) => contestStartMs(contest) > now)
+                .sort((a, b) => contestStartMs(a) - contestStartMs(b))[0] ?? null;
+            return new Response(
+              JSON.stringify({
+                upcoming: upcoming
+                  ? {
+                      id: upcoming.id,
+                      slug: upcoming.slug,
+                      title: upcoming.title,
+                      description: upcoming.description ?? '',
+                      startsAt: upcoming.startsAt,
+                      endsAt: upcoming.endsAt,
+                    }
+                  : null,
+              }),
+              { status: 200, headers },
+            );
+          }
+
+          const contest = contestsBySlug.get(contestApi.slug) ?? null;
+          if (!contest) return publicContestJson(request, { error: 'not_found' }, 404);
+
+          if (contestApi.kind === 'results') {
+            if (method !== 'GET') return methodNotAllowed('GET');
+            if (!env.DB) return jsonResponse({ error: 'not_configured' }, 503);
+            await ensureSchema(env.DB);
+            return handleContestProblemResults(request, env, contest, contestApi.problemId);
+          }
+
+          if (contestApi.kind === 'submissions') {
+            if (method === 'GET') {
+              const session = await readContestSession(request, env, contestsById);
+              if (!session || session.contest.id !== contest.id || session.team.id === '') {
+                return jsonResponse({ submissions: [] });
+              }
+              if (!env.DB) return jsonResponse({ error: 'not_configured' }, 503);
+              await ensureSchema(env.DB);
+              const rows = await env.DB.prepare(
+                'SELECT id, team_id, problem_id, problem_version, problem_slug, problem_title, ' +
+                  'score, max_score, passed, total, duration_ms, compile_error, created_at ' +
+                  'FROM contest_submissions WHERE contest_id = ? AND team_id = ? ' +
+                  'ORDER BY created_at DESC, id DESC LIMIT 100',
+              )
+                .bind(contest.id, session.team.id)
+                .all();
+              return jsonResponse({ submissions: rows.results ?? [] });
+            }
+            if (method !== 'POST') return methodNotAllowed('POST');
+            if (!env.DB) return jsonResponse({ error: 'not_configured' }, 503);
+            await ensureSchema(env.DB);
+            const session = await readContestSession(request, env, contestsById);
+            if (!session || session.contest.id !== contest.id) {
+              return jsonResponse({ error: 'unauthorized' }, 401);
+            }
+            return handleContestSubmissionPost(
+              request,
+              env,
+              contest,
+              session.team,
+              catalogById,
+            );
+          }
+
+          if (method !== 'GET') return methodNotAllowed('GET');
+
+          if (contestApi.kind === 'session') {
+            const session = await readContestSession(request, env, contestsById);
+            return jsonResponse({
+              team:
+                session && session.contest.id === contest.id
+                  ? { id: session.team.id, name: session.team.name }
+                  : null,
+            });
+          }
+
+          if (!env.DB) return jsonResponse({ error: 'not_configured' }, 503);
+          await ensureSchema(env.DB);
+
+          if (contestApi.kind === 'scoreboard') {
+            return handleContestScoreboard(request, env, contest);
+          }
+          if (contestApi.kind === 'summary') {
+            return handleContestSummary(request, env, contest);
+          }
+        }
+
         if (pathname === '/api/profile' || pathname === '/api/submissions') {
           if (method !== 'GET' && !(pathname === '/api/submissions' && method === 'POST')) {
             return new Response('Method Not Allowed', {
@@ -954,6 +1590,82 @@ export function createJudgeWorker(roster = BUILD_ROSTER, catalog = BUILD_CATALOG
               headers: securedHeaders(Object.fromEntries(response.headers)),
             },
           );
+        }
+
+        const contestPage = parseContestPagePath(pathname);
+        if (contestPage) {
+          if (contestPage.kind === 'unknown') {
+            return new Response('Not Found', { status: 404, headers: securedHeaders() });
+          }
+          if (contestPage.kind === 'landing') {
+            return servePublicContestAsset(request, env);
+          }
+
+          const contest = contestsBySlug.get(contestPage.slug) ?? null;
+          if (!contest) {
+            const response = await env.ASSETS.fetch(request);
+            return withPrivateHeaders(response);
+          }
+
+          const phase = contestPhase(contest);
+
+          if (contestPage.kind === 'login') {
+            if (phase === 'ended' && (method === 'GET' || method === 'HEAD')) {
+              return redirect(`/contests/${contest.slug}/`);
+            }
+            if (method !== 'GET' && method !== 'HEAD') return methodNotAllowed('GET');
+            return servePublicContestAsset(request, env);
+          }
+
+          if (contestPage.kind === 'scoreboard') {
+            if (method !== 'GET' && method !== 'HEAD') return methodNotAllowed('GET');
+            return servePublicContestAsset(request, env);
+          }
+
+          if (contestPage.kind === 'contest') {
+            if (phase === 'ended') {
+              if (method !== 'GET' && method !== 'HEAD') return methodNotAllowed('GET');
+              return servePublicContestAsset(request, env);
+            }
+            if (!env.DB) {
+              return new Response('Contest authentication is not configured', {
+                status: 503,
+                headers: securedHeaders(),
+              });
+            }
+            const session = await readContestSession(request, env, contestsById);
+            if (!session || session.contest.id !== contest.id) {
+              if (method === 'GET' || method === 'HEAD') {
+                return redirect(`/contests/${contest.slug}/login/`);
+              }
+              return new Response('Unauthorized', {
+                status: 401,
+                headers: securedHeaders(),
+              });
+            }
+            return servePublicContestAsset(request, env);
+          }
+
+          if (contestPage.kind === 'problem') {
+            if (phase !== 'active') return redirect(`/contests/${contest.slug}/`);
+            if (!env.DB) {
+              return new Response('Contest authentication is not configured', {
+                status: 503,
+                headers: securedHeaders(),
+              });
+            }
+            const session = await readContestSession(request, env, contestsById);
+            if (!session || session.contest.id !== contest.id) {
+              if (method === 'GET' || method === 'HEAD') {
+                return redirect(`/contests/${contest.slug}/login/`);
+              }
+              return new Response('Unauthorized', {
+                status: 401,
+                headers: securedHeaders(),
+              });
+            }
+            return servePublicContestAsset(request, env);
+          }
         }
 
         if (isPublicPath(pathname)) {

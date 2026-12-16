@@ -1,0 +1,43 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Marini Judge contest configuration",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["id", "slug", "title", "startsAt", "endsAt", "problems", "teams"],
+  "properties": {
+    "id": { "type": "string", "pattern": "^[A-Za-z0-9][A-Za-z0-9_-]{0,99}$" },
+    "slug": { "type": "string", "pattern": "^[a-z0-9][a-z0-9-]{0,99}$" },
+    "title": { "type": "string", "minLength": 1, "maxLength": 200 },
+    "description": { "type": "string", "maxLength": 2000 },
+    "startsAt": { "type": "string", "format": "date-time" },
+    "endsAt": { "type": "string", "format": "date-time" },
+    "problems": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["problemId"],
+        "properties": {
+          "problemId": { "type": "string", "pattern": "^[A-Za-z0-9][A-Za-z0-9_-]{0,99}$" },
+          "label": { "type": "string", "pattern": "^[A-Za-z0-9]{1,8}$" },
+          "points": { "type": "integer", "minimum": 1, "maximum": 100000 }
+        }
+      }
+    },
+    "teams": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["id", "name", "code"],
+        "properties": {
+          "id": { "type": "string", "pattern": "^[A-Za-z0-9][A-Za-z0-9_-]{0,99}$" },
+          "name": { "type": "string", "minLength": 1, "maxLength": 120 },
+          "code": { "type": "string", "pattern": "^[A-Za-z0-9]{6,12}$" }
+        }
+      }
+    }
+  }
+}
