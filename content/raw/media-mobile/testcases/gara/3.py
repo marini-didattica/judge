@@ -1,0 +1,2 @@
+input = ([10, -2, 4, 8, 1], 1)
+output = None
