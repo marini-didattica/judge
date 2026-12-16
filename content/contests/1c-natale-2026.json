@@ -72,25 +72,47 @@
       "id": "team-1",
       "name": "Squadra 1",
       "code": "NAT1C01",
-      "members": []
+      "members": [
+        "Emma Bertoldi",
+        "Leonard Ymeraj",
+        "Isabella Fox",
+        "Martin Caserotti",
+        "Thomas Ferrari"
+      ]
     },
     {
       "id": "team-2",
       "name": "Squadra 2",
       "code": "NAT1C02",
-      "members": []
+      "members": [
+        "Cristian Grigore Grad",
+        "Luca Valentini",
+        "Sofia Bottea",
+        "Francesco Pizzolla",
+        "Federico Fantelli"
+      ]
     },
     {
       "id": "team-3",
       "name": "Squadra 3",
       "code": "NAT1C03",
-      "members": []
+      "members": [
+        "Martin Bruni",
+        "Alessio Orrico",
+        "Greta Telini",
+        "Diego Larcher"
+      ]
     },
     {
       "id": "team-4",
       "name": "Squadra 4",
       "code": "NAT1C04",
-      "members": []
+      "members": [
+        "Lorenzo Rizzi",
+        "Giulia Inama",
+        "Sara Zaninetti",
+        "Nicolò Melis"
+      ]
     }
   ]
 }
