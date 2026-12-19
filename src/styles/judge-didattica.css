@@ -1648,7 +1648,30 @@ html[data-theme="sepia"] .jp-profile-card {
 }
 
 .jp-contest-card.is-ended {
-  opacity: 0.72;
+  border-color: color-mix(in oklch, var(--border) 75%, var(--bg));
+  background: color-mix(in oklch, var(--panel) 74%, var(--bg));
+}
+
+.jp-contest-card.is-ended::before {
+  opacity: 0.35;
+}
+
+.jp-contest-card.is-ended h2,
+.jp-contest-card.is-ended .jp-contest-desc {
+  color: var(--muted);
+}
+
+.jp-contest-card.is-ended .jp-contest-window,
+.jp-contest-card.is-ended .jp-contest-state {
+  color: color-mix(in oklch, var(--muted) 72%, var(--bg));
+}
+
+.jp-contest-card.is-ended .jp-contest-link {
+  color: color-mix(in oklch, var(--muted) 82%, var(--border-strong));
+}
+
+.jp-contest-card.is-ended .jp-contest-link:hover {
+  color: var(--cyan);
 }
 
 .jp-contest-head {
