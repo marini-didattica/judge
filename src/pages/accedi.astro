@@ -5,7 +5,7 @@ import PageLayout from '@/layouts/PageLayout.astro';
 <PageLayout
   title="Accedi"
   eyebrow="Marini Judge"
-  description="Inserisci il tuo codice personale per salvare i progressi, oppure continua come ospite."
+  description="Inserisci il codice personale fornito in classe per accedere ai problemi."
   showAuth={false}
   class="m-judge-narrow"
 >
@@ -50,16 +50,6 @@ import PageLayout from '@/layouts/PageLayout.astro';
       </button>
     </form>
 
-    <div class="m-judge-divider">oppure</div>
-
-    <form id="judge-guest-form" method="POST" action="/__guest" class="m-auth-form" style="margin-top:0">
-      <input type="hidden" name="next" id="judge-guest-next" value="/" />
-      <button type="submit" class="m-btn m-btn-block">Continua come ospite</button>
-      <p class="m-judge-note">
-        Puoi provare tutti i problemi, ma codici e punteggi non verranno salvati.
-      </p>
-    </form>
-
   </section>
 </PageLayout>
 
@@ -67,7 +57,6 @@ import PageLayout from '@/layouts/PageLayout.astro';
   const form = document.getElementById('judge-login-form');
   const pin = document.getElementById('judge-pin');
   const next = document.getElementById('judge-login-next');
-  const guestNext = document.getElementById('judge-guest-next');
   const error = document.getElementById('judge-login-error');
   const params = new URLSearchParams(window.location.search);
   const target = params.get('next');
@@ -85,7 +74,6 @@ import PageLayout from '@/layouts/PageLayout.astro';
       !target.includes('\\')
     ) {
       next.value = target;
-      if (guestNext instanceof HTMLInputElement) guestNext.value = target;
     }
 
     if (params.get('error') === '1') {

@@ -1,5 +1,4 @@
 ---
-import GuestBanner from '@/components/GuestBanner.svelte';
 import Navbar from '@/components/Navbar.astro';
 import UserMenu from '@/components/UserMenu.astro';
 import { SITE_NAME, navLinks, siteLinks } from '@/consts';
@@ -19,7 +18,7 @@ export interface Props {
   class?: string;
   /** Set to false to hide the page header (used by the problem workspace). */
   showHeader?: boolean;
-  /** Show the student menu and guest banner (hidden on the login page). */
+  /** Show the student menu (hidden on the login page). */
   showAuth?: boolean;
 }
 
@@ -39,7 +38,6 @@ const {
     <Navbar siteName={SITE_NAME} sections={navLinks} siteLinks={siteLinks}>
       {showAuth && <UserMenu />}
     </Navbar>
-    {showAuth && <GuestBanner client:load />}
   </Fragment>
 
   <div class={cn('o-module m-judge-page', className)}>
@@ -56,7 +54,7 @@ const {
   <footer slot="footer" class="o-footer">
     <div class="o-footer-inner">
       <span>&copy; {new Date().getFullYear()} <strong>{SITE_NAME}</strong> // correzione locale nel browser</span>
-      <span>EDIZIONE <strong>OFFICINA 3.0 · JUDGE</strong></span>
+      <span>SITO <strong>DIDATTICA.MATTIA-MARINI · JUDGE</strong></span>
     </div>
   </footer>
 </BaseLayout>

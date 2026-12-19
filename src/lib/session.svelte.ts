@@ -1,6 +1,6 @@
 import { withBase } from '../utils/base';
 
-export type SessionMode = 'none' | 'guest' | 'student';
+export type SessionMode = 'none' | 'student';
 
 export interface StudentProfile {
   slug: string;
@@ -91,7 +91,7 @@ export async function loadProfile(force = false): Promise<void> {
         problems?: ProblemProgress[];
       };
 
-      sessionState.mode = data.mode ?? 'none';
+      sessionState.mode = data.mode === 'student' ? 'student' : 'none';
       sessionState.student = data.student ?? null;
       sessionState.problems = Array.isArray(data.problems) ? data.problems : [];
       sessionState.error = false;

@@ -162,14 +162,6 @@ async function login(pin, env, extra = {}, headers = {}) {
   return { response, cookie, setCookie };
 }
 
-async function guest(env, extra = {}) {
-  const response = await worker.fetch(postForm('/__guest', { next: '/', ...extra }), env);
-  const setCookie = response.headers.get('Set-Cookie');
-  const cookie = setCookie ? setCookie.split(';')[0] : null;
-
-  return { response, cookie, setCookie };
-}
-
 function request(path, cookie, method = 'GET') {
   const headers = cookie ? { Cookie: cookie } : {};
   return new Request(`https://judge.example${path}`, { method, headers });
@@ -212,7 +204,7 @@ describe('judge worker helpers', () => {
 });
 
 describe('judge worker auth', () => {
-  test('requires a login or guest session for site pages', async () => {
+  test('requires a student login for site pages', async () => {
     const { env } = makeEnv();
     const response = await worker.fetch(request('/problems/somma/'), env);
 
@@ -277,28 +269,46 @@ describe('judge worker auth', () => {
     assert.match(staff.response.headers.get('Location'), /error=1/);
   });
 
-  test('creates a guest session and allows the whole site', async () => {
+  test('rejects guest login and legacy guest sessions', async () => {
     const { env, database } = makeEnv();
-    const { response, cookie } = await guest(env, { next: '/problems/somma/' });
+    const guestResponse = await worker.fetch(
+      postForm('/__guest', { next: '/problems/somma/' }),
+      env,
+    );
+    assert.equal(guestResponse.status, 303);
+    assert.equal(guestResponse.headers.get('Location'), '/accedi/');
+    assert.equal(guestResponse.headers.get('Set-Cookie'), null);
 
-    assert.equal(response.status, 303);
-    assert.equal(response.headers.get('Location'), '/problems/somma/');
-    assert.ok(cookie.startsWith('__Host-judge_session='));
-
-    const rows = database.prepare('SELECT * FROM judge_sessions').all();
-    assert.equal(rows.length, 1);
-    assert.equal(rows[0].student_slug, null);
-    assert.ok(rows[0].guest_id);
+    const { cookie } = await login('ABCD1234', env);
+    const row = database.prepare('SELECT token_hash FROM judge_sessions').get();
+    database
+      .prepare('UPDATE judge_sessions SET student_slug = NULL, guest_id = ? WHERE token_hash = ?')
+      .run('legacy-guest', row.token_hash);
 
     const page = await worker.fetch(request('/problems/somma/', cookie), env);
-    assert.equal(page.status, 200);
+    assert.equal(page.status, 303);
+    assert.equal(page.headers.get('Location'), '/accedi/?next=%2Fproblems%2Fsomma%2F');
 
     const profile = await worker.fetch(request('/api/profile', cookie), env);
-    const data = await profile.json();
-    assert.deepEqual(data, { mode: 'guest', student: null, problems: [] });
+    assert.deepEqual(await profile.json(), { mode: 'none', student: null, problems: [] });
 
-    const submissions = await worker.fetch(request('/api/submissions?problem=somma', cookie), env);
-    assert.deepEqual(await submissions.json(), { submissions: [] });
+    const save = await worker.fetch(
+      submissionRequest(
+        {
+          problemSlug: 'somma',
+          problemTitle: 'Somma di due numeri',
+          code: 'print(3)',
+          score: 1,
+          maxScore: 2,
+          passed: 1,
+          total: 2,
+          durationMs: 120,
+        },
+        cookie,
+      ),
+      env,
+    );
+    assert.equal(save.status, 401);
   });
 
   test('logout revokes the session and expired sessions are rejected', async () => {
@@ -363,10 +373,9 @@ describe('judge submissions API', () => {
     assert.equal(response.status, 401);
   });
 
-  test('saves submissions for both students and guests, then serves student history and profile stats', async () => {
-    const { env, database } = makeEnv();
+  test('saves submissions for students, then serves student history and profile stats', async () => {
+    const { env } = makeEnv();
     const { cookie: studentCookie } = await login('ABCD1234', env);
-    const { cookie: guestCookie } = await guest(env);
 
     const first = await worker.fetch(
       submissionRequest(baseSubmission, studentCookie),
@@ -415,25 +424,6 @@ describe('judge submissions API', () => {
     );
     assert.equal(third.status, 201);
 
-    const guestSave = await worker.fetch(
-      submissionRequest(baseSubmission, guestCookie),
-      env,
-    );
-    assert.equal(guestSave.status, 201);
-
-    const guestProfile = await worker.fetch(request('/api/profile', guestCookie), env);
-    assert.deepEqual(await guestProfile.json(), {
-      mode: 'guest',
-      student: null,
-      problems: [],
-    });
-
-    const guestHistory = await worker.fetch(
-      request('/api/submissions?problem=somma', guestCookie),
-      env,
-    );
-    assert.deepEqual(await guestHistory.json(), { submissions: [] });
-
     const profileResponse = await worker.fetch(request('/api/profile', studentCookie), env);
     const profile = await profileResponse.json();
     assert.equal(profile.mode, 'student');
@@ -455,15 +445,6 @@ describe('judge submissions API', () => {
     const fattoriale = profile.problems.find((problem) => problem.slug === 'fattoriale');
     assert.equal(fattoriale.percent, 0);
     assert.equal(fattoriale.attempts, 1);
-
-    const guestRows = database
-      .prepare('SELECT student_slug, guest_id, code, problem_id, problem_version FROM judge_submissions WHERE student_slug IS NULL')
-      .all();
-    assert.equal(guestRows.length, 1);
-    assert.ok(guestRows[0].guest_id);
-    assert.equal(guestRows[0].code, 'print(3)');
-    assert.equal(guestRows[0].problem_id, 'id-somma');
-    assert.equal(guestRows[0].problem_version, 'v-somma-1');
 
     const historyResponse = await worker.fetch(
       request('/api/submissions?problem=somma', studentCookie),

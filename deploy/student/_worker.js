@@ -1,9 +1,9 @@
 /**
  * Cloudflare Pages advanced-mode worker for the judge deployment.
  *
- * The whole site requires either a student session (login with the personal
- * PIN) or a guest session ("Continua come ospite"). Sessions live in D1 so
- * submissions, history and profile statistics can be persisted.
+ * The whole site requires a student session (login with the personal PIN).
+ * Guest access is not available. Sessions live in D1 so submissions, history
+ * and profile statistics can be persisted.
  *
  * Bindings required on the `marini-didattica-judge` Pages project:
  *
@@ -20,7 +20,6 @@ const CONTEST_COOKIE_NAME = '__Host-judge_contest';
 const CONTEST_SESSION_SECONDS = 30 * 24 * 60 * 60;
 const HINT_COOKIE_NAME = '__Secure-judge_hint';
 const SESSION_SECONDS = 30 * 24 * 60 * 60;
-const GUEST_SESSION_SECONDS = 30 * 24 * 60 * 60;
 const LOGIN_PATH = '/accedi/';
 const LOGIN_POST_PATH = '/__login';
 const GUEST_POST_PATH = '/__guest';
@@ -424,7 +423,7 @@ async function findStudent(roster, rawPin) {
   return valid ? candidate : null;
 }
 
-async function createSession(database, { studentSlug = null, guestId = null, seconds }) {
+async function createSession(database, { studentSlug, seconds }) {
   const token = toBase64Url(crypto.getRandomValues(new Uint8Array(32)));
   const tokenHash = await sha256Hex(token);
   const now = Math.floor(Date.now() / 1000);
@@ -433,9 +432,9 @@ async function createSession(database, { studentSlug = null, guestId = null, sec
   await database
     .prepare(
       'INSERT INTO judge_sessions (token_hash, student_slug, guest_id, created_at, expires_at) ' +
-        'VALUES (?, ?, ?, ?, ?)',
+        'VALUES (?, ?, NULL, ?, ?)',
     )
-    .bind(tokenHash, studentSlug, guestId, now, expiresAt)
+    .bind(tokenHash, studentSlug, now, expiresAt)
     .run();
   await database
     .prepare('DELETE FROM judge_sessions WHERE expires_at <= ?')
@@ -481,10 +480,6 @@ async function readSession(request, env, rosterBySlug) {
   if (typeof row.student_slug === 'string' && row.student_slug) {
     const student = rosterBySlug.get(row.student_slug);
     return student ? { kind: 'student', slug: student.slug, student } : null;
-  }
-
-  if (typeof row.guest_id === 'string' && row.guest_id) {
-    return { kind: 'guest', guestId: row.guest_id };
   }
 
   return null;
@@ -596,12 +591,8 @@ async function handleProfile(request, env, session, catalogById, catalogBySlug) 
     return jsonResponse({ error: 'not_configured' }, 503);
   }
 
-  if (session === null) {
+  if (session === null || session.kind !== 'student') {
     return jsonResponse({ mode: 'none', student: null, problems: [] });
-  }
-
-  if (session.kind === 'guest') {
-    return jsonResponse({ mode: 'guest', student: null, problems: [] });
   }
 
   const rows = await env.DB.prepare(
@@ -732,7 +723,7 @@ async function handleSubmissions(
   }
 
   if (request.method === 'POST') {
-    if (session === null) {
+    if (session === null || session.kind !== 'student') {
       return jsonResponse({ error: 'unauthorized' }, 401);
     }
 
@@ -769,8 +760,7 @@ async function handleSubmissions(
       Math.max(0, submission.total),
     );
     const passed = Math.min(total, Math.max(0, submission.passed));
-    const studentSlug = session.kind === 'student' ? session.slug : null;
-    const guestId = session.kind === 'guest' ? session.guestId : null;
+    const studentSlug = session.slug;
     const createdAt = Date.now();
 
     const row = await env.DB.prepare(
@@ -783,7 +773,7 @@ async function handleSubmissions(
     )
       .bind(
         studentSlug,
-        guestId,
+        null,
         catalogProblem.id,
         catalogProblem.version,
         catalogProblem.slug,
@@ -1372,32 +1362,7 @@ export function createJudgeWorker(roster = BUILD_ROSTER, catalog = BUILD_CATALOG
 
         if (pathname === GUEST_POST_PATH) {
           if (method !== 'POST') return methodNotAllowed('POST');
-
-          const form = await request.formData().catch(() => null);
-          const next = form ? safeNext(String(form.get('next') ?? ''), '') : '';
-
-          if (!env.DB) {
-            return new Response('Guest access is not configured', {
-              status: 503,
-              headers: securedHeaders(),
-            });
-          }
-
-          await ensureSchema(env.DB);
-          await deleteSessionByToken(env.DB, getCookie(request, COOKIE_NAME));
-
-          const guestId = toBase64Url(crypto.getRandomValues(new Uint8Array(16)));
-          const token = await createSession(env.DB, {
-            guestId,
-            seconds: GUEST_SESSION_SECONDS,
-          });
-
-          return redirect(resolveNext(next), {
-            'Set-Cookie': [
-              sessionCookie(token, GUEST_SESSION_SECONDS),
-              hintCookie(null, 0),
-            ],
-          });
+          return redirect(LOGIN_PATH);
         }
 
         if (pathname === LOGOUT_POST_PATH) {
@@ -1722,7 +1687,7 @@ export function createJudgeWorker(roster = BUILD_ROSTER, catalog = BUILD_CATALOG
         await ensureSchema(env.DB);
         const session = await readSession(request, env, rosterBySlug);
 
-        if (session === null) {
+        if (session === null || session.kind !== 'student') {
           if (method === 'GET' || method === 'HEAD') {
             return redirect(
               `${LOGIN_PATH}?next=${encodeURIComponent(url.pathname + url.search)}`,
