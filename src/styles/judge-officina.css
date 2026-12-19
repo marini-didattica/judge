@@ -2385,3 +2385,244 @@ html[data-theme="sepia"] .jp-profile-card {
   flex-shrink: 0;
   white-space: nowrap;
 }
+
+/* --------------------------------------------------------------------------
+   Migration polish: layout modes, font consistency, settings panel, header
+   -------------------------------------------------------------------------- */
+
+/* Wide mode is the default spacious layout; column mode matches the compact
+   width of the previous Judge site. */
+.m-judge-page {
+  max-width: 88rem;
+}
+
+.jp-problem-shell {
+  max-width: 94rem;
+}
+
+html[data-layout="column"] .m-judge-page {
+  max-width: 72rem;
+}
+
+html[data-layout="column"] .jp-problem-shell {
+  max-width: 84rem;
+}
+
+html[data-layout="column"] .m-judge-page.m-judge-narrow {
+  max-width: 52rem;
+}
+
+html[data-layout="column"] .jp-grid {
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 17rem), 1fr));
+}
+
+html[data-layout="column"] .jp-problem-head h1 {
+  font-size: clamp(1.8rem, 3vw, 2.4rem);
+}
+
+/* Problem statement lives in a real boxed sheet (the 3.0 fullscreen sheets
+   are transparent by default). */
+.o-module .jp-statement {
+  margin-bottom: 1.2rem;
+  padding: clamp(1.2rem, 2.4vw, 1.9rem);
+  border: 1px solid var(--border);
+  border-radius: 5px;
+  background: var(--panel);
+  box-shadow: var(--shadow-md);
+}
+
+.o-module .jp-statement::before {
+  height: 2px;
+  border-radius: 5px 5px 0 0;
+  background: linear-gradient(90deg, var(--sec), transparent 70%);
+}
+
+.o-module .jp-statement .prose-judge > :first-child {
+  margin-top: 0;
+}
+
+/* Header: three-column grid keeps the centre nav exactly centred. */
+.o-header-inner {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+  align-items: center;
+  gap: 0.75rem;
+}
+
+.o-brand {
+  grid-column: 1;
+  justify-self: start;
+  min-width: 0;
+}
+
+.o-dash-nav {
+  grid-column: 2;
+  justify-self: center;
+  margin-inline: 0;
+}
+
+.o-actions {
+  grid-column: 3;
+  justify-self: end;
+  margin-left: 0;
+  min-width: 0;
+}
+
+@media (max-width: 1180px) {
+  .o-header-inner {
+    grid-template-columns: minmax(0, 1fr) auto;
+  }
+
+  .o-actions {
+    grid-column: 2;
+  }
+}
+
+/* Compact account indicator so the centred navigation keeps its space. */
+.m-user-chip {
+  padding-right: 0.45rem;
+}
+
+.m-user-name {
+  max-width: 6.5rem;
+}
+
+.m-logout-btn {
+  padding: 0.32rem 0.42rem;
+}
+
+.m-logout-btn span {
+  display: none;
+}
+
+/* Font preference applies consistently to UI chrome too (while code blocks
+   and explicit monospace snippets keep the code font). */
+html[data-font="atkinson"] {
+  --font-reading: "Atkinson Hyperlegible", var(--font-body);
+  --font-body: "Atkinson Hyperlegible", "Archivo Variable", sans-serif;
+  --font-display: "Atkinson Hyperlegible", "Sora Variable", sans-serif;
+  --font-sans: "Atkinson Hyperlegible", "Archivo Variable", sans-serif;
+}
+
+html[data-font="dyslexic"] {
+  --font-reading: "OpenDyslexic", "Atkinson Hyperlegible", sans-serif;
+  --font-body: "OpenDyslexic", "Atkinson Hyperlegible", sans-serif;
+  --font-display: "OpenDyslexic", "Atkinson Hyperlegible", sans-serif;
+  --font-sans: "OpenDyslexic", "Atkinson Hyperlegible", sans-serif;
+}
+
+html[data-font="system"] {
+  --font-reading: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  --font-body: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  --font-display: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  --font-sans: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+}
+
+html[data-font="atkinson"] .o-header,
+html[data-font="dyslexic"] .o-header,
+html[data-font="system"] .o-header {
+  font-family: var(--font-reading);
+}
+
+html[data-font="atkinson"] .o-header :where(a, button, small, strong, span),
+html[data-font="dyslexic"] .o-header :where(a, button, small, strong, span),
+html[data-font="system"] .o-header :where(a, button, small, strong, span) {
+  font-family: inherit;
+}
+
+html[data-font="atkinson"] :where(button, input, select, textarea, .m-btn, .o-btn-primary, .jp-tab, .jp-chip, .jp-filter-label, .jp-card-code, .jp-card-mode, .jp-card-meta, .jp-card-foot, .o-kicker, .o-back, .jp-breadcrumb, .jp-meta-row, .jp-detail-meta, .jp-panel-sub, .o-stats dt, .m-user-chip, .m-login-link),
+html[data-font="dyslexic"] :where(button, input, select, textarea, .m-btn, .o-btn-primary, .jp-tab, .jp-chip, .jp-filter-label, .jp-card-code, .jp-card-mode, .jp-card-meta, .jp-card-foot, .o-kicker, .o-back, .jp-breadcrumb, .jp-meta-row, .jp-detail-meta, .jp-panel-sub, .o-stats dt, .m-user-chip, .m-login-link),
+html[data-font="system"] :where(button, input, select, textarea, .m-btn, .o-btn-primary, .jp-tab, .jp-chip, .jp-filter-label, .jp-card-code, .jp-card-mode, .jp-card-meta, .jp-card-foot, .o-kicker, .o-back, .jp-breadcrumb, .jp-meta-row, .jp-detail-meta, .jp-panel-sub, .o-stats dt, .m-user-chip, .m-login-link) {
+  font-family: var(--font-reading);
+  letter-spacing: 0.01em;
+}
+
+html[data-font="atkinson"] .o-settings-panel,
+html[data-font="dyslexic"] .o-settings-panel,
+html[data-font="system"] .o-settings-panel {
+  font-family: var(--font-reading);
+}
+
+html[data-font="atkinson"] .o-layout-btn,
+html[data-font="dyslexic"] .o-layout-btn,
+html[data-font="system"] .o-layout-btn {
+  font-family: var(--font-reading);
+  letter-spacing: 0.01em;
+}
+
+/* Reading preferences: long option labels (OpenDyslexic, Colonna singola)
+   must wrap inside their button instead of overflowing. */
+.o-settings-panel {
+  width: min(30rem, calc(100vw - 1.5rem));
+}
+
+.o-segmented,
+.o-segmented > * {
+  min-width: 0;
+}
+
+.o-seg-btn {
+  min-width: 0;
+  height: auto;
+  padding-right: 0.28rem;
+  padding-left: 0.28rem;
+}
+
+.o-seg-label,
+.o-seg-hint {
+  max-width: 100%;
+  overflow-wrap: anywhere;
+  word-break: break-word;
+  hyphens: auto;
+  text-align: center;
+  line-height: 1.25;
+}
+
+.o-seg-label {
+  font-size: 0.68rem;
+}
+
+.o-seg-hint {
+  font-size: 0.55rem;
+}
+
+/* Consistent primary button (theme-aware, no odd contrast/offset shadow). */
+.o-btn-primary {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.45rem;
+  min-height: 2.5rem;
+  padding: 0.55rem 1rem;
+  border: 1px solid color-mix(in oklch, var(--cyan) 58%, var(--border));
+  border-radius: 4px;
+  background: color-mix(in oklch, var(--cyan) 12%, var(--panel));
+  color: var(--cyan);
+  font-family: var(--font-body);
+  font-size: 0.78rem;
+  font-weight: 700;
+  letter-spacing: 0.01em;
+  line-height: 1.2;
+  text-decoration: none;
+  text-transform: none;
+  cursor: pointer;
+  box-shadow: none;
+  transition:
+    background 140ms ease,
+    color 140ms ease,
+    border-color 140ms ease;
+}
+
+.o-btn-primary:hover {
+  border-color: var(--cyan);
+  background: var(--cyan);
+  color: var(--bg);
+  box-shadow: none;
+  filter: none;
+  transform: none;
+}
+
+.o-btn-primary:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}

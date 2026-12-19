@@ -87,6 +87,31 @@ function themeIcon(theme: ThemeName): string {
   return '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 15.5A8.5 8.5 0 0 1 8.5 4 8.5 8.5 0 1 0 20 15.5z"/></svg>';
 }
 
+function layoutIcon(layout: LayoutName): string {
+  if (layout === 'wide') {
+    return '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="7" height="16" rx="1"/><rect x="13" y="4" width="8" height="7" rx="1"/><rect x="13" y="13" width="8" height="7" rx="1"/></svg>';
+  }
+  return '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="6" height="16" rx="1"/><rect x="12" y="4" width="9" height="16" rx="1"/></svg>';
+}
+
+const LAYOUT_LABELS: Record<LayoutName, string> = {
+  wide: 'Vista larga',
+  column: 'Colonna singola',
+};
+
+function syncLayoutButton(): void {
+  const button = document.querySelector<HTMLButtonElement>('[data-layout-toggle]');
+  if (!button) return;
+  const layout = current.layout;
+  const next: LayoutName = layout === 'wide' ? 'column' : 'wide';
+  const icon = button.querySelector<HTMLElement>('[data-layout-icon]');
+  const label = button.querySelector<HTMLElement>('.o-layout-label');
+  if (icon) icon.innerHTML = layoutIcon(layout);
+  if (label) label.textContent = LAYOUT_LABELS[layout];
+  button.setAttribute('aria-label', `Cambia disposizione, attuale: ${LAYOUT_LABELS[layout].toLowerCase()}`);
+  button.setAttribute('title', `Passa a: ${LAYOUT_LABELS[next]}`);
+}
+
 function syncThemeButton(): void {
   const button = document.querySelector<HTMLButtonElement>('[data-theme-toggle]');
   if (!button) return;
@@ -105,6 +130,7 @@ function syncUI(): void {
   const panel = document.querySelector<HTMLElement>('[data-settings-panel]');
   const trigger = document.querySelector<HTMLElement>('[data-settings-open]');
   if (panel && trigger) trigger.setAttribute('aria-expanded', String(!panel.hidden));
+  syncLayoutButton();
   syncThemeButton();
 }
 
@@ -175,6 +201,13 @@ export function initOfficinaSettings(): void {
 
     if (target.closest('[data-settings-reset]')) {
       update({ ...DEFAULTS });
+      return;
+    }
+
+    const layoutButton = target.closest<HTMLButtonElement>('[data-layout-toggle]');
+    if (layoutButton) {
+      const next: LayoutName = current.layout === 'wide' ? 'column' : 'wide';
+      update({ layout: next });
       return;
     }
 
