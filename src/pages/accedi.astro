@@ -60,15 +60,6 @@ import PageLayout from '@/layouts/PageLayout.astro';
       </p>
     </form>
 
-    <details class="m-demo">
-      <summary>Codici di anteprima</summary>
-      <p>Anteprima locale: usa uno dei codici di esempio dello <code>students.json</code>.</p>
-      <div class="m-demo-chips">
-        <button type="button" class="m-chip-btn" data-fill-pin="BQJXDLHN">BQJXDLHN</button>
-        <button type="button" class="m-chip-btn" data-fill-pin="EVRZZTU5">EVRZZTU5</button>
-        <button type="button" class="m-chip-btn" data-fill-pin="BK5WA2LV">BK5WA2LV</button>
-      </div>
-    </details>
   </section>
 </PageLayout>
 
@@ -134,13 +125,4 @@ import PageLayout from '@/layouts/PageLayout.astro';
     pin.focus();
   }
 
-  document.querySelectorAll<HTMLButtonElement>('[data-fill-pin]').forEach((button) => {
-    button.addEventListener('click', () => {
-      if (!(pin instanceof HTMLInputElement)) return;
-      pin.value = button.dataset.fillPin ?? '';
-      error?.setAttribute('hidden', '');
-      pin.removeAttribute('aria-invalid');
-      pin.focus();
-    });
-  });
 </script>
