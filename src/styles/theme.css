@@ -1,7 +1,7 @@
 /*
   Tailwind theme tokens for the Judge migration. The real runtime values live
   in variables.css (switched by data-theme / .dark); these are the fallback
-  Officina 3.0 dark palette values.
+  didattica.mattia-marini dark palette values.
 */
 @custom-variant dark (&:where(.dark, .dark *));
 

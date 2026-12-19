@@ -1,6 +1,6 @@
 /* ==========================================================================
-   Marini Judge — Officina 3.0 migration
-   Judge-specific components built on the shared Officina tokens.
+   Marini Judge — didattica.mattia-marini migration
+   Judge-specific components built on the shared Didattica tokens.
    ========================================================================== */
 
 html {
@@ -174,7 +174,7 @@ h6 {
   color: var(--rose);
 }
 
-/* Hue-aware cards: derive --sec like Officina section sheets */
+/* Hue-aware cards: derive --sec like didattica section sheets */
 
 .jp-card,
 .jp-contest-card,
@@ -2163,43 +2163,6 @@ html[data-theme="sepia"] .jp-profile-card {
 
 /* Guest banner */
 
-.o-guest-banner {
-  border-bottom: 1px solid color-mix(in oklch, var(--amber) 45%, var(--border));
-  background: color-mix(in oklch, var(--amber) 12%, var(--bg));
-  color: var(--amber);
-}
-
-.o-guest-banner-inner {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  flex-wrap: wrap;
-  gap: 0.4rem 1rem;
-  max-width: 82rem;
-  margin: 0 auto;
-  padding: 0.55rem clamp(1rem, 2.2vw, 2.5rem);
-  font-family: var(--font-mono);
-  font-size: 0.64rem;
-  font-weight: 600;
-  line-height: 1.5;
-}
-
-.o-guest-banner-inner a {
-  flex-shrink: 0;
-  padding: 0.28rem 0.55rem;
-  border: 1px solid color-mix(in oklch, var(--amber) 50%, var(--border));
-  border-radius: 3px;
-  background: var(--panel);
-  color: var(--amber);
-  font-size: 0.6rem;
-  font-weight: 700;
-  text-decoration: none;
-}
-
-.o-guest-banner-inner a:hover {
-  background: color-mix(in oklch, var(--amber) 14%, var(--panel));
-}
-
 @media (max-width: 900px) {
   .jp-filter-grid {
     grid-template-columns: minmax(0, 1fr);
@@ -2350,7 +2313,7 @@ html[data-theme="sepia"] .jp-profile-card {
   text-overflow: ellipsis;
 }
 
-/* Officina utility overrides for the few remaining Tailwind-styled bits */
+/* Didattica utility overrides for the few remaining Tailwind-styled bits */
 
 .rounded-xl {
   border-radius: 5px;
@@ -2621,4 +2584,19 @@ html[data-font="system"] .o-layout-btn {
 .m-logout-btn {
   flex-shrink: 0;
   white-space: nowrap;
+}
+
+.o-brand-mark--judge {
+  color: var(--cyan);
+  border-color: color-mix(in oklch, var(--cyan) 32%, var(--border));
+}
+
+.o-brand-mark--contests {
+  color: var(--amber);
+  border-color: color-mix(in oklch, var(--amber) 32%, var(--border));
+}
+
+.o-brand-mark--judge svg,
+.o-brand-mark--contests svg {
+  stroke-width: 1.5;
 }

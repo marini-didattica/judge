@@ -1,6 +1,6 @@
 /*
   Runtime design tokens for the Judge migration. The variables are switched
-  by the Officina 3.0 reading preferences (data-theme="light|sepia|dark").
+  by the didattica.mattia-marini reading preferences (data-theme="light|sepia|dark").
   The .dark class is kept in sync for Monaco and legacy dark: selectors.
 */
 

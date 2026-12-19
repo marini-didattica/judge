@@ -19,6 +19,6 @@ export const navLinks = [
 
 /** Links to the other sites, shown before the user controls. */
 export const siteLinks = [
-  { href: MAIN_SITE_URL, label: 'Didattica' },
+  { href: MAIN_SITE_URL, label: 'Sito principale' },
   { href: MATERIAL_URL, label: 'Materiale' },
 ];

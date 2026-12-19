@@ -1,6 +1,6 @@
 ---
 import '@/styles/app.css';
-import OfficinaSettings from '@/components/OfficinaSettings.astro';
+import ReadingSettings from '@/components/ReadingSettings.astro';
 import { withBase } from '@/utils/base';
 
 export interface Props {
@@ -11,13 +11,15 @@ export interface Props {
 }
 
 const { title, description = '', lang = 'it', robots } = Astro.props;
+const isContests = Astro.url.pathname.startsWith('/contests');
+const faviconHref = withBase(isContests ? '/favicon-contests.svg' : '/favicon.svg');
 ---
 
 <!doctype html>
 <html
   lang={lang}
   data-theme="dark"
-  data-font="officina"
+  data-font="archivo"
   data-size="2"
   data-spacing="normal"
   data-align="left"
@@ -31,7 +33,7 @@ const { title, description = '', lang = 'it', robots } = Astro.props;
     <title>{title}</title>
     {description && <meta name="description" content={description} />}
     {robots && <meta name="robots" content={robots} />}
-    <link rel="icon" type="image/svg+xml" href={withBase('/favicon.svg')} />
+    <link id="site-favicon" rel="icon" type="image/svg+xml" href={faviconHref} />
     <link
       rel="preload"
       href={withBase('/fonts/archivo-latin-wght-normal.woff2')}
@@ -50,24 +52,24 @@ const { title, description = '', lang = 'it', robots } = Astro.props;
       (() => {
         let stored = null;
         try {
-          const match = document.cookie.match(/(?:^|;\s*)officina3-settings=([^;]*)/);
+          const match = document.cookie.match(/(?:^|;\s*)didattica-settings=([^;]*)/);
           if (match && match[1]) stored = JSON.parse(decodeURIComponent(match[1]));
         } catch {}
         if (!stored) {
           try {
-            const raw = localStorage.getItem('officina3-settings');
+            const raw = localStorage.getItem('didattica-settings');
             if (raw) stored = JSON.parse(raw);
           } catch {}
         }
         try {
           const saved = stored && typeof stored === 'object' ? stored : {};
           const themes = ['light', 'sepia', 'dark'];
-          const fonts = ['officina', 'atkinson', 'dyslexic', 'system'];
+          const fonts = ['archivo', 'atkinson', 'dyslexic', 'system'];
           const sizes = [1, 2, 3, 4];
           const spacings = ['normal', 'wide', 'extra'];
           const aligns = ['left', 'justify'];
           const theme = themes.includes(saved.theme) ? saved.theme : 'dark';
-          const font = fonts.includes(saved.font) ? saved.font : 'officina';
+          const font = fonts.includes(saved.font) ? saved.font : 'archivo';
           const size = sizes.includes(saved.size) ? String(saved.size) : '2';
           const spacing = spacings.includes(saved.spacing) ? saved.spacing : 'normal';
           const align = aligns.includes(saved.align) ? saved.align : 'left';
@@ -91,6 +93,6 @@ const { title, description = '', lang = 'it', robots } = Astro.props;
       <slot />
     </main>
     <slot name="footer" />
-    <OfficinaSettings />
+    <ReadingSettings />
   </body>
 </html>

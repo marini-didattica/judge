@@ -1,5 +1,5 @@
 ---
-// Officina 3.0 reading preferences panel (theme, font, size, spacing, align).
+// didattica.mattia-marini reading preferences panel (theme, font, size, spacing, align).
 // Shared by every Judge page through BaseLayout / PageLayout.
 ---
 
@@ -47,13 +47,13 @@
         <span class="o-option-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M4 7V5h16v2M9 19h6M12 5v14"/></svg></span>
         <div>
           <h3 id="o-opt-font">Carattere</h3>
-          <p>Officina mantiene Archivo; Atkinson e OpenDyslexic aiutano la lettura.</p>
+          <p>Archivo è il carattere predefinito; Atkinson e OpenDyslexic aiutano la lettura.</p>
         </div>
       </div>
       <div class="o-segmented o-segmented--4">
-        <button type="button" class="o-seg-btn" data-setting="font" data-value="officina" aria-pressed="false">
-          <span class="o-font-sample o-font-sample--officina" aria-hidden="true">Aa</span>
-          <span class="o-seg-label">Officina</span>
+        <button type="button" class="o-seg-btn" data-setting="font" data-value="archivo" aria-pressed="false">
+          <span class="o-font-sample o-font-sample--archivo" aria-hidden="true">Aa</span>
+          <span class="o-seg-label">Archivo</span>
           <span class="o-seg-hint">Archivo</span>
         </button>
         <button type="button" class="o-seg-btn" data-setting="font" data-value="atkinson" aria-pressed="false">
@@ -158,6 +158,6 @@
 </aside>
 
 <script>
-  import { initOfficinaSettings } from '../lib/officina-settings';
-  initOfficinaSettings();
+  import { initReadingSettings } from '../lib/reading-settings';
+  initReadingSettings();
 </script>

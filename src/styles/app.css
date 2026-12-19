@@ -1,9 +1,9 @@
 @import "tailwindcss";
 @import "./theme.css";
 @import "./fonts.css";
-@import "./officina-global.css";
-@import "./officina-dashboard.css";
-@import "./officina-materiale.css";
-@import "./judge-officina.css";
+@import "./didattica-global.css";
+@import "./didattica-dashboard.css";
+@import "./didattica-materiale.css";
+@import "./judge-didattica.css";
 @import "./markdown.css";
 @import "./variables.css";
