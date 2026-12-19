@@ -178,6 +178,7 @@ h6 {
 
 .jp-card,
 .jp-contest-card,
+.jp-summary-card,
 .jp-problem-head,
 .jp-profile-card {
   --sec: oklch(80% 0.12 var(--hue, 200));
@@ -188,6 +189,7 @@ h6 {
 
 html[data-theme="light"] .jp-card,
 html[data-theme="light"] .jp-contest-card,
+html[data-theme="light"] .jp-summary-card,
 html[data-theme="light"] .jp-problem-head,
 html[data-theme="light"] .jp-profile-card {
   --sec: oklch(46% 0.14 var(--hue, 200));
@@ -198,6 +200,7 @@ html[data-theme="light"] .jp-profile-card {
 
 html[data-theme="sepia"] .jp-card,
 html[data-theme="sepia"] .jp-contest-card,
+html[data-theme="sepia"] .jp-summary-card,
 html[data-theme="sepia"] .jp-problem-head,
 html[data-theme="sepia"] .jp-profile-card {
   --sec: oklch(46% 0.13 var(--hue, 200));
@@ -2041,12 +2044,44 @@ html[data-theme="sepia"] .jp-profile-card {
 }
 
 .jp-summary-card {
+  position: relative;
   display: flex;
   flex-direction: column;
+  min-width: 0;
   padding: 1rem 1.05rem;
+  overflow: hidden;
   border: 1px solid var(--border);
   border-radius: 5px;
   background: var(--panel);
+}
+
+.jp-summary-card::before {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 2px;
+  background: linear-gradient(90deg, var(--sec), transparent 72%);
+  content: "";
+}
+
+.jp-summary-head {
+  align-items: flex-start;
+}
+
+.jp-summary-head h3 {
+  display: -webkit-box;
+  min-height: calc(1.25em * 2);
+  margin-top: 0.2rem;
+  overflow: hidden;
+  line-height: 1.25;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+}
+
+.jp-summary-stars {
+  flex-shrink: 0;
+  margin-top: 0.1rem;
 }
 
 .jp-summary-card h3 {
@@ -2092,6 +2127,22 @@ html[data-theme="sepia"] .jp-profile-card {
 .jp-summary-card .m-btn {
   margin-top: 0.8rem;
   align-self: flex-start;
+}
+
+.jp-summary-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 0.5rem;
+  margin-top: auto;
+  padding-top: 0.85rem;
+  border-top: 1px solid var(--border);
+}
+
+.jp-summary-card .jp-summary-actions .m-btn {
+  margin-top: 0;
+  align-self: center;
 }
 
 .jp-detail-list {
@@ -2303,6 +2354,22 @@ html[data-theme="sepia"] .jp-profile-card {
 .jp-summary-card .m-btn {
   margin-top: 0.8rem;
   align-self: flex-start;
+}
+
+.jp-summary-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 0.5rem;
+  margin-top: auto;
+  padding-top: 0.85rem;
+  border-top: 1px solid var(--border);
+}
+
+.jp-summary-card .jp-summary-actions .m-btn {
+  margin-top: 0;
+  align-self: center;
 }
 
 .jp-summary-card > h3 {

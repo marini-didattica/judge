@@ -80,6 +80,7 @@ export interface ContestSummaryProblem {
   title: string;
   label: string;
   points: number;
+  difficulty: number;
   teamsAttempted: number;
   solvedTeams: number;
   avgPercent: number;

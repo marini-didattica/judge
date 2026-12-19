@@ -1045,7 +1045,7 @@ async function handleContestScoreboard(request, env, contest) {
   });
 }
 
-async function handleContestSummary(request, env, contest) {
+async function handleContestSummary(request, env, contest, catalogById) {
   const rows = await loadContestSubmissionRows(env.DB, contest.id);
   const best = aggregateContestBest(rows);
   const problems = contest.problems.map((problem) => {
@@ -1065,12 +1065,21 @@ async function handleContestSummary(request, env, contest) {
         )
       : 0;
 
+    const catalogProblem = catalogById.get(problem.problemId) ?? null;
+    const difficulty =
+      typeof problem.difficulty === 'number'
+        ? problem.difficulty
+        : typeof catalogProblem?.difficulty === 'number'
+          ? catalogProblem.difficulty
+          : 1;
+
     return {
       id: problem.problemId,
       slug: problem.slug,
       title: problem.title,
       label: problem.label,
       points: problem.points,
+      difficulty,
       teamsAttempted,
       solvedTeams,
       avgPercent,
@@ -1518,7 +1527,7 @@ export function createJudgeWorker(roster = BUILD_ROSTER, catalog = BUILD_CATALOG
             return handleContestScoreboard(request, env, contest);
           }
           if (contestApi.kind === 'summary') {
-            return handleContestSummary(request, env, contest);
+            return handleContestSummary(request, env, contest, catalogById);
           }
         }
 

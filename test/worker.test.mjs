@@ -766,7 +766,9 @@ describe('contest system', () => {
     assert.equal(summary.problems[0].teamsAttempted, 2);
     assert.equal(summary.problems[0].solvedTeams, 1);
     assert.equal(summary.problems[0].avgPercent, 75);
+    assert.equal(summary.problems[0].difficulty, 1);
     assert.equal(summary.problems[1].teamsAttempted, 0);
+    assert.equal(summary.problems[1].difficulty, 2);
 
     const results = await (
       await worker.fetch(request('/api/contests/gara-attiva/problems/id-somma/results'), env)
