@@ -13,38 +13,37 @@ const contests = await loadContests();
   showAuth={false}
 >
   {contests.length === 0 ? (
-    <div class="rounded-xl border border-dashed border-border bg-surface p-10 text-center">
-      <p class="text-sm font-semibold">Nessuna gara disponibile</p>
-      <p class="mt-1 text-xs text-text-secondary">Le gare pubblicate compariranno qui.</p>
+    <div class="jp-empty">
+      <strong>Nessuna gara disponibile</strong>
+      Le gare pubblicate compariranno qui.
     </div>
   ) : (
-    <div id="contests-list" class="grid gap-5 sm:grid-cols-2">
+    <div id="contests-list" class="jp-contest-grid">
       {contests.map((contest) => (
         <article
-          class="contest-card flex h-full flex-col rounded-xl border border-border bg-surface p-5 transition-all"
+          class="jp-contest-card contest-card"
+          style="--hue: 45"
           data-starts={contest.startsAt}
           data-ends={contest.endsAt}
         >
-          <div class="flex items-start justify-between gap-3">
+          <div class="jp-contest-head">
             <div class="min-w-0">
-              <h2 class="text-lg font-bold text-text">{contest.title}</h2>
+              <h2>{contest.title}</h2>
               {contest.description && (
-                <p class="mt-1 text-sm leading-relaxed text-text-secondary">{contest.description}</p>
+                <p class="jp-contest-desc">{contest.description}</p>
               )}
             </div>
-            <span
-              class="contest-status shrink-0 rounded-full border border-border bg-bg-secondary px-2.5 py-0.5 text-[0.65rem] font-semibold uppercase tracking-wide text-text-secondary"
-            >
+            <span class="jp-badge contest-status">
               {contest.problems.length} problemi
             </span>
           </div>
 
-          <p class="contest-window mt-4 text-xs text-text-secondary"></p>
+          <p class="jp-contest-window contest-window"></p>
 
-          <div class="mt-auto flex items-center justify-between gap-3 pt-5">
-            <span class="contest-state text-xs font-semibold text-text-secondary"></span>
+          <div class="jp-contest-foot">
+            <span class="jp-contest-state contest-state"></span>
             <a
-              class="contest-link inline-flex items-center gap-1 text-sm font-semibold text-accent no-underline transition-colors hover:text-accent-hover"
+              class="jp-contest-link contest-link"
               href={withBase(`/contests/${contest.slug}/login/`)}
             >
               <span data-link-label>Apri</span>
@@ -85,15 +84,15 @@ const contests = await loadContests();
       else if (now >= startsAt) phase = 'active';
 
       if (status) {
-        status.classList.remove('border-border', 'bg-bg-secondary', 'text-text-secondary', 'border-warning/40', 'bg-warning/10', 'text-warning', 'border-success/30', 'bg-success/10', 'text-success');
+        status.className = 'jp-badge contest-status';
         if (phase === 'active') {
-          status.classList.add('border-success/30', 'bg-success/10', 'text-success');
+          status.classList.add('is-ok');
           status.textContent = 'In corso';
         } else if (phase === 'ended') {
-          status.classList.add('border-border', 'bg-bg-secondary', 'text-text-secondary');
+          status.classList.add('is-muted');
           status.textContent = 'Terminata';
         } else {
-          status.classList.add('border-warning/40', 'bg-warning/10', 'text-warning');
+          status.classList.add('is-warn');
           status.textContent = 'In arrivo';
         }
       }
@@ -108,8 +107,7 @@ const contests = await loadContests();
       }
 
       if (phase === 'ended') {
-        card.classList.add('opacity-70');
-        card.classList.remove('hover:border-accent');
+        card.classList.add('is-ended');
         if (link) {
           link.href = link.href.replace(/\/login\/?$/, '/');
           const labelEl = link.querySelector<HTMLElement>('[data-link-label]');

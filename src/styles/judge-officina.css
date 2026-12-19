@@ -1,0 +1,2387 @@
+/* ==========================================================================
+   Marini Judge — Officina 3.0 migration
+   Judge-specific components built on the shared Officina tokens.
+   ========================================================================== */
+
+html {
+  scrollbar-gutter: stable;
+}
+
+body > main,
+main#main {
+  flex: 1;
+  width: 100%;
+}
+
+h1,
+h2,
+h3,
+h4,
+h5,
+h6 {
+  font-family: var(--font-display);
+}
+
+.m-judge-page {
+  max-width: 82rem;
+  padding-top: clamp(1.8rem, 3.4vw, 3rem);
+}
+
+.m-judge-page.m-judge-wide {
+  max-width: 92rem;
+}
+
+.m-judge-page.m-judge-narrow {
+  max-width: 54rem;
+}
+
+.skip-link {
+  color: var(--bg);
+}
+
+/* Shared page chips/buttons/badges */
+
+.jp-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3rem;
+  padding: 0.18rem 0.46rem;
+  border: 1px solid var(--border);
+  border-radius: 3px;
+  background: var(--panel-2);
+  color: var(--muted);
+  font-family: var(--font-mono);
+  font-size: 0.58rem;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+  line-height: 1.45;
+  white-space: nowrap;
+}
+
+.jp-chip strong {
+  color: var(--ink-soft);
+  font-weight: 700;
+}
+
+.jp-chip.is-accent,
+.jp-chip.tone-accent {
+  border-color: color-mix(in oklch, var(--cyan) 38%, var(--border));
+  background: color-mix(in oklch, var(--cyan) 10%, var(--panel));
+  color: var(--cyan);
+}
+
+.jp-chip.tone-ok {
+  border-color: color-mix(in oklch, var(--green) 38%, var(--border));
+  background: color-mix(in oklch, var(--green) 10%, var(--panel));
+  color: var(--green);
+}
+
+.jp-chip.tone-warn {
+  border-color: color-mix(in oklch, var(--amber) 42%, var(--border));
+  background: color-mix(in oklch, var(--amber) 10%, var(--panel));
+  color: var(--amber);
+}
+
+.jp-chip.tone-bad {
+  border-color: color-mix(in oklch, var(--rose) 38%, var(--border));
+  background: color-mix(in oklch, var(--rose) 10%, var(--panel));
+  color: var(--rose);
+}
+
+.jp-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3rem;
+  padding: 0.16rem 0.45rem;
+  border: 1px solid var(--border);
+  border-radius: 3px;
+  background: var(--panel-2);
+  color: var(--muted);
+  font-family: var(--font-mono);
+  font-size: 0.58rem;
+  font-weight: 700;
+  letter-spacing: 0.03em;
+  line-height: 1.45;
+  white-space: nowrap;
+}
+
+.jp-badge.is-ok {
+  border-color: color-mix(in oklch, var(--green) 38%, var(--border));
+  background: color-mix(in oklch, var(--green) 10%, var(--panel));
+  color: var(--green);
+}
+
+.jp-badge.is-info {
+  border-color: color-mix(in oklch, var(--cyan) 38%, var(--border));
+  background: color-mix(in oklch, var(--cyan) 10%, var(--panel));
+  color: var(--cyan);
+}
+
+.jp-badge.is-warn {
+  border-color: color-mix(in oklch, var(--amber) 42%, var(--border));
+  background: color-mix(in oklch, var(--amber) 10%, var(--panel));
+  color: var(--amber);
+}
+
+.jp-badge.is-bad {
+  border-color: color-mix(in oklch, var(--rose) 38%, var(--border));
+  background: color-mix(in oklch, var(--rose) 10%, var(--panel));
+  color: var(--rose);
+}
+
+.jp-bar {
+  height: 6px;
+  overflow: hidden;
+  border-radius: 2px;
+  background: var(--border);
+}
+
+.jp-bar-fill {
+  height: 100%;
+  border-radius: 2px;
+  background: var(--cyan);
+}
+
+.jp-bar-fill.is-ok {
+  background: var(--green);
+}
+
+.jp-bar-fill.is-info {
+  background: var(--cyan);
+}
+
+.jp-bar-fill.is-warn {
+  background: var(--amber);
+}
+
+.jp-bar-fill.is-bad {
+  background: var(--rose);
+}
+
+.jp-text-ok {
+  color: var(--green);
+}
+
+.jp-text-info {
+  color: var(--cyan);
+}
+
+.jp-text-warn {
+  color: var(--amber);
+}
+
+.jp-text-bad {
+  color: var(--rose);
+}
+
+/* Hue-aware cards: derive --sec like Officina section sheets */
+
+.jp-card,
+.jp-contest-card,
+.jp-problem-head,
+.jp-profile-card {
+  --sec: oklch(80% 0.12 var(--hue, 200));
+  --sec-soft: color-mix(in oklch, var(--sec) 12%, var(--panel));
+  --sec-ink: oklch(86% 0.1 var(--hue, 200));
+  --sec-contrast: oklch(15.5% 0.018 250);
+}
+
+html[data-theme="light"] .jp-card,
+html[data-theme="light"] .jp-contest-card,
+html[data-theme="light"] .jp-problem-head,
+html[data-theme="light"] .jp-profile-card {
+  --sec: oklch(46% 0.14 var(--hue, 200));
+  --sec-soft: color-mix(in oklch, var(--sec) 10%, var(--panel));
+  --sec-ink: oklch(38% 0.12 var(--hue, 200));
+  --sec-contrast: oklch(98% 0.006 230);
+}
+
+html[data-theme="sepia"] .jp-card,
+html[data-theme="sepia"] .jp-contest-card,
+html[data-theme="sepia"] .jp-problem-head,
+html[data-theme="sepia"] .jp-profile-card {
+  --sec: oklch(46% 0.13 var(--hue, 200));
+  --sec-soft: color-mix(in oklch, var(--sec) 10%, var(--panel));
+  --sec-ink: oklch(38% 0.11 var(--hue, 200));
+  --sec-contrast: oklch(98% 0.006 230);
+}
+
+/* --------------------------------------------------------------------------
+   Home / problem browser
+   -------------------------------------------------------------------------- */
+
+.jp-home-stats {
+  margin-top: 0;
+  margin-bottom: 1.4rem;
+}
+
+.jp-filters {
+  margin-bottom: 1.2rem;
+  padding: clamp(0.95rem, 2vw, 1.3rem);
+  border: 1px solid var(--border);
+  border-radius: 5px;
+  background: var(--panel);
+}
+
+.jp-filter-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 20rem;
+  gap: 0.8rem;
+  align-items: stretch;
+}
+
+.jp-filter-box {
+  min-width: 0;
+  padding: 0.7rem 0.85rem;
+  border: 1px solid var(--border);
+  border-radius: 4px;
+  background: color-mix(in oklch, var(--panel-2) 45%, var(--panel));
+}
+
+.jp-filter-label {
+  display: block;
+  margin: 0;
+  color: var(--muted);
+  font-family: var(--font-mono);
+  font-size: 0.58rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.jp-filter-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+}
+
+.jp-filter-value {
+  padding: 0.12rem 0.42rem;
+  border: 1px solid var(--border);
+  border-radius: 3px;
+  background: var(--panel);
+  color: var(--ink-soft);
+  font-family: var(--font-mono);
+  font-size: 0.58rem;
+  font-weight: 700;
+}
+
+.jp-search-wrap {
+  position: relative;
+  margin-top: 0.45rem;
+}
+
+.jp-search-icon {
+  position: absolute;
+  top: 50%;
+  left: 0.68rem;
+  width: 1rem;
+  height: 1rem;
+  color: var(--muted);
+  pointer-events: none;
+  transform: translateY(-50%);
+}
+
+.jp-search-input {
+  width: 100%;
+  min-height: 2.4rem;
+  padding: 0.45rem 2.2rem 0.45rem 2rem;
+  border: 1px solid var(--border-strong);
+  border-radius: 3px;
+  background: var(--bg-2);
+  color: var(--ink);
+  font-size: 0.84rem;
+  transition:
+    border-color 140ms ease,
+    box-shadow 140ms ease;
+}
+
+.jp-search-input::placeholder {
+  color: var(--muted);
+}
+
+.jp-search-input:focus {
+  outline: none;
+  border-color: var(--cyan);
+  box-shadow: 0 0 0 2px color-mix(in oklch, var(--cyan) 22%, transparent);
+}
+
+.jp-search-clear {
+  position: absolute;
+  top: 50%;
+  right: 0.35rem;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 1.9rem;
+  height: 1.9rem;
+  border: 0;
+  border-radius: 3px;
+  background: transparent;
+  color: var(--muted);
+  cursor: pointer;
+  transform: translateY(-50%);
+}
+
+.jp-search-clear:hover {
+  background: var(--panel-2);
+  color: var(--ink);
+}
+
+.jp-difficulty-track {
+  position: relative;
+  height: 1.5rem;
+  margin-top: 0.75rem;
+}
+
+.jp-difficulty-rail {
+  position: absolute;
+  top: 50%;
+  right: 0;
+  left: 0;
+  height: 5px;
+  border-radius: 2px;
+  background: var(--border);
+  transform: translateY(-50%);
+}
+
+.jp-difficulty-fill {
+  position: absolute;
+  top: 50%;
+  height: 5px;
+  border-radius: 2px;
+  background: var(--cyan);
+  transform: translateY(-50%);
+}
+
+.range-input {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 1.5rem;
+  margin: 0;
+  appearance: none;
+  -webkit-appearance: none;
+  background: transparent;
+  pointer-events: none;
+}
+
+.range-input::-webkit-slider-runnable-track {
+  height: 1.5rem;
+  border: 0;
+  background: transparent;
+}
+
+.range-input::-moz-range-track {
+  height: 1.5rem;
+  border: 0;
+  background: transparent;
+}
+
+.range-input::-webkit-slider-thumb {
+  width: 1rem;
+  height: 1rem;
+  margin-top: 0.25rem;
+  appearance: none;
+  -webkit-appearance: none;
+  border: 2px solid var(--panel);
+  border-radius: 999px;
+  background: var(--cyan);
+  box-shadow: 0 0 0 1px var(--border-strong);
+  cursor: grab;
+  pointer-events: auto;
+}
+
+.range-input::-moz-range-thumb {
+  width: 1rem;
+  height: 1rem;
+  border: 2px solid var(--panel);
+  border-radius: 999px;
+  background: var(--cyan);
+  box-shadow: 0 0 0 1px var(--border-strong);
+  cursor: grab;
+  pointer-events: auto;
+}
+
+.range-input:focus-visible::-webkit-slider-thumb {
+  outline: 2px solid var(--cyan);
+  outline-offset: 2px;
+}
+
+.jp-difficulty-ends {
+  display: flex;
+  justify-content: space-between;
+  margin-top: 0.15rem;
+  color: var(--muted);
+  font-family: var(--font-mono);
+  font-size: 0.56rem;
+}
+
+.jp-filter-tags {
+  margin-top: 0.85rem;
+  padding-top: 0.8rem;
+  border-top: 1px solid var(--border);
+}
+
+.jp-filter-tags-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  margin-bottom: 0.45rem;
+}
+
+.jp-tag-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.32rem;
+}
+
+.jp-tag-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.28rem;
+  padding: 0.24rem 0.52rem;
+  border: 1px solid var(--border);
+  border-radius: 3px;
+  background: var(--panel-2);
+  color: var(--muted);
+  font-family: var(--font-mono);
+  font-size: 0.59rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition:
+    border-color 130ms ease,
+    color 130ms ease,
+    background 130ms ease;
+}
+
+.jp-tag-btn:hover {
+  border-color: var(--border-strong);
+  color: var(--ink);
+}
+
+.jp-tag-btn.is-active {
+  border-color: color-mix(in oklch, var(--cyan) 45%, var(--border));
+  background: color-mix(in oklch, var(--cyan) 12%, var(--panel));
+  color: var(--cyan);
+}
+
+.jp-tag-btn.is-ghost {
+  border-style: dashed;
+}
+
+.jp-filter-foot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  margin-top: 0.85rem;
+  padding-top: 0.75rem;
+  border-top: 1px solid var(--border);
+  color: var(--muted);
+  font-family: var(--font-mono);
+  font-size: 0.6rem;
+}
+
+.jp-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 18.5rem), 1fr));
+  gap: 0.85rem;
+}
+
+.jp-card {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  padding: 1.05rem 1.1rem 0.95rem;
+  overflow: hidden;
+  border: 1px solid var(--border);
+  border-radius: 5px;
+  background: var(--panel);
+  color: inherit;
+  text-decoration: none;
+  transition:
+    transform 150ms ease,
+    border-color 150ms ease,
+    background 150ms ease,
+    box-shadow 150ms ease;
+}
+
+.jp-card::before {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 2px;
+  background: linear-gradient(90deg, var(--sec), transparent 72%);
+  content: "";
+}
+
+.jp-card:hover {
+  transform: translateY(-2px);
+  border-color: color-mix(in oklch, var(--sec) 52%, var(--border));
+  background: var(--panel-2);
+  box-shadow: 0 18px 34px -30px oklch(0% 0 0 / 0.75);
+}
+
+.jp-card-top {
+  display: flex;
+  align-items: center;
+  gap: 0.45rem;
+  margin-bottom: 0.65rem;
+}
+
+.jp-card-code {
+  padding: 0.16rem 0.4rem;
+  border: 1px solid color-mix(in oklch, var(--sec) 35%, var(--border));
+  border-radius: 2px;
+  background: var(--sec-soft);
+  color: var(--sec-ink);
+  font-family: var(--font-mono);
+  font-size: 0.56rem;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+}
+
+.jp-card-mode {
+  color: var(--muted);
+  font-family: var(--font-mono);
+  font-size: 0.55rem;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+.jp-card-arrow {
+  margin-left: auto;
+  color: var(--muted);
+  font-family: var(--font-mono);
+  font-size: 0.95rem;
+  transition:
+    transform 140ms ease,
+    color 140ms ease;
+}
+
+.jp-card:hover .jp-card-arrow {
+  color: var(--sec);
+  transform: translateX(3px);
+}
+
+.jp-card h2 {
+  margin: 0;
+  color: var(--ink);
+  font-family: var(--font-display);
+  font-size: 1.13rem;
+  font-weight: 700;
+  line-height: 1.2;
+  letter-spacing: -0.018em;
+  transition: color 140ms ease;
+}
+
+.jp-card:hover h2 {
+  color: var(--sec-ink);
+}
+
+.jp-card-sub {
+  margin: 0.32rem 0 0;
+  color: var(--ink-soft);
+  font-family: var(--font-reading);
+  font-size: calc(0.82rem * var(--reader-scale));
+  line-height: 1.55;
+  display: -webkit-box;
+  overflow: hidden;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+}
+
+.jp-card-meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.25rem 0.6rem;
+  margin-top: 0.65rem;
+  color: var(--muted);
+  font-family: var(--font-mono);
+  font-size: 0.58rem;
+}
+
+.jp-stars {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.08rem;
+  color: var(--amber);
+  font-family: var(--font-mono);
+  font-size: 0.72rem;
+  letter-spacing: 0.03em;
+  white-space: nowrap;
+}
+
+.jp-stars .is-off {
+  color: var(--muted);
+  opacity: 0.45;
+}
+
+.jp-tags-inline {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.25rem;
+  margin: 0.6rem 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.jp-tags-inline li {
+  padding: 0.1rem 0.34rem;
+  border: 1px solid var(--border);
+  border-radius: 3px;
+  background: color-mix(in oklch, var(--panel-2) 70%, transparent);
+  color: var(--muted);
+  font-family: var(--font-mono);
+  font-size: 0.53rem;
+  line-height: 1.4;
+}
+
+.jp-card-progress {
+  margin-top: 0.7rem;
+}
+
+.jp-card-progress-label {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 0.25rem;
+  color: var(--muted);
+  font-family: var(--font-mono);
+  font-size: 0.55rem;
+}
+
+.jp-card-foot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.6rem;
+  margin-top: auto;
+  padding-top: 0.75rem;
+  border-top: 1px solid var(--border);
+  color: var(--muted);
+  font-family: var(--font-mono);
+  font-size: 0.57rem;
+}
+
+.jp-card-cta {
+  color: var(--sec-ink);
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
+.jp-empty {
+  padding: 2rem 1.25rem;
+  border: 1px dashed var(--border-strong);
+  border-radius: 5px;
+  background: color-mix(in oklch, var(--panel) 70%, transparent);
+  color: var(--muted);
+  font-size: 0.86rem;
+  line-height: 1.6;
+  text-align: center;
+}
+
+.jp-empty strong {
+  display: block;
+  margin-bottom: 0.25rem;
+  color: var(--ink);
+  font-family: var(--font-display);
+  font-size: 1rem;
+}
+
+.jp-empty .m-btn {
+  margin-top: 0.9rem;
+}
+
+/* --------------------------------------------------------------------------
+   Problem workspace
+   -------------------------------------------------------------------------- */
+
+.jp-problem-shell {
+  max-width: 92rem;
+  padding-top: clamp(1.4rem, 2.6vw, 2.2rem);
+}
+
+.jp-breadcrumb {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.35rem;
+  color: var(--muted);
+  font-family: var(--font-mono);
+  font-size: 0.61rem;
+}
+
+.jp-breadcrumb a {
+  color: var(--muted);
+  text-decoration: none;
+}
+
+.jp-breadcrumb a:hover {
+  color: var(--cyan);
+}
+
+.jp-breadcrumb span[aria-hidden] {
+  opacity: 0.45;
+}
+
+.jp-problem-head {
+  position: relative;
+  margin: 0.9rem 0 1.2rem;
+  padding-bottom: 1rem;
+  border-bottom: 1px solid var(--border);
+}
+
+.jp-problem-head h1 {
+  margin: 0.5rem 0 0;
+  color: var(--ink);
+  font-family: var(--font-display);
+  font-size: clamp(1.9rem, 3.5vw, 2.8rem);
+  font-weight: 700;
+  line-height: 1.05;
+  letter-spacing: -0.032em;
+}
+
+.jp-problem-sub {
+  max-width: 48rem;
+  margin: 0.55rem 0 0;
+  color: var(--ink-soft);
+  font-size: 0.98rem;
+  line-height: 1.62;
+}
+
+.jp-meta-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.35rem 0.8rem;
+  margin-top: 0.8rem;
+  color: var(--muted);
+  font-family: var(--font-mono);
+  font-size: 0.61rem;
+}
+
+.jp-meta-row strong {
+  color: var(--ink-soft);
+  font-weight: 700;
+}
+
+.jp-head-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.35rem;
+}
+
+.jp-tabs {
+  display: flex;
+  gap: 0.2rem;
+  width: fit-content;
+  max-width: 100%;
+  margin-bottom: 0.9rem;
+  padding: 0.22rem;
+  border: 1px solid var(--border);
+  border-radius: 5px;
+  background: color-mix(in oklch, var(--panel-2) 70%, var(--panel));
+}
+
+.jp-tab {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.38rem;
+  min-height: 2.2rem;
+  padding: 0.38rem 0.85rem;
+  border: 1px solid transparent;
+  border-radius: 3px;
+  background: transparent;
+  color: var(--muted);
+  font-family: var(--font-mono);
+  font-size: 0.64rem;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  cursor: pointer;
+  transition:
+    background 130ms ease,
+    color 130ms ease,
+    border-color 130ms ease;
+}
+
+.jp-tab:hover {
+  color: var(--ink);
+}
+
+.jp-tab[aria-selected="true"] {
+  border-color: color-mix(in oklch, var(--cyan) 35%, var(--border));
+  background: var(--panel);
+  color: var(--cyan);
+}
+
+.jp-tab-count {
+  padding: 0.08rem 0.3rem;
+  border-radius: 2px;
+  background: color-mix(in oklch, var(--cyan) 14%, var(--panel));
+  font-size: 0.55rem;
+}
+
+.jp-statement {
+  margin-bottom: 1.2rem;
+  padding: clamp(1.2rem, 2.4vw, 1.9rem);
+}
+
+.jp-statement h2,
+.jp-statement h3 {
+  scroll-margin-top: 5.5rem;
+}
+
+.jp-solution-detail {
+  margin-top: 0.7rem;
+}
+
+.jp-solution-detail:first-child {
+  margin-top: 0;
+}
+
+.jp-workspace {
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+  min-width: 0;
+}
+
+.jp-panel {
+  min-width: 0;
+  overflow: hidden;
+  border: 1px solid var(--border);
+  border-radius: 5px;
+  background: var(--panel);
+  box-shadow: 0 18px 34px -32px oklch(0% 0 0 / 0.55);
+}
+
+.jp-panel-head {
+  display: flex;
+  align-items: center;
+  gap: 0.55rem;
+  padding: 0.5rem 0.75rem;
+  border-bottom: 1px solid var(--border);
+  background: var(--panel-2);
+}
+
+.jp-dots {
+  display: inline-flex;
+  gap: 5px;
+}
+
+.jp-dots i {
+  width: 7px;
+  height: 7px;
+  border-radius: 999px;
+  background: var(--border-strong);
+}
+
+.jp-dots i:first-child {
+  background: var(--rose);
+}
+
+.jp-dots i:nth-child(2) {
+  background: var(--amber);
+}
+
+.jp-dots i:last-child {
+  background: var(--green);
+}
+
+.jp-panel-file {
+  color: var(--cyan);
+  font-family: var(--font-mono);
+  font-size: 0.62rem;
+  font-weight: 600;
+  letter-spacing: 0.05em;
+}
+
+.jp-panel-title {
+  color: var(--ink);
+  font-family: var(--font-display);
+  font-size: 0.86rem;
+  font-weight: 700;
+}
+
+.jp-panel-sub {
+  margin: 0.1rem 0 0;
+  color: var(--muted);
+  font-size: 0.68rem;
+  line-height: 1.4;
+}
+
+.jp-panel-actions {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+  margin-left: auto;
+}
+
+.jp-run-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.4rem;
+  min-height: 2.25rem;
+  padding: 0.38rem 0.8rem;
+  border: 1px solid var(--cyan);
+  border-radius: 3px;
+  background: var(--cyan);
+  color: var(--bg);
+  font-family: var(--font-mono);
+  font-size: 0.64rem;
+  font-weight: 700;
+  letter-spacing: 0.03em;
+  cursor: pointer;
+  transition: filter 130ms ease;
+}
+
+.jp-run-btn:hover {
+  filter: brightness(1.08);
+}
+
+.jp-run-btn:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+
+.jp-run-pulse {
+  width: 0.45rem;
+  height: 0.45rem;
+  border-radius: 999px;
+  background: currentColor;
+  animation: jp-pulse 1.1s ease-in-out infinite;
+}
+
+@keyframes jp-pulse {
+  0%,
+  100% {
+    opacity: 0.35;
+  }
+  50% {
+    opacity: 1;
+  }
+}
+
+.jp-editor-wrap {
+  height: 420px;
+  background: var(--bg-2);
+}
+
+.jp-editor-loading,
+.jp-editor-error {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 1rem;
+  background: var(--bg-2);
+  color: var(--muted);
+  font-family: var(--font-mono);
+  font-size: 0.68rem;
+  text-align: center;
+}
+
+.jp-editor-error {
+  background: color-mix(in oklch, var(--rose) 10%, var(--bg-2));
+  color: var(--rose);
+}
+
+.jp-editor-foot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  padding: 0.45rem 0.75rem;
+  border-top: 1px solid var(--border);
+  background: color-mix(in oklch, var(--panel-2) 45%, var(--panel));
+  color: var(--muted);
+  font-family: var(--font-mono);
+  font-size: 0.58rem;
+}
+
+.jp-font-controls {
+  display: flex;
+  align-items: center;
+  gap: 0.25rem;
+}
+
+.jp-icon-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 1.55rem;
+  height: 1.55rem;
+  border: 1px solid var(--border);
+  border-radius: 3px;
+  background: var(--panel);
+  color: var(--muted);
+  cursor: pointer;
+}
+
+.jp-icon-btn:hover {
+  border-color: var(--cyan);
+  color: var(--cyan);
+}
+
+.jp-icon-btn:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+}
+
+.jp-results {
+  min-width: 0;
+  overflow: hidden;
+  border: 1px solid var(--border);
+  border-radius: 5px;
+  background: var(--panel);
+}
+
+.jp-results-body {
+  padding: 0.85rem;
+}
+
+.jp-compile-error {
+  padding: 0.85rem;
+  border: 1px solid color-mix(in oklch, var(--rose) 32%, var(--border));
+  border-radius: 4px;
+  background: color-mix(in oklch, var(--rose) 9%, var(--panel));
+}
+
+.jp-compile-error h3 {
+  margin: 0 0 0.45rem;
+  color: var(--rose);
+  font-family: var(--font-mono);
+  font-size: 0.65rem;
+  font-weight: 700;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+}
+
+.jp-compile-error pre {
+  max-height: 18rem;
+  margin: 0;
+  overflow: auto;
+  color: var(--rose);
+  font-family: var(--font-mono);
+  font-size: 0.68rem;
+  line-height: 1.6;
+  white-space: pre-wrap;
+}
+
+.jp-fatal {
+  margin-bottom: 0.8rem;
+  padding: 0.7rem 0.8rem;
+  border: 1px solid color-mix(in oklch, var(--amber) 42%, var(--border));
+  border-radius: 4px;
+  background: color-mix(in oklch, var(--amber) 9%, var(--panel));
+  color: var(--amber);
+  font-size: 0.78rem;
+  line-height: 1.5;
+}
+
+.jp-results-summary {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.35rem;
+  margin-bottom: 0.75rem;
+}
+
+.jp-subtasks {
+  display: flex;
+  flex-direction: column;
+  gap: 0.55rem;
+  max-height: 70vh;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding-right: 0.15rem;
+  scrollbar-width: thin;
+}
+
+.jp-subtask {
+  overflow: hidden;
+  border: 1px solid var(--border);
+  border-radius: 4px;
+  background: color-mix(in oklch, var(--panel-2) 32%, var(--panel));
+}
+
+.jp-subtask-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.6rem;
+  padding: 0.42rem 0.65rem;
+  background: var(--panel-2);
+  color: var(--muted);
+  font-family: var(--font-mono);
+  font-size: 0.59rem;
+  font-weight: 700;
+  letter-spacing: 0.03em;
+}
+
+.jp-subtask-head.is-ok {
+  background: color-mix(in oklch, var(--green) 12%, var(--panel));
+  color: var(--green);
+}
+
+.jp-test-list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.jp-test-item + .jp-test-item {
+  border-top: 1px solid var(--border);
+}
+
+.jp-test-row {
+  display: flex;
+  align-items: center;
+  gap: 0.55rem;
+  width: 100%;
+  padding: 0.45rem 0.65rem;
+  border: 0;
+  background: transparent;
+  color: var(--ink-soft);
+  font-family: var(--font-mono);
+  font-size: 0.62rem;
+  text-align: left;
+  cursor: pointer;
+  transition: background 130ms ease;
+}
+
+.jp-test-row:hover {
+  background: color-mix(in oklch, var(--panel-2) 60%, var(--panel));
+}
+
+.jp-test-glyph {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 1.3rem;
+  height: 1.3rem;
+  flex-shrink: 0;
+  border: 1px solid var(--border);
+  border-radius: 3px;
+  font-size: 0.7rem;
+  font-weight: 700;
+}
+
+.jp-test-glyph.is-ok {
+  border-color: color-mix(in oklch, var(--green) 38%, var(--border));
+  background: color-mix(in oklch, var(--green) 10%, var(--panel));
+  color: var(--green);
+}
+
+.jp-test-glyph.is-bad {
+  border-color: color-mix(in oklch, var(--rose) 38%, var(--border));
+  background: color-mix(in oklch, var(--rose) 10%, var(--panel));
+  color: var(--rose);
+}
+
+.jp-test-glyph.is-warn {
+  border-color: color-mix(in oklch, var(--amber) 42%, var(--border));
+  background: color-mix(in oklch, var(--amber) 10%, var(--panel));
+  color: var(--amber);
+}
+
+.jp-test-glyph.is-info {
+  border-color: color-mix(in oklch, var(--cyan) 38%, var(--border));
+  background: color-mix(in oklch, var(--cyan) 10%, var(--panel));
+  color: var(--cyan);
+}
+
+.jp-test-glyph.is-muted {
+  background: var(--panel-2);
+  color: var(--muted);
+}
+
+.jp-test-name {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  font-weight: 600;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  color: var(--ink);
+}
+
+.jp-test-status {
+  flex-shrink: 0;
+  font-weight: 700;
+}
+
+.jp-test-status.is-ok {
+  color: var(--green);
+}
+
+.jp-test-status.is-bad {
+  color: var(--rose);
+}
+
+.jp-test-status.is-warn {
+  color: var(--amber);
+}
+
+.jp-test-status.is-info {
+  color: var(--cyan);
+}
+
+.jp-test-status.is-muted {
+  color: var(--muted);
+}
+
+.jp-test-time {
+  width: 4.8rem;
+  flex-shrink: 0;
+  color: var(--muted);
+  text-align: right;
+}
+
+.jp-test-caret {
+  color: var(--muted);
+}
+
+.jp-test-detail {
+  display: flex;
+  flex-direction: column;
+  gap: 0.65rem;
+  padding: 0.7rem;
+  border-top: 1px dashed var(--border);
+  background: color-mix(in oklch, var(--panel-2) 42%, var(--panel));
+  font-size: 0.68rem;
+}
+
+.jp-detail-block h4 {
+  margin: 0 0 0.25rem;
+  color: var(--muted);
+  font-family: var(--font-mono);
+  font-size: 0.56rem;
+  font-weight: 700;
+  letter-spacing: 0.07em;
+  text-transform: uppercase;
+}
+
+.jp-code-box {
+  max-height: 11rem;
+  margin: 0;
+  padding: 0.55rem 0.65rem;
+  overflow: auto;
+  border: 1px solid var(--border);
+  border-radius: 3px;
+  background: var(--bg-2);
+  color: var(--ink-soft);
+  font-family: var(--font-mono);
+  font-size: 0.66rem;
+  line-height: 1.55;
+  white-space: pre-wrap;
+  word-break: break-word;
+}
+
+.jp-detail-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.65rem;
+}
+
+.jp-detail-meta {
+  margin: 0;
+  color: var(--muted);
+  font-family: var(--font-mono);
+  font-size: 0.58rem;
+}
+
+/* Submission history */
+
+.jp-history {
+  margin-top: 1.2rem;
+  overflow: hidden;
+  border: 1px solid var(--border);
+  border-radius: 5px;
+  background: var(--panel);
+}
+
+.jp-history-body {
+  padding: 0.85rem;
+}
+
+.jp-history-list {
+  display: flex;
+  flex-direction: column;
+  gap: 0.4rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.jp-history-row {
+  padding: 0.55rem 0.7rem;
+  border: 1px solid var(--border);
+  border-radius: 4px;
+  background: color-mix(in oklch, var(--panel-2) 42%, var(--panel));
+}
+
+.jp-history-line {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.35rem 0.8rem;
+}
+
+.jp-history-facts {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.3rem 0.65rem;
+  color: var(--muted);
+  font-family: var(--font-mono);
+  font-size: 0.58rem;
+}
+
+.jp-history-facts svg {
+  width: 0.8rem;
+  height: 0.8rem;
+  flex-shrink: 0;
+}
+
+.jp-history-syntax {
+  margin: 0.4rem 0 0;
+  color: var(--rose);
+  font-family: var(--font-mono);
+  font-size: 0.6rem;
+}
+
+/* Surrender modal */
+
+.jp-modal-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: var(--z-modal-backdrop);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 1rem;
+  background: oklch(12% 0.02 250 / 0.62);
+  backdrop-filter: blur(3px);
+}
+
+.jp-modal {
+  width: min(28rem, 100%);
+  padding: 1.25rem;
+  border: 1px solid var(--border-strong);
+  border-radius: 6px;
+  background: var(--panel);
+  box-shadow: var(--shadow-xl);
+}
+
+.jp-modal h2 {
+  margin: 0;
+  color: var(--ink);
+  font-family: var(--font-display);
+  font-size: 1.1rem;
+  font-weight: 700;
+  line-height: 1.25;
+  letter-spacing: -0.018em;
+}
+
+.jp-modal-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.6rem;
+  margin-top: 1.2rem;
+}
+
+/* --------------------------------------------------------------------------
+   Auth / login / guide
+   -------------------------------------------------------------------------- */
+
+.m-judge-auth-wrap {
+  max-width: 31rem;
+  margin: 0 auto;
+}
+
+.m-judge-divider {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  margin: 1.1rem 0;
+  color: var(--muted);
+  font-family: var(--font-mono);
+  font-size: 0.56rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.m-judge-divider::before,
+.m-judge-divider::after {
+  flex: 1;
+  height: 1px;
+  background: var(--border);
+  content: "";
+}
+
+.m-judge-note {
+  margin: 0.55rem 0 0;
+  color: var(--muted);
+  font-size: 0.72rem;
+  line-height: 1.5;
+  text-align: center;
+}
+
+.jp-guide-article {
+  padding: clamp(1.25rem, 2.6vw, 2rem);
+  border: 1px solid var(--border);
+  border-radius: 5px;
+  background: var(--panel);
+  box-shadow: var(--shadow-md);
+}
+
+/* --------------------------------------------------------------------------
+   Profile
+   -------------------------------------------------------------------------- */
+
+.jp-profile-card {
+  position: relative;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 1rem;
+  margin-bottom: 1rem;
+  padding: 1.2rem 1.3rem;
+  overflow: hidden;
+  border: 1px solid var(--border);
+  border-radius: 5px;
+  background: var(--panel);
+}
+
+.jp-profile-card::before {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 2px;
+  background: linear-gradient(90deg, var(--sec), transparent 72%);
+  content: "";
+}
+
+.jp-avatar {
+  display: grid;
+  place-items: center;
+  width: 3.5rem;
+  height: 3.5rem;
+  flex-shrink: 0;
+  border: 1.5px solid var(--sec);
+  border-radius: 4px;
+  background: var(--sec-soft);
+  color: var(--sec-ink);
+  font-family: var(--font-display);
+  font-size: 1.05rem;
+  font-weight: 700;
+}
+
+.jp-profile-name {
+  margin: 0;
+  color: var(--ink);
+  font-family: var(--font-display);
+  font-size: 1.45rem;
+  font-weight: 700;
+  letter-spacing: -0.025em;
+  line-height: 1.15;
+}
+
+.jp-profile-meta {
+  margin: 0.25rem 0 0;
+  color: var(--muted);
+  font-family: var(--font-mono);
+  font-size: 0.62rem;
+}
+
+.jp-profile-section {
+  padding: clamp(1rem, 2vw, 1.4rem);
+  border: 1px solid var(--border);
+  border-radius: 5px;
+  background: var(--panel);
+}
+
+.jp-profile-section h2 {
+  margin: 0;
+  color: var(--ink);
+  font-family: var(--font-display);
+  font-size: 1.05rem;
+  font-weight: 700;
+  letter-spacing: -0.018em;
+}
+
+.jp-profile-section > p {
+  margin: 0.22rem 0 0;
+  color: var(--muted);
+  font-size: 0.76rem;
+  line-height: 1.5;
+}
+
+.jp-progress-list {
+  display: flex;
+  flex-direction: column;
+  gap: 0.45rem;
+  margin: 0.9rem 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.jp-progress-row {
+  padding: 0.62rem 0.75rem;
+  border: 1px solid var(--border);
+  border-radius: 4px;
+  background: color-mix(in oklch, var(--panel-2) 42%, var(--panel));
+}
+
+.jp-progress-top {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.4rem;
+}
+
+.jp-progress-title {
+  overflow: hidden;
+  color: var(--ink);
+  font-size: 0.86rem;
+  font-weight: 600;
+  text-decoration: none;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.jp-progress-title:hover {
+  color: var(--cyan);
+}
+
+.jp-progress-badges {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3rem;
+  flex-shrink: 0;
+}
+
+.jp-progress-row .jp-bar {
+  margin-top: 0.45rem;
+}
+
+.jp-progress-foot {
+  display: flex;
+  justify-content: space-between;
+  gap: 0.5rem;
+  margin-top: 0.35rem;
+  color: var(--muted);
+  font-family: var(--font-mono);
+  font-size: 0.56rem;
+}
+
+.jp-profile-empty {
+  margin-top: 0.9rem;
+  padding: 1.6rem 1rem;
+  border: 1px dashed var(--border-strong);
+  border-radius: 4px;
+  text-align: center;
+}
+
+.jp-profile-empty p {
+  margin: 0;
+  color: var(--muted);
+  font-size: 0.8rem;
+}
+
+.jp-profile-empty .o-btn-primary {
+  margin-top: 0.8rem;
+}
+
+/* --------------------------------------------------------------------------
+   Contests
+   -------------------------------------------------------------------------- */
+
+.jp-contest-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 20rem), 1fr));
+  gap: 0.85rem;
+}
+
+.jp-contest-card {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  padding: 1.15rem 1.2rem 1.05rem;
+  overflow: hidden;
+  border: 1px solid var(--border);
+  border-radius: 5px;
+  background: var(--panel);
+}
+
+.jp-contest-card::before {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 2px;
+  background: linear-gradient(90deg, var(--sec), transparent 72%);
+  content: "";
+}
+
+.jp-contest-card.is-ended {
+  opacity: 0.72;
+}
+
+.jp-contest-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 0.6rem;
+}
+
+.jp-contest-card h2 {
+  margin: 0;
+  color: var(--ink);
+  font-family: var(--font-display);
+  font-size: 1.15rem;
+  font-weight: 700;
+  line-height: 1.2;
+  letter-spacing: -0.018em;
+}
+
+.jp-contest-card .jp-contest-desc {
+  margin: 0.32rem 0 0;
+  color: var(--ink-soft);
+  font-size: 0.82rem;
+  line-height: 1.55;
+}
+
+.jp-contest-window {
+  margin: 0.8rem 0 0;
+  color: var(--muted);
+  font-family: var(--font-mono);
+  font-size: 0.58rem;
+}
+
+.jp-contest-foot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.6rem;
+  margin-top: auto;
+  padding-top: 0.85rem;
+  border-top: 1px solid var(--border);
+}
+
+.jp-contest-state {
+  color: var(--muted);
+  font-family: var(--font-mono);
+  font-size: 0.57rem;
+}
+
+.jp-contest-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3rem;
+  color: var(--sec-ink);
+  font-family: var(--font-mono);
+  font-size: 0.62rem;
+  font-weight: 700;
+  letter-spacing: 0.03em;
+  text-decoration: none;
+  text-transform: uppercase;
+}
+
+.jp-contest-link:hover {
+  color: var(--cyan);
+}
+
+.jp-contest-centre {
+  margin-bottom: 1rem;
+  padding: clamp(1.2rem, 2.6vw, 2rem);
+  border: 1px solid var(--border);
+  border-radius: 5px;
+  background: var(--panel);
+  text-align: center;
+}
+
+.jp-contest-centre .o-kicker {
+  color: var(--cyan);
+}
+
+.jp-contest-centre h2 {
+  margin: 0.4rem 0 0;
+  color: var(--ink);
+  font-family: var(--font-display);
+  font-size: clamp(1.5rem, 3vw, 2.1rem);
+  font-weight: 700;
+  letter-spacing: -0.03em;
+}
+
+.jp-countdown-label {
+  margin: 0.9rem 0 0;
+  color: var(--muted);
+  font-family: var(--font-mono);
+  font-size: 0.6rem;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.jp-countdown-grid {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  justify-content: center;
+  gap: 0.6rem;
+  margin-top: 0.9rem;
+}
+
+.jp-count-box {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  min-width: 4.7rem;
+  padding: 0.6rem 0.75rem;
+  border: 1px solid var(--border);
+  border-radius: 4px;
+  background: var(--panel-2);
+}
+
+.jp-count-num {
+  color: var(--ink);
+  font-family: var(--font-display);
+  font-size: 1.75rem;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  line-height: 1;
+}
+
+.jp-count-label {
+  margin-top: 0.25rem;
+  color: var(--muted);
+  font-family: var(--font-mono);
+  font-size: 0.54rem;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+.jp-contest-note {
+  margin: 0.9rem 0 0;
+  color: var(--muted);
+  font-size: 0.74rem;
+}
+
+.jp-contest-team-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 0.6rem;
+  margin-bottom: 0.9rem;
+  padding: 0.55rem 0.75rem;
+  border: 1px solid var(--border);
+  border-radius: 4px;
+  background: color-mix(in oklch, var(--panel-2) 55%, var(--panel));
+  color: var(--muted);
+  font-family: var(--font-mono);
+  font-size: 0.62rem;
+}
+
+.jp-contest-team-bar strong {
+  color: var(--ink);
+}
+
+.jp-contest-team-bar[hidden] {
+  display: none !important;
+}
+
+.jp-contest-problem-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 19rem), 1fr));
+  gap: 0.8rem;
+}
+
+.jp-contest-problem-card {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  padding: 1rem 1.05rem 0.9rem;
+  overflow: hidden;
+  border: 1px solid var(--border);
+  border-radius: 5px;
+  background: var(--panel);
+  color: inherit;
+  text-decoration: none;
+  transition:
+    border-color 140ms ease,
+    background 140ms ease,
+    transform 140ms ease;
+}
+
+.jp-contest-problem-card::before {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 2px;
+  background: linear-gradient(90deg, var(--cyan), transparent 72%);
+  content: "";
+}
+
+.jp-contest-problem-card:hover {
+  transform: translateY(-2px);
+  border-color: color-mix(in oklch, var(--cyan) 45%, var(--border));
+  background: var(--panel-2);
+}
+
+.jp-contest-problem-card h3 {
+  margin: 0.25rem 0 0;
+  color: var(--ink);
+  font-family: var(--font-display);
+  font-size: 1.02rem;
+  font-weight: 700;
+  letter-spacing: -0.015em;
+}
+
+.jp-contest-problem-card .jp-card-sub {
+  margin-top: 0.28rem;
+}
+
+.jp-contest-card-foot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.6rem;
+  margin-top: auto;
+  padding-top: 0.7rem;
+  color: var(--muted);
+  font-family: var(--font-mono);
+  font-size: 0.56rem;
+}
+
+.jp-contest-card-foot strong {
+  color: var(--cyan);
+  font-weight: 700;
+}
+
+.jp-contest-subhead {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 0.6rem;
+  margin-bottom: 0.8rem;
+}
+
+.jp-contest-subhead h2 {
+  margin: 0;
+  color: var(--ink);
+  font-family: var(--font-display);
+  font-size: 1.2rem;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+}
+
+.jp-contest-subhead p {
+  margin: 0.2rem 0 0;
+  color: var(--muted);
+  font-size: 0.76rem;
+}
+
+/* Scoreboard and generic tables */
+
+.jp-scoreboard {
+  overflow: hidden;
+  border: 1px solid var(--border);
+  border-radius: 5px;
+  background: var(--panel);
+}
+
+.jp-table-wrap {
+  overflow-x: auto;
+  scrollbar-width: thin;
+}
+
+.jp-table {
+  width: 100%;
+  min-width: 42rem;
+  border-collapse: collapse;
+  font-size: 0.82rem;
+}
+
+.jp-table th {
+  padding: 0.55rem 0.7rem;
+  border-bottom: 1px solid var(--border-strong);
+  background: var(--panel-2);
+  color: var(--muted);
+  font-family: var(--font-mono);
+  font-size: 0.56rem;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-align: left;
+  text-transform: uppercase;
+}
+
+.jp-table th.is-center,
+.jp-table td.is-center {
+  text-align: center;
+}
+
+.jp-table th.is-right,
+.jp-table td.is-right {
+  text-align: right;
+}
+
+.jp-table td {
+  padding: 0.6rem 0.7rem;
+  border-bottom: 1px solid var(--border);
+  color: var(--ink-soft);
+  vertical-align: middle;
+}
+
+.jp-table tbody tr:last-child td {
+  border-bottom: 0;
+}
+
+.jp-table tbody tr:hover {
+  background: color-mix(in oklch, var(--panel-2) 42%, transparent);
+}
+
+.jp-table-rank {
+  margin-right: 0.45rem;
+  color: var(--muted);
+  font-family: var(--font-mono);
+  font-size: 0.6rem;
+}
+
+.jp-table-team {
+  color: var(--ink);
+  font-weight: 600;
+}
+
+.jp-table-total {
+  color: var(--ink);
+  font-family: var(--font-display);
+  font-size: 1rem;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+
+.jp-table-muted {
+  color: var(--muted);
+  font-family: var(--font-mono);
+  font-size: 0.62rem;
+}
+
+.jp-table-sub {
+  display: block;
+  margin-top: 0.12rem;
+  color: var(--muted);
+  font-family: var(--font-mono);
+  font-size: 0.55rem;
+  font-weight: 500;
+}
+
+.jp-contest-summary-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 19rem), 1fr));
+  gap: 0.8rem;
+}
+
+.jp-summary-card {
+  display: flex;
+  flex-direction: column;
+  padding: 1rem 1.05rem;
+  border: 1px solid var(--border);
+  border-radius: 5px;
+  background: var(--panel);
+}
+
+.jp-summary-card h3 {
+  margin: 0.2rem 0 0;
+  color: var(--ink);
+  font-family: var(--font-display);
+  font-size: 1rem;
+  font-weight: 700;
+}
+
+.jp-summary-card .jp-kicker-line {
+  margin: 0;
+  color: var(--cyan);
+  font-family: var(--font-mono);
+  font-size: 0.56rem;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+.jp-summary-stats {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.55rem;
+  margin: 0.8rem 0 0;
+}
+
+.jp-summary-stats dt {
+  color: var(--muted);
+  font-family: var(--font-mono);
+  font-size: 0.54rem;
+  letter-spacing: 0.03em;
+}
+
+.jp-summary-stats dd {
+  margin: 0.15rem 0 0;
+  color: var(--ink);
+  font-family: var(--font-display);
+  font-size: 1rem;
+  font-weight: 700;
+}
+
+.jp-summary-card .m-btn {
+  margin-top: 0.8rem;
+  align-self: flex-start;
+}
+
+.jp-detail-list {
+  display: flex;
+  flex-direction: column;
+  gap: 0.4rem;
+  margin: 0.75rem 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.jp-detail-row {
+  padding: 0.55rem 0.7rem;
+  border: 1px solid var(--border);
+  border-radius: 4px;
+  background: color-mix(in oklch, var(--panel-2) 42%, var(--panel));
+}
+
+.jp-detail-row-top {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.4rem;
+}
+
+.jp-detail-row strong {
+  color: var(--ink);
+  font-size: 0.82rem;
+  font-weight: 600;
+}
+
+.jp-detail-row .jp-bar {
+  margin-top: 0.45rem;
+}
+
+.jp-dist-chart {
+  display: flex;
+  align-items: stretch;
+  gap: 0.3rem;
+  min-width: 33rem;
+  height: 10.5rem;
+}
+
+.jp-dist-col {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.25rem;
+  min-width: 0;
+}
+
+.jp-dist-area {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 0.14rem;
+  width: 100%;
+  min-height: 0;
+}
+
+.jp-dist-count {
+  color: var(--muted);
+  font-family: var(--font-mono);
+  font-size: 0.56rem;
+  font-weight: 600;
+  line-height: 1;
+}
+
+.jp-dist-bar {
+  width: 100%;
+  border-radius: 2px 2px 0 0;
+  background: color-mix(in oklch, var(--cyan) 62%, var(--panel));
+}
+
+.jp-dist-label {
+  max-width: 100%;
+  overflow: hidden;
+  color: var(--muted);
+  font-family: var(--font-mono);
+  font-size: 0.5rem;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.jp-contest-detail-back {
+  margin-bottom: 0.9rem;
+}
+
+/* Guest banner */
+
+.o-guest-banner {
+  border-bottom: 1px solid color-mix(in oklch, var(--amber) 45%, var(--border));
+  background: color-mix(in oklch, var(--amber) 12%, var(--bg));
+  color: var(--amber);
+}
+
+.o-guest-banner-inner {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 0.4rem 1rem;
+  max-width: 82rem;
+  margin: 0 auto;
+  padding: 0.55rem clamp(1rem, 2.2vw, 2.5rem);
+  font-family: var(--font-mono);
+  font-size: 0.64rem;
+  font-weight: 600;
+  line-height: 1.5;
+}
+
+.o-guest-banner-inner a {
+  flex-shrink: 0;
+  padding: 0.28rem 0.55rem;
+  border: 1px solid color-mix(in oklch, var(--amber) 50%, var(--border));
+  border-radius: 3px;
+  background: var(--panel);
+  color: var(--amber);
+  font-size: 0.6rem;
+  font-weight: 700;
+  text-decoration: none;
+}
+
+.o-guest-banner-inner a:hover {
+  background: color-mix(in oklch, var(--amber) 14%, var(--panel));
+}
+
+@media (max-width: 900px) {
+  .jp-filter-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .jp-detail-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+@media (max-width: 700px) {
+  .jp-tabs {
+    width: 100%;
+  }
+
+  .jp-tab {
+    flex: 1;
+    padding-right: 0.45rem;
+    padding-left: 0.45rem;
+  }
+
+  .jp-panel-head {
+    flex-wrap: wrap;
+  }
+
+  .jp-panel-actions {
+    margin-left: 0;
+  }
+
+  .jp-editor-wrap {
+    height: 360px;
+  }
+}
+
+/* --------------------------------------------------------------------------
+   Small helpers & missing component variants
+   -------------------------------------------------------------------------- */
+
+[hidden] {
+  display: none !important;
+}
+
+.m-user-menu [hidden] {
+  display: none !important;
+}
+
+.jp-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.4rem;
+  min-height: 2.25rem;
+  padding: 0.36rem 0.68rem;
+  border: 1px solid var(--border);
+  border-radius: 3px;
+  background: var(--panel);
+  color: var(--ink-soft);
+  font-family: var(--font-mono);
+  font-size: 0.63rem;
+  font-weight: 600;
+  letter-spacing: 0.03em;
+  text-decoration: none;
+  cursor: pointer;
+  transition:
+    border-color 140ms ease,
+    color 140ms ease;
+}
+
+.jp-btn:hover {
+  border-color: var(--cyan);
+  color: var(--cyan);
+}
+
+.jp-btn:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.jp-tab-icon {
+  width: 0.95rem;
+  height: 0.95rem;
+  flex-shrink: 0;
+}
+
+.jp-solution-chevron {
+  display: none;
+}
+
+.jp-results-status {
+  margin-left: auto;
+}
+
+.jp-detail-grid--single {
+  grid-template-columns: minmax(0, 1fr);
+}
+
+.jp-kicker-line {
+  margin: 0;
+  color: var(--cyan);
+  font-family: var(--font-mono);
+  font-size: 0.56rem;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+.jp-detail-meta {
+  margin: 0;
+  color: var(--muted);
+  font-family: var(--font-mono);
+  font-size: 0.58rem;
+  line-height: 1.5;
+}
+
+.jp-summary-card .m-btn {
+  margin-top: 0.8rem;
+  align-self: flex-start;
+}
+
+.jp-summary-card > h3 {
+  margin: 0;
+  color: var(--ink);
+  font-family: var(--font-display);
+  font-size: 1rem;
+  font-weight: 700;
+}
+
+.jp-contest-head h2 {
+  margin: 0.25rem 0 0;
+}
+
+.jp-detail-row .jp-badge {
+  flex-shrink: 0;
+}
+
+.jp-filters .size-3,
+.jp-filters .size-4,
+.jp-test-row svg,
+.jp-panel svg,
+.jp-history svg,
+.m-user-chip svg {
+  width: 1rem;
+  height: 1rem;
+}
+
+.jp-tab span.truncate {
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* Officina utility overrides for the few remaining Tailwind-styled bits */
+
+.rounded-xl {
+  border-radius: 5px;
+}
+
+.rounded-lg {
+  border-radius: 4px;
+}
+
+.rounded-md {
+  border-radius: 3px;
+}
+
+.font-mono {
+  font-family: var(--font-mono);
+}
+
+.shadow-\(--shadow-md\),
+.shadow-\(--shadow-sm\) {
+  box-shadow: none;
+}
+
+@media (max-width: 720px) {
+  .jp-tab-icon {
+    display: none;
+  }
+
+  .jp-problem-head h1 {
+    font-size: clamp(1.65rem, 7vw, 2.2rem);
+  }
+}
+
+.hidden {
+  display: none !important;
+}
+
+.jp-contest-head .m-btn,
+.jp-summary-card .m-btn {
+  flex-shrink: 0;
+  white-space: nowrap;
+}

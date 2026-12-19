@@ -1,8 +1,16 @@
 /* Markdown rendered from content/raw/<problem>/text.md and solutions/. */
 .prose-judge {
-  color: var(--color-text);
-  font-size: 0.975rem;
-  line-height: 1.75;
+  color: var(--body);
+  font-family: var(--font-reading);
+  font-size: calc(0.98rem * var(--reader-scale));
+  line-height: var(--reading-leading);
+}
+
+html[data-align="justify"] .prose-judge p,
+html[data-align="justify"] .prose-judge li {
+  text-align: justify;
+  hyphens: auto;
+  -webkit-hyphens: auto;
 }
 
 .prose-judge > :first-child {
@@ -17,32 +25,37 @@
 .prose-judge h2,
 .prose-judge h3,
 .prose-judge h4 {
-  color: var(--color-text);
-  font-weight: 750;
+  color: var(--ink);
+  font-family: var(--font-display);
+  font-weight: 700;
   line-height: 1.25;
-  letter-spacing: -0.01em;
+  letter-spacing: -0.018em;
 }
 
 .prose-judge h1 {
   margin: 2rem 0 1rem;
-  font-size: 1.75rem;
+  font-size: 1.65rem;
 }
 
 .prose-judge h2 {
   margin: 2rem 0 0.85rem;
-  padding-bottom: 0.35rem;
-  border-bottom: 1px solid var(--color-border);
-  font-size: 1.35rem;
+  padding-bottom: 0.4rem;
+  border-bottom: 1px solid var(--border);
+  font-size: 1.3rem;
+}
+
+.prose-judge h2:first-child {
+  margin-top: 0;
 }
 
 .prose-judge h3 {
   margin: 1.5rem 0 0.65rem;
-  font-size: 1.1rem;
+  font-size: 1.08rem;
 }
 
 .prose-judge h4 {
   margin: 1.25rem 0 0.5rem;
-  font-size: 1rem;
+  font-size: 0.98rem;
 }
 
 .prose-judge p {
@@ -56,11 +69,34 @@
 }
 
 .prose-judge ul {
-  list-style: disc;
+  list-style: none;
+}
+
+.prose-judge ul > li {
+  position: relative;
+}
+
+.prose-judge ul > li::before {
+  position: absolute;
+  top: calc(0.5 * var(--reading-leading) * 1em - 0.2rem);
+  left: -1.05rem;
+  width: 0.36rem;
+  height: 0.36rem;
+  border: 1px solid var(--cyan);
+  background: color-mix(in oklch, var(--cyan) 30%, transparent);
+  content: "";
+  transform: rotate(45deg);
 }
 
 .prose-judge ol {
   list-style: decimal;
+}
+
+.prose-judge ol > li::marker {
+  color: var(--cyan);
+  font-family: var(--font-mono);
+  font-size: 0.85em;
+  font-weight: 700;
 }
 
 .prose-judge li {
@@ -73,40 +109,47 @@
 }
 
 .prose-judge strong {
+  color: var(--ink);
   font-weight: 700;
 }
 
 .prose-judge a {
-  color: var(--color-accent);
+  color: var(--cyan);
   text-decoration: underline;
-  text-underline-offset: 2px;
+  text-decoration-thickness: 1.5px;
+  text-underline-offset: 3px;
+  text-decoration-color: color-mix(in oklch, var(--cyan) 45%, transparent);
 }
 
 .prose-judge a:hover {
-  color: var(--color-accent-hover);
+  text-decoration-color: currentColor;
 }
 
 .prose-judge code {
-  padding: 0.12em 0.35em;
-  border: 1px solid var(--color-border);
-  border-radius: 0.3rem;
-  background: var(--color-bg-secondary);
+  padding: 0.1em 0.36em;
+  border: 1px solid var(--border);
+  border-radius: 3px;
+  background: var(--bg-2);
+  color: var(--ink);
   font-family: var(--font-mono);
-  font-size: 0.86em;
+  font-size: 0.83em;
   font-variant-ligatures: common-ligatures contextual;
+  white-space: break-spaces;
 }
 
 .prose-judge pre {
   margin: 1rem 0;
-  padding: 1rem;
+  padding: 0.95rem 1.05rem;
   overflow-x: auto;
-  border: 1px solid var(--color-border);
-  border-radius: var(--radius-lg);
-  background: var(--color-bg-secondary);
+  border: 1px solid var(--code-border, var(--border));
+  border-radius: 4px;
+  background: var(--code-bg, var(--bg-2));
+  color: var(--code-ink, var(--ink));
   font-family: var(--font-mono);
-  font-size: 0.84rem;
-  line-height: 1.65;
+  font-size: 0.82rem;
+  line-height: 1.68;
   tab-size: 4;
+  scrollbar-width: thin;
 }
 
 .prose-judge pre code {
@@ -114,10 +157,11 @@
   border: 0;
   background: transparent;
   font-size: inherit;
+  white-space: pre;
 }
 
 .prose-judge pre.shiki {
-  background-color: var(--shiki-light-bg) !important;
+  background-color: var(--code-bg, var(--bg-2)) !important;
   color: var(--shiki-light) !important;
 }
 
@@ -125,11 +169,15 @@
   color: var(--shiki-light);
 }
 
+html[data-theme="dark"] .prose-judge pre.shiki,
+html[data-theme="sepia"] .prose-judge pre.shiki,
 html.dark .prose-judge pre.shiki {
-  background-color: var(--shiki-dark-bg) !important;
+  background-color: var(--code-bg, var(--bg-2)) !important;
   color: var(--shiki-dark) !important;
 }
 
+html[data-theme="dark"] .prose-judge pre.shiki span,
+html[data-theme="sepia"] .prose-judge pre.shiki span,
 html.dark .prose-judge pre.shiki span {
   color: var(--shiki-dark);
 }
@@ -138,16 +186,21 @@ html.dark .prose-judge pre.shiki span {
   max-width: 100%;
   height: auto;
   margin: 1.25rem auto;
-  border: 1px solid var(--color-border);
-  border-radius: var(--radius-lg);
+  padding: 0.45rem;
+  border: 1px solid var(--border-strong);
+  border-radius: 4px;
+  background: var(--panel-2);
   box-shadow: var(--shadow-sm);
 }
 
 .prose-judge blockquote {
   margin: 1rem 0;
-  padding: 0.25rem 0 0.25rem 1rem;
-  border-left: 3px solid var(--color-accent);
-  color: var(--color-text-secondary);
+  padding: 0.55rem 0.85rem;
+  border: 1px solid color-mix(in oklch, var(--cyan) 28%, var(--border));
+  border-left: 3px solid var(--cyan);
+  border-radius: 4px;
+  background: color-mix(in oklch, var(--cyan) 5%, var(--panel));
+  color: var(--ink-soft);
 }
 
 .prose-judge blockquote > :first-child {
@@ -161,26 +214,36 @@ html.dark .prose-judge pre.shiki span {
 .prose-judge hr {
   margin: 2rem 0;
   border: 0;
-  border-top: 1px solid var(--color-border);
+  border-top: 1px dashed var(--border-strong);
 }
 
 .prose-judge table {
   width: 100%;
   margin: 1rem 0;
   border-collapse: collapse;
-  font-size: 0.9rem;
+  font-size: 0.88rem;
 }
 
 .prose-judge th,
 .prose-judge td {
-  padding: 0.5rem 0.75rem;
-  border: 1px solid var(--color-border);
+  padding: 0.52rem 0.7rem;
+  border: 1px solid var(--border);
   text-align: left;
+  vertical-align: top;
 }
 
 .prose-judge th {
-  background: var(--color-bg-secondary);
+  background: var(--panel-2);
+  color: var(--ink);
+  font-family: var(--font-mono);
+  font-size: 0.68rem;
   font-weight: 700;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+}
+
+.prose-judge tbody tr:nth-child(even) {
+  background: color-mix(in oklch, var(--bg) 35%, transparent);
 }
 
 .prose-judge input[type='checkbox'] {
@@ -191,8 +254,6 @@ html.dark .prose-judge pre.shiki span {
   cursor: pointer;
 }
 
-/* Monaco's own colors are close enough, but the wrapper must not paint a
-   different background while the editor loads. */
 .monaco-editor,
 .monaco-editor .overflow-guard {
   border-radius: 0;

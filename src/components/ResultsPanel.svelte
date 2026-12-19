@@ -27,18 +27,18 @@
   function tone(verdict: Verdict): string {
     switch (verdict) {
       case 'accepted':
-        return 'border-success/30 bg-success/10 text-success';
+        return 'is-ok';
       case 'wrong_answer':
       case 'runtime_error':
-        return 'border-error/30 bg-error/10 text-error';
+        return 'is-bad';
       case 'time_limit':
       case 'memory_limit':
       case 'output_limit':
-        return 'border-warning/40 bg-warning/10 text-warning';
+        return 'is-warn';
       case 'judge_error':
-        return 'border-info/30 bg-info/10 text-info';
+        return 'is-info';
       case 'skipped':
-        return 'border-border bg-bg-secondary text-text-secondary';
+        return 'is-muted';
     }
   }
 
@@ -74,11 +74,12 @@
   const accepted = $derived(allTests.filter((test) => test.verdict === 'accepted').length);
 </script>
 
-<section class="min-w-0 overflow-hidden rounded-xl border border-border bg-surface">
-  <header class="flex items-center justify-between gap-3 border-b border-border px-4 py-3">
+<section class="jp-results">
+  <header class="jp-panel-head">
+    <span class="jp-dots" aria-hidden="true"><i></i><i></i><i></i></span>
     <div>
-      <h2 class="text-sm font-bold">Risultato</h2>
-      <p class="text-xs text-text-secondary">
+      <div class="jp-panel-title">Risultato</div>
+      <p class="jp-panel-sub">
         {#if running}
           {#if phase === 'loading'}
             Caricamento di Python nel browser…
@@ -96,139 +97,119 @@
       </p>
     </div>
     {#if running}
-      <span
-        class="inline-flex items-center gap-2 rounded-full border border-accent/30 bg-accent/10 px-3 py-1 text-xs font-semibold text-accent"
-      >
-        <span class="size-2 animate-pulse rounded-full bg-accent"></span>
+      <span class="jp-badge is-info jp-results-status">
+        <span class="jp-run-pulse"></span>
         In corso
       </span>
     {:else if summary}
       <span
-        class={[
-          'inline-flex items-center gap-2 rounded-full border px-3 py-1 text-xs font-semibold',
+        class={`jp-badge jp-results-status ${
           summary.maxScore > 0 && summary.score === summary.maxScore
-            ? tone('accepted')
-            : tone('wrong_answer'),
-        ]}
+            ? 'is-ok'
+            : summary.score === 0
+              ? 'is-bad'
+              : 'is-warn'
+        }`}
       >
         {summary.score}/{summary.maxScore} subtask
       </span>
     {/if}
   </header>
 
-  <div class="min-w-0 p-4">
+  <div class="jp-results-body">
     {#if summary?.compileError}
-      <div class="rounded-lg border border-error/30 bg-error/10 p-4">
-        <p class="mb-2 text-sm font-bold text-error">Errore di sintassi</p>
-        <pre class="max-h-72 max-w-full overflow-auto whitespace-pre-wrap font-mono text-xs text-error">{summary.compileError}</pre>
+      <div class="jp-compile-error">
+        <h3>Errore di sintassi</h3>
+        <pre>{summary.compileError}</pre>
       </div>
     {:else if summary?.fatal}
-      <div class="mb-4 rounded-lg border border-warning/40 bg-warning/10 p-4 text-sm text-warning">
-        {summary.fatal}
-      </div>
+      <div class="jp-fatal">{summary.fatal}</div>
     {/if}
 
     {#if !summary && !running}
-      <div class="rounded-lg border border-dashed border-border bg-bg-secondary/50 p-6 text-center">
-        <p class="text-sm font-medium">Nessuna esecuzione</p>
-        <p class="mt-1 text-xs text-text-secondary">
-          {problem.mode === 'stdin'
-            ? 'Il programma legge input.txt e stampa la risposta su stdout.'
-            : `Devi implementare la funzione ${problem.entry ?? 'richiesta'} e restituire il valore atteso.`}
-        </p>
+      <div class="jp-empty">
+        <strong>Nessuna esecuzione</strong>
+        {problem.mode === 'stdin'
+          ? 'Il programma legge input.txt e stampa la risposta su stdout.'
+          : `Devi implementare la funzione ${problem.entry ?? 'richiesta'} e restituire il valore atteso.`}
       </div>
     {:else if summary}
-      <div class="mb-4 flex flex-wrap items-center gap-2 text-xs">
-        <span class="rounded-full border border-border bg-bg-secondary px-2.5 py-1 font-medium">
-          {accepted}/{summary.total} test superati
-        </span>
+      <div class="jp-results-summary">
+        <span class="jp-chip is-accent">{accepted}/{summary.total} test superati</span>
         {#if summary.fatal}
-          <span class="rounded-full border border-warning/40 bg-warning/10 px-2.5 py-1 font-medium text-warning">
-            esecuzione interrotta
-          </span>
+          <span class="jp-chip tone-warn">esecuzione interrotta</span>
         {/if}
       </div>
 
-      <div class="max-h-[70vh] space-y-3 overflow-y-auto overscroll-contain pr-1">
+      <div class="jp-subtasks">
         {#each summary.subtasks as subtask (subtask.name)}
-          <div class="overflow-hidden rounded-lg border border-border">
+          <div class="jp-subtask">
             {#if subtask.tests.length > 1 || !subtask.name.startsWith('Test ')}
-              <div
-                class={[
-                  'flex items-center justify-between gap-3 px-3 py-2 text-xs font-semibold',
-                  subtask.passed ? 'bg-success/10 text-success' : 'bg-bg-secondary text-text-secondary',
-                ]}
-              >
-                <span class="truncate">{subtask.name}</span>
+              <div class={`jp-subtask-head${subtask.passed ? ' is-ok' : ''}`}>
+                <span>{subtask.name}</span>
                 <span>{subtask.passed ? 'superato' : 'non superato'}</span>
               </div>
             {/if}
-            <ul class="divide-y divide-border">
+            <ul class="jp-test-list">
               {#each subtask.tests as test (test.name)}
-                <li>
+                <li class="jp-test-item">
                   <button
                     type="button"
-                    class="flex w-full items-center gap-3 px-3 py-2 text-left text-xs transition-colors hover:bg-bg-secondary/60"
+                    class="jp-test-row"
                     onclick={() => toggle(test.name)}
                     aria-expanded={Boolean(expanded[test.name])}
                   >
-                    <span
-                      class={[
-                        'inline-flex size-5 shrink-0 items-center justify-center rounded-full border text-[0.7rem] font-bold',
-                        tone(test.verdict),
-                      ]}
-                      aria-hidden="true">{glyph(test.verdict)}</span
-                    >
-                    <span class="min-w-0 flex-1 truncate font-medium">Test {test.name}</span>
-                    <span class={['shrink-0 font-semibold', test.verdict === 'accepted' ? 'text-success' : test.verdict === 'skipped' ? 'text-text-secondary' : 'text-error']}>
+                    <span class={`jp-test-glyph ${tone(test.verdict)}`} aria-hidden="true">
+                      {glyph(test.verdict)}
+                    </span>
+                    <span class="jp-test-name">Test {test.name}</span>
+                    <span class={`jp-test-status ${tone(test.verdict)}`}>
                       {verdictLabel(test.verdict)}
                     </span>
-                    <span class="w-20 shrink-0 text-right text-text-secondary">{formatMs(test.timeMs)}</span>
-                    <span class="text-text-secondary" aria-hidden="true">
+                    <span class="jp-test-time">{formatMs(test.timeMs)}</span>
+                    <span class="jp-test-caret" aria-hidden="true">
                       {expanded[test.name] ? '▾' : '▸'}
                     </span>
                   </button>
 
                   {#if expanded[test.name]}
-                    <div class="space-y-3 border-t border-border bg-bg-secondary/40 px-3 py-3 text-xs">
+                    <div class="jp-test-detail">
                       {#if test.message && !contestMode}
-                        <div>
-                          <p class="mb-1 font-semibold text-text-secondary">Messaggio</p>
-                          <pre class="max-h-52 max-w-full overflow-auto whitespace-pre-wrap font-mono text-[0.7rem]">{test.message}</pre>
+                        <div class="jp-detail-block">
+                          <h4>Messaggio</h4>
+                          <pre class="jp-code-box">{test.message}</pre>
                         </div>
                       {/if}
                       {#if test.memoryMb}
-                        <p class="text-text-secondary">Heap Python: {test.memoryMb} MiB</p>
+                        <p class="jp-detail-meta">Heap Python: {test.memoryMb} MiB</p>
                       {/if}
                       {#if test.input !== undefined}
-                        <div class="min-w-0">
-                          <p class="mb-1 font-semibold text-text-secondary">
-                            {problem.mode === 'stdin' ? 'input.txt' : 'input'}
-                          </p>
-                          <pre class="max-h-44 max-w-full overflow-auto whitespace-pre-wrap rounded-md border border-border bg-surface p-2 font-mono text-[0.7rem]">{pretty(test.input)}</pre>
+                        <div class="jp-detail-block">
+                          <h4>{problem.mode === 'stdin' ? 'input.txt' : 'input'}</h4>
+                          <pre class="jp-code-box">{pretty(test.input)}</pre>
                         </div>
                       {/if}
-                      <div class={['grid min-w-0 gap-3', contestMode ? 'grid-cols-1' : 'sm:grid-cols-2']}>
+                      <div class={`jp-detail-grid${contestMode ? ' jp-detail-grid--single' : ''}`}>
                         {#if problem.mode === 'stdin'}
-                          <div class="min-w-0">
-                            <p class="mb-1 font-semibold text-text-secondary">stdout prodotto</p>
-                            <pre class="max-h-44 max-w-full overflow-auto whitespace-pre-wrap rounded-md border border-border bg-surface p-2 font-mono text-[0.7rem]">{pretty(test.stdout)}</pre>
+                          <div class="jp-detail-block">
+                            <h4>stdout prodotto</h4>
+                            <pre class="jp-code-box">{pretty(test.stdout)}</pre>
                           </div>
                           {#if !contestMode}
-                            <div class="min-w-0">
-                              <p class="mb-1 font-semibold text-text-secondary">stdout atteso</p>
-                              <pre class="max-h-44 max-w-full overflow-auto whitespace-pre-wrap rounded-md border border-border bg-surface p-2 font-mono text-[0.7rem]">{pretty(test.expectedStdout)}</pre>
+                            <div class="jp-detail-block">
+                              <h4>stdout atteso</h4>
+                              <pre class="jp-code-box">{pretty(test.expectedStdout)}</pre>
                             </div>
                           {/if}
                         {:else}
-                          <div class="min-w-0">
-                            <p class="mb-1 font-semibold text-text-secondary">valore restituito</p>
-                            <pre class="max-h-44 max-w-full overflow-auto whitespace-pre-wrap rounded-md border border-border bg-surface p-2 font-mono text-[0.7rem]">{pretty(test.output)}</pre>
+                          <div class="jp-detail-block">
+                            <h4>valore restituito</h4>
+                            <pre class="jp-code-box">{pretty(test.output)}</pre>
                           </div>
                           {#if !contestMode}
-                            <div class="min-w-0">
-                              <p class="mb-1 font-semibold text-text-secondary">valore atteso</p>
-                              <pre class="max-h-44 max-w-full overflow-auto whitespace-pre-wrap rounded-md border border-border bg-surface p-2 font-mono text-[0.7rem]">{pretty(test.expectedOutput)}</pre>
+                            <div class="jp-detail-block">
+                              <h4>valore atteso</h4>
+                              <pre class="jp-code-box">{pretty(test.expectedOutput)}</pre>
                             </div>
                           {/if}
                         {/if}

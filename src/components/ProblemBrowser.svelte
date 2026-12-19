@@ -81,6 +81,11 @@
     filtered.length === 1 ? '1 problema' : `${filtered.length} problemi`,
   );
 
+  function hueFor(difficulty: number): number {
+    const hues = [200, 200, 150, 45, 20, 305];
+    return hues[Math.min(5, Math.max(0, Math.round(difficulty)))] ?? 200;
+  }
+
   function toggleTag(tag: string): void {
     selectedTags = selectedTags.includes(tag)
       ? selectedTags.filter((item) => item !== tag)
@@ -97,30 +102,17 @@
 </script>
 
 {#if problems.length === 0}
-  <div class="rounded-xl border border-dashed border-border p-10 text-center">
-    <p class="font-semibold">Nessun problema disponibile</p>
-    <p class="mt-2 text-sm text-text-secondary">
-      Aggiungi una cartella in <code class="font-mono">content/raw/</code> per iniziare.
-    </p>
+  <div class="jp-empty">
+    <strong>Nessun problema disponibile</strong>
+    Aggiungi una cartella in <code>content/raw/</code> per iniziare.
   </div>
 {:else}
-  <section
-    aria-label="Filtra i problemi"
-    class="mb-6 rounded-xl border border-border bg-surface p-4 sm:p-5"
-  >
-    <div class="grid gap-3 md:grid-cols-[minmax(0,1fr)_20rem]">
-      <div class="rounded-lg border border-border bg-bg-secondary/40 px-4 py-3">
-        <label
-          for="problem-search"
-          class="text-xs font-semibold uppercase tracking-wide text-text-secondary"
-        >
-          Cerca
-        </label>
-        <div class="relative mt-2">
-          <Search
-            class="pointer-events-none absolute left-3 top-1/2 size-4 -translate-y-1/2 text-text-secondary"
-            aria-hidden="true"
-          />
+  <section aria-label="Filtra i problemi" class="jp-filters">
+    <div class="jp-filter-grid">
+      <div class="jp-filter-box">
+        <label for="problem-search" class="jp-filter-label">Cerca</label>
+        <div class="jp-search-wrap">
+          <Search class="jp-search-icon" aria-hidden="true" />
           <input
             id="problem-search"
             type="text"
@@ -128,12 +120,12 @@
             placeholder="Cerca per nome…"
             autocomplete="off"
             spellcheck="false"
-            class="w-full rounded-lg border border-border bg-surface py-2 pl-9 pr-9 text-sm text-text transition-colors placeholder:text-text-secondary/70 focus:border-accent"
+            class="jp-search-input"
           />
           {#if query}
             <button
               type="button"
-              class="absolute right-2 top-1/2 flex size-7 -translate-y-1/2 items-center justify-center rounded-md text-text-secondary transition-colors hover:bg-bg-secondary hover:text-text"
+              class="jp-search-clear"
               onclick={() => (query = '')}
               aria-label="Cancella la ricerca"
             >
@@ -147,13 +139,13 @@
     </div>
 
     {#if allTags.length > 0}
-      <div class="mt-4 border-t border-border pt-4">
-        <div class="mb-2 flex items-center justify-between gap-2">
-          <p class="text-xs font-semibold uppercase tracking-wide text-text-secondary">Tag</p>
+      <div class="jp-filter-tags">
+        <div class="jp-filter-tags-head">
+          <span class="jp-filter-label">Tag</span>
           {#if selectedTags.length > 0}
             <button
               type="button"
-              class="text-xs font-semibold text-accent hover:underline"
+              class="jp-tag-btn is-ghost"
               onclick={() => (selectedTags = [])}
             >
               Azzera tag
@@ -161,18 +153,13 @@
           {/if}
         </div>
 
-        <div class="flex flex-wrap gap-1.5">
+        <div class="jp-tag-list">
           {#each displayedTags as tag (tag)}
             <button
               type="button"
+              class={`jp-tag-btn${selectedTags.includes(tag) ? ' is-active' : ''}`}
               aria-pressed={selectedTags.includes(tag)}
               onclick={() => toggleTag(tag)}
-              class={[
-                'inline-flex items-center gap-1 rounded-full border px-3 py-1 text-xs font-medium transition-colors',
-                selectedTags.includes(tag)
-                  ? 'border-accent/40 bg-accent/10 text-accent'
-                  : 'border-border bg-bg-secondary text-text-secondary hover:border-border-secondary hover:text-text',
-              ]}
             >
               {#if selectedTags.includes(tag)}
                 <Check class="size-3" aria-hidden="true" />
@@ -184,7 +171,7 @@
           {#if allTags.length > visibleTagLimit}
             <button
               type="button"
-              class="inline-flex items-center gap-1 rounded-full border border-dashed border-border px-3 py-1 text-xs font-medium text-text-secondary transition-colors hover:border-border-secondary hover:text-text"
+              class="jp-tag-btn is-ghost"
               onclick={() => (showAllTags = !showAllTags)}
               aria-expanded={showAllTags}
             >
@@ -199,18 +186,12 @@
       </div>
     {/if}
 
-    <div
-      class="mt-4 flex flex-wrap items-center justify-between gap-2 border-t border-border pt-3"
-    >
-      <p class="text-sm text-text-secondary" aria-live="polite">
+    <div class="jp-filter-foot">
+      <p aria-live="polite">
         {filtersActive ? resultLabel : `${problems.length} problemi in totale`}
       </p>
       {#if filtersActive}
-        <button
-          type="button"
-          class="rounded-md border border-border px-3 py-1.5 text-xs font-semibold text-text-secondary transition-colors hover:bg-bg-secondary hover:text-text"
-          onclick={resetFilters}
-        >
+        <button type="button" class="jp-tag-btn is-ghost" onclick={resetFilters}>
           Azzera filtri
         </button>
       {/if}
@@ -218,45 +199,36 @@
   </section>
 
   {#if filtered.length > 0}
-    <div class="grid gap-5 sm:grid-cols-2 xl:grid-cols-3">
+    <div class="jp-grid">
       {#each filtered as problem (problem.slug)}
         <a
           href={withBase(`/problems/${problem.slug}`)}
-          class="group flex h-full flex-col rounded-xl border border-border bg-surface p-5 no-underline transition-all hover:border-accent hover:shadow-(--shadow-md)"
+          class="jp-card"
+          style={`--hue:${hueFor(problem.difficulty)}`}
         >
-          <div class="flex items-start justify-between gap-3">
-            <div class="min-w-0">
-              <h2 class="text-lg font-bold text-text transition-colors group-hover:text-accent">
-                {problem.title}
-              </h2>
-              {#if problem.subtitle}
-                <p class="mt-1 line-clamp-2 text-sm text-text-secondary">{problem.subtitle}</p>
-              {/if}
-            </div>
-            <span
-              class="shrink-0 rounded-full border border-border bg-bg-secondary px-2 py-0.5 text-[0.65rem] font-semibold uppercase tracking-wide text-text-secondary"
-            >
+          <div class="jp-card-top">
+            <span class="jp-card-code">PY</span>
+            <span class="jp-card-mode">
               {problem.mode === 'stdin' ? 'stdin / stdout' : 'funzione'}
             </span>
+            <span class="jp-card-arrow" aria-hidden="true">→</span>
           </div>
 
-          <div class="mt-4 flex flex-wrap items-center gap-2">
+          <h2>{problem.title}</h2>
+          {#if problem.subtitle}
+            <p class="jp-card-sub">{problem.subtitle}</p>
+          {/if}
+
+          <div class="jp-card-meta">
             <DifficultyStars value={problem.difficulty} />
-            <span class="text-xs text-text-secondary">
-              {problem.testCount} test · {problem.subtaskCount} subtask
-            </span>
+            <span>{problem.testCount} test</span>
+            <span>{problem.subtaskCount} subtask</span>
           </div>
 
           {#if problem.tags.length > 0}
-            <ul class="mt-3 flex flex-wrap gap-1.5">
+            <ul class="jp-tags-inline">
               {#each problem.tags as tag (tag)}
-                <li>
-                  <span
-                    class="inline-flex items-center rounded-full border border-border bg-bg-secondary px-2.5 py-0.5 text-xs font-medium text-text-secondary"
-                  >
-                    {tag}
-                  </span>
-                </li>
+                <li>{tag}</li>
               {/each}
             </ul>
           {/if}
@@ -266,14 +238,14 @@
             {#if progress}
               {@const band = scoreBand(progress.percent)}
               {@const styles = scoreBandStyles[band]}
-              <div class="mt-4">
-                <div class="flex items-center justify-between gap-2 text-[0.7rem] font-semibold">
-                  <span class="text-text-secondary">Miglior punteggio</span>
+              <div class="jp-card-progress">
+                <div class="jp-card-progress-label">
+                  <span>Miglior punteggio</span>
                   <span class={styles.text}>{progress.percent}%</span>
                 </div>
-                <div class="mt-1.5 h-2 overflow-hidden rounded-full bg-bg-secondary">
+                <div class="jp-bar">
                   <div
-                    class={`h-full rounded-full transition-all ${styles.bar}`}
+                    class={`jp-bar-fill ${styles.bar}`}
                     style={`width: ${progress.percent}%`}
                   ></div>
                 </div>
@@ -281,31 +253,20 @@
             {/if}
           {/if}
 
-          <div class="mt-auto flex items-center justify-between gap-3 pt-4 text-xs text-text-secondary">
+          <div class="jp-card-foot">
             <span>{problem.timeLimitMs} ms · {problem.memoryLimitMb} MiB</span>
-            <span class="flex items-center gap-1 font-semibold text-accent">
-              Apri
-              <span aria-hidden="true" class="transition-transform group-hover:translate-x-0.5">
-                →
-              </span>
-            </span>
+            <span class="jp-card-cta">Apri →</span>
           </div>
         </a>
       {/each}
     </div>
   {:else}
-    <div class="rounded-xl border border-dashed border-border p-10 text-center">
-      <p class="font-semibold">Nessun problema trovato</p>
-      <p class="mt-2 text-sm text-text-secondary">
-        Prova a cambiare la ricerca o ad allargare i filtri.
-      </p>
-      <button
-        type="button"
-        class="mt-4 rounded-md border border-border px-3 py-1.5 text-xs font-semibold text-text-secondary transition-colors hover:bg-bg-secondary hover:text-text"
-        onclick={resetFilters}
-      >
-        Azzera i filtri
-      </button>
+    <div class="jp-empty">
+      <strong>Nessun problema trovato</strong>
+      Prova a cambiare la ricerca o ad allargare i filtri.
+      <div>
+        <button type="button" class="m-btn" onclick={resetFilters}>Azzera i filtri</button>
+      </div>
     </div>
   {/if}
 {/if}

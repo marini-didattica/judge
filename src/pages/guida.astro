@@ -14,9 +14,11 @@ const html = await renderMarkdown(parsed.content, '/');
   eyebrow="Per chi inizia"
   title="Guida"
   description="Come si usa il sito, passo per passo: dove sono i dati, cosa deve produrre il programma e come leggere i risultati."
-  class="max-w-4xl"
+  class="m-judge-narrow"
 >
-  <article class="prose-judge">
-    <Fragment set:html={html} />
+  <article class="o-sheet jp-guide-article" style="--hue: 150">
+    <div class="prose-judge">
+      <Fragment set:html={html} />
+    </div>
   </article>
 </PageLayout>

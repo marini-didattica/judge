@@ -6,6 +6,9 @@ import { loadProblemSummaries } from '@/lib/content';
 const problems = (await loadProblemSummaries()).sort(
   (a, b) => a.difficulty - b.difficulty || a.title.localeCompare(b.title, 'it'),
 );
+const tags = [...new Set(problems.flatMap((problem) => problem.tags))];
+const totalTests = problems.reduce((sum, problem) => sum + problem.testCount, 0);
+const totalSubtasks = problems.reduce((sum, problem) => sum + problem.subtaskCount, 0);
 ---
 
 <PageLayout
@@ -13,5 +16,11 @@ const problems = (await loadProblemSummaries()).sort(
   title="Problemi"
   description="Scegli un problema, scrivi la soluzione in Python e prova il codice direttamente nel browser. La correzione avviene in locale: nessun codice viene inviato a un server."
 >
+  <dl class="o-readouts jp-home-stats" aria-label="Il catalogo in numeri">
+    <div><dt>PROBLEMI</dt><dd>{String(problems.length).padStart(2, '0')}</dd></div>
+    <div><dt>TAG</dt><dd>{String(tags.length).padStart(2, '0')}</dd></div>
+    <div><dt>SUBTASK</dt><dd>{String(totalSubtasks).padStart(2, '0')}</dd></div>
+    <div><dt>TEST</dt><dd>{String(totalTests).padStart(2, '0')}</dd></div>
+  </dl>
   <ProblemBrowser client:load problems={problems} />
 </PageLayout>

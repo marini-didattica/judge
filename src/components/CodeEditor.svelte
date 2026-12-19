@@ -48,7 +48,7 @@
           language: 'python',
           theme: currentTheme(),
           automaticLayout: true,
-          fontFamily: "'Fira Code', ui-monospace, 'Cascadia Code', Menlo, Consolas, monospace",
+          fontFamily: "'JetBrains Mono Variable', 'JetBrains Mono', ui-monospace, monospace",
           fontLigatures: true,
           fontSize,
           lineHeight: Math.round(fontSize * (22 / 14)),
@@ -119,17 +119,9 @@
 <div class={`relative ${className}`}>
   <div bind:this={container} class="h-full w-full"></div>
   {#if !mounted && !loadError}
-    <div
-      class="absolute inset-0 flex items-center justify-center rounded-lg bg-bg-secondary text-sm text-text-secondary"
-    >
-      Caricamento dell'editor…
-    </div>
+    <div class="jp-editor-loading">Caricamento dell'editor…</div>
   {/if}
   {#if loadError}
-    <div
-      class="absolute inset-0 flex items-center justify-center rounded-lg bg-error/10 p-6 text-center text-sm text-error"
-    >
-      Impossibile caricare l'editor: {loadError}
-    </div>
+    <div class="jp-editor-error">Impossibile caricare l'editor: {loadError}</div>
   {/if}
 </div>

@@ -55,129 +55,117 @@ function stars(difficulty: number): string {
   eyebrow="Gara"
   description={contest.description}
   showAuth={false}
-  class="max-w-5xl"
 >
   <script type="application/json" id="contest-page-data" set:html={pageData} />
 
-  <div id="contest-team-bar" class="mb-5 hidden items-center justify-between gap-3 rounded-lg border border-border bg-bg-secondary/50 px-4 py-2.5 text-sm">
-    <span class="text-text-secondary">
-      Squadra: <strong id="contest-team-name" class="text-text"></strong>
+  <div id="contest-team-bar" class="jp-contest-team-bar" hidden>
+    <span>
+      Squadra: <strong id="contest-team-name"></strong>
     </span>
-    <form method="POST" action="/__contest/logout">
-      <button
-        type="submit"
-        class="cursor-pointer rounded-md border border-border px-3 py-1.5 text-xs font-semibold text-text-secondary transition-colors hover:bg-surface hover:text-text"
-      >
-        Esci dalla gara
-      </button>
+    <form method="POST" action="/__contest/logout" style="margin:0">
+      <button type="submit" class="m-btn">Esci dalla gara</button>
     </form>
   </div>
 
-  <section id="contest-countdown" class="hidden rounded-xl border border-border bg-surface p-8 text-center">
-    <p class="text-xs font-semibold uppercase tracking-wide text-accent">La gara sta per iniziare</p>
-    <h2 class="mt-2 text-2xl font-extrabold tracking-tight sm:text-3xl">{contest.title}</h2>
-    <p id="countdown-label" class="mt-4 text-sm font-semibold uppercase tracking-wide text-text-secondary">
-      Inizia tra
-    </p>
-    <div id="countdown-grid" class="mt-5 flex flex-wrap items-start justify-center gap-3 sm:gap-5">
+  <section id="contest-countdown" class="jp-contest-centre" hidden>
+    <p class="o-kicker">La gara sta per iniziare</p>
+    <h2>{contest.title}</h2>
+    <p id="countdown-label" class="jp-countdown-label">Inizia tra</p>
+    <div id="countdown-grid" class="jp-countdown-grid">
       {[
         ['days', 'giorni'],
         ['hours', 'ore'],
         ['minutes', 'minuti'],
         ['seconds', 'secondi'],
       ].map(([key, label]) => (
-        <div class="flex min-w-16 flex-col items-center rounded-lg border border-border bg-bg-secondary/50 px-3 py-3 sm:min-w-20">
-          <span id={`countdown-${key}`} class="text-3xl font-extrabold tabular-nums text-text sm:text-4xl">00</span>
-          <span class="mt-1 text-[0.65rem] font-semibold uppercase tracking-wide text-text-secondary">{label}</span>
+        <div class="jp-count-box">
+          <span id={`countdown-${key}`} class="jp-count-num">00</span>
+          <span class="jp-count-label">{label}</span>
         </div>
       ))}
     </div>
-    <p class="mt-5 text-xs text-text-secondary">
+    <p class="jp-contest-note">
       I problemi compariranno qui all’inizio della gara.
     </p>
   </section>
 
-  <section id="contest-active" class="hidden">
-    <div class="mb-5 flex flex-wrap items-center justify-between gap-3">
+  <section id="contest-active" hidden>
+    <div class="jp-contest-subhead">
       <div>
-        <h2 class="text-xl font-extrabold tracking-tight">Problemi della gara</h2>
-        <p class="mt-1 text-sm text-text-secondary">
-          Clicca un problema per aprirlo. Le soluzioni non sono disponibili durante la gara.
-        </p>
+        <h2>Problemi della gara</h2>
+        <p>Clicca un problema per aprirlo. Le soluzioni non sono disponibili durante la gara.</p>
       </div>
       <a
         href={withBase(`/contests/${contest.slug}/scoreboard/`)}
-        class="inline-flex items-center rounded-md border border-border px-3 py-2 text-xs font-semibold text-text-secondary no-underline transition-colors hover:bg-bg-secondary hover:text-text"
+        class="m-btn"
       >
         Classifica in diretta
       </a>
     </div>
 
-    <div class="grid gap-5 sm:grid-cols-2">
+    <div class="jp-contest-problem-grid">
       {contest.problems.map((problem) => (
         <a
           href={withBase(`/contests/${contest.slug}/problem/${problem.slug}/`)}
-          class="group flex h-full flex-col rounded-xl border border-border bg-surface p-5 no-underline transition-all hover:border-accent hover:shadow-(--shadow-md)"
+          class="jp-contest-problem-card"
         >
-          <div class="flex items-start justify-between gap-3">
+          <div class="jp-contest-head">
             <div class="min-w-0">
-              <p class="text-xs font-semibold uppercase tracking-wide text-accent">
+              <p class="jp-kicker-line">
                 Problema {problem.label} · {problem.points} punti
               </p>
-              <h3 class="mt-1 text-lg font-bold text-text transition-colors group-hover:text-accent">
-                {problem.title}
-              </h3>
+              <h3>{problem.title}</h3>
               {problem.subtitle && (
-                <p class="mt-1 line-clamp-2 text-sm text-text-secondary">{problem.subtitle}</p>
+                <p class="jp-card-sub">{problem.subtitle}</p>
               )}
             </div>
-            <span class="shrink-0 text-sm tracking-wide text-accent" aria-label={`Difficoltà ${problem.difficulty} su 5`}>
+            <span class="jp-stars" aria-label={`Difficoltà ${problem.difficulty} su 5`}>
               {stars(problem.difficulty)}
             </span>
           </div>
 
-          <div class="mt-4 flex flex-wrap gap-1.5">
-            {problem.tags.map((tag) => (
-              <span class="inline-flex items-center rounded-full border border-border bg-bg-secondary px-2.5 py-0.5 text-xs font-medium text-text-secondary">
-                {tag}
-              </span>
-            ))}
+          {problem.tags.length > 0 && (
+            <ul class="jp-tags-inline">
+              {problem.tags.map((tag) => (
+                <li>{tag}</li>
+              ))}
+            </ul>
+          )}
+
+          <div data-contest-progress={problem.problemId} hidden style="margin-top:0.7rem">
+            <div class="jp-card-progress-label">
+              <span>Miglior punteggio</span>
+              <span data-progress-percent class="jp-detail-meta"></span>
+            </div>
+            <div class="jp-bar">
+              <div data-progress-bar class="jp-bar-fill" style="width: 0%"></div>
+            </div>
           </div>
 
-          <div data-contest-progress={problem.problemId} class="mt-4 hidden">
-            <div class="flex items-center justify-between gap-2 text-[0.7rem] font-semibold">
-              <span class="text-text-secondary">Miglior punteggio</span>
-              <span data-progress-percent class="text-text-secondary"></span>
-            </div>
-            <div class="mt-1.5 h-2 overflow-hidden rounded-full bg-bg-secondary">
-              <div data-progress-bar class="h-full rounded-full transition-all" style="width: 0%"></div>
-            </div>
-          </div>
-
-          <div class="mt-auto flex items-center justify-between gap-3 pt-4 text-xs text-text-secondary">
+          <div class="jp-contest-card-foot">
             <span>{problem.testCount} test · {problem.subtaskCount} subtask</span>
-            <span class="font-semibold text-accent">Apri →</span>
+            <strong>Apri →</strong>
           </div>
         </a>
       ))}
     </div>
   </section>
 
-  <section id="contest-summary" class="hidden">
+  <section id="contest-summary" hidden>
     <div id="contest-summary-list">
-      <div class="mb-5">
-        <h2 class="text-xl font-extrabold tracking-tight">Riepilogo della gara</h2>
-        <p class="mt-1 text-sm text-text-secondary">
-          La gara è terminata. Statistiche sui problemi e risultati delle squadre.
-        </p>
+      <div class="jp-contest-subhead">
+        <div>
+          <h2>Riepilogo della gara</h2>
+          <p>La gara è terminata. Statistiche sui problemi e risultati delle squadre.</p>
+        </div>
       </div>
-      <div id="contest-summary-problems" class="grid gap-5 sm:grid-cols-2"></div>
+      <div id="contest-summary-problems" class="jp-contest-summary-grid"></div>
     </div>
 
-    <div id="contest-problem-detail" class="hidden"></div>
+    <div id="contest-problem-detail" hidden></div>
   </section>
 
-  <div id="contest-scoreboard-wrap" class="mt-8 hidden">
+  <div id="contest-scoreboard-wrap" style="margin-top:2rem" hidden>
     <ContestScoreboard client:load contestSlug={contest.slug} />
   </div>
 </PageLayout>
@@ -207,15 +195,15 @@ function stars(difficulty: number): string {
     }
 
     function band(percent) {
-      if (percent >= 100) return { badge: 'border-success/30 bg-success/10 text-success', bar: 'bg-success', text: 'text-success' };
-      if (percent >= 70) return { badge: 'border-accent/30 bg-accent/10 text-accent', bar: 'bg-accent', text: 'text-accent' };
-      if (percent >= 40) return { badge: 'border-warning/40 bg-warning/10 text-warning', bar: 'bg-warning', text: 'text-warning' };
-      return { badge: 'border-error/30 bg-error/10 text-error', bar: 'bg-error', text: 'text-error' };
+      if (percent >= 100) return { badge: 'is-ok', bar: 'is-ok', text: 'jp-text-ok' };
+      if (percent >= 70) return { badge: 'is-info', bar: 'is-info', text: 'jp-text-info' };
+      if (percent >= 40) return { badge: 'is-warn', bar: 'is-warn', text: 'jp-text-warn' };
+      return { badge: 'is-bad', bar: 'is-bad', text: 'jp-text-bad' };
     }
 
     function show(el, visible) {
       if (!el) return;
-      el.classList.toggle('hidden', !visible);
+      el.hidden = !visible;
     }
 
     function loadProgress() {
@@ -233,7 +221,7 @@ function stars(difficulty: number): string {
             var problemId = node.getAttribute('data-contest-progress');
             var entry = payload.progress[problemId];
             if (!entry) {
-              node.classList.add('hidden');
+              node.hidden = true;
               continue;
             }
             var style = band(entry.percent);
@@ -241,13 +229,13 @@ function stars(difficulty: number): string {
             var bar = node.querySelector('[data-progress-bar]');
             if (pct) {
               pct.textContent = entry.percent + '%';
-              pct.className = 'text-[0.7rem] font-bold ' + style.text;
+              pct.className = style.text;
             }
             if (bar) {
-              bar.className = 'h-full rounded-full transition-all ' + style.bar;
+              bar.className = 'jp-bar-fill ' + style.bar;
               bar.style.width = entry.percent + '%';
             }
-            node.classList.remove('hidden');
+            node.hidden = false;
           }
         })
         .catch(function () {});
@@ -288,7 +276,6 @@ function stars(difficulty: number): string {
       if (now < endMs) {
         setPhase('active');
         var countdownLabel = document.getElementById('countdown-label');
-        var grid = document.getElementById('countdown-grid');
         var note = document.querySelector('#contest-countdown p:last-child');
         if (countdownLabel) countdownLabel.textContent = 'Tempo rimanente';
         if (note) note.textContent = 'La gara è in corso: scegli un problema e inizia a programmare.';
@@ -297,7 +284,6 @@ function stars(difficulty: number): string {
           var el2 = document.getElementById('countdown-' + key2);
           if (el2) el2.textContent = remaining[key2];
         }
-        void grid;
         return;
       }
       setPhase('ended');
@@ -308,7 +294,7 @@ function stars(difficulty: number): string {
       summaryLoaded = true;
       var list = document.getElementById('contest-summary-problems');
       if (!list) return;
-      list.innerHTML = '<p class="text-sm text-text-secondary">Caricamento riepilogo…</p>';
+      list.innerHTML = '<p class="jp-empty">Caricamento riepilogo…</p>';
 
       fetch('/api/contests/' + encodeURIComponent(contest.slug) + '/summary', {
         headers: { Accept: 'application/json' },
@@ -317,32 +303,32 @@ function stars(difficulty: number): string {
         .then(function (response) { if (!response.ok) throw new Error('summary'); return response.json(); })
         .then(function (payload) {
           if (!payload.problems || payload.problems.length === 0) {
-            list.innerHTML = '<p class="text-sm text-text-secondary">Nessun dato disponibile.</p>';
+            list.innerHTML = '<p class="jp-empty">Nessun dato disponibile.</p>';
             return;
           }
           list.innerHTML = payload.problems.map(function (problem) {
             return (
-              '<article class="flex h-full flex-col rounded-xl border border-border bg-surface p-5">' +
-                '<div class="flex items-start justify-between gap-3">' +
-                  '<div class="min-w-0 cursor-pointer" data-open-contest-problem="' + esc(problem.id) + '">' +
-                    '<p class="text-xs font-semibold uppercase tracking-wide text-accent">Problema ' + esc(problem.label) + ' · ' + esc(problem.points) + ' punti</p>' +
-                    '<h3 class="mt-1 text-lg font-bold text-text hover:text-accent">' + esc(problem.title) + '</h3>' +
+              '<article class="jp-summary-card">' +
+                '<div class="jp-contest-head">' +
+                  '<div class="min-w-0">' +
+                    '<p class="jp-kicker-line" data-open-contest-problem="' + esc(problem.id) + '" style="cursor:pointer">Problema ' + esc(problem.label) + ' · ' + esc(problem.points) + ' punti</p>' +
+                    '<h3 data-open-contest-problem="' + esc(problem.id) + '" style="cursor:pointer">' + esc(problem.title) + '</h3>' +
                   '</div>' +
-                  '<a class="shrink-0 text-xs font-semibold text-text-secondary no-underline hover:text-accent" href="/problems/' + encodeURIComponent(problem.slug) + '/">Apri sul Judge ↗</a>' +
+                  '<a class="m-btn" href="/problems/' + encodeURIComponent(problem.slug) + '/">Apri sul Judge ↗</a>' +
                 '</div>' +
-                '<dl class="m-0 mt-4 grid grid-cols-2 gap-3 text-xs">' +
-                  '<div><dt class="text-text-secondary">Squadre che hanno provato</dt><dd class="m-0 mt-0.5 text-base font-extrabold text-text">' + esc(problem.teamsAttempted) + '</dd></div>' +
-                  '<div><dt class="text-text-secondary">Squadre che hanno risolto</dt><dd class="m-0 mt-0.5 text-base font-extrabold text-text">' + esc(problem.solvedTeams) + '</dd></div>' +
-                  '<div><dt class="text-text-secondary">Media punteggio</dt><dd class="m-0 mt-0.5 text-base font-extrabold text-text">' + esc(problem.avgPercent) + '%</dd></div>' +
-                  '<div><dt class="text-text-secondary">Media punti</dt><dd class="m-0 mt-0.5 text-base font-extrabold text-text">' + esc(problem.avgPoints) + '</dd></div>' +
+                '<dl class="jp-summary-stats">' +
+                  '<div><dt>Squadre che hanno provato</dt><dd>' + esc(problem.teamsAttempted) + '</dd></div>' +
+                  '<div><dt>Squadre che hanno risolto</dt><dd>' + esc(problem.solvedTeams) + '</dd></div>' +
+                  '<div><dt>Media punteggio</dt><dd>' + esc(problem.avgPercent) + '%</dd></div>' +
+                  '<div><dt>Media punti</dt><dd>' + esc(problem.avgPoints) + '</dd></div>' +
                 '</dl>' +
-                '<button type="button" data-open-contest-problem="' + esc(problem.id) + '" class="mt-4 inline-flex cursor-pointer items-center justify-center rounded-md border border-border px-3 py-2 text-xs font-semibold text-text-secondary transition-colors hover:bg-bg-secondary hover:text-text">Dettaglio punteggi</button>' +
+                '<button type="button" class="m-btn" data-open-contest-problem="' + esc(problem.id) + '">Dettaglio punteggi</button>' +
               '</article>'
             );
           }).join('');
         })
         .catch(function () {
-          list.innerHTML = '<p class="text-sm text-error">Impossibile caricare il riepilogo.</p>';
+          list.innerHTML = '<p class="jp-empty">Impossibile caricare il riepilogo.</p>';
         });
     }
 
@@ -350,9 +336,9 @@ function stars(difficulty: number): string {
       var list = document.getElementById('contest-summary-list');
       var detail = document.getElementById('contest-problem-detail');
       if (!list || !detail) return;
-      list.classList.add('hidden');
-      detail.classList.remove('hidden');
-      detail.innerHTML = '<p class="py-6 text-sm text-text-secondary">Caricamento dettaglio…</p>';
+      list.hidden = true;
+      detail.hidden = false;
+      detail.innerHTML = '<p class="jp-empty">Caricamento dettaglio…</p>';
 
       fetch('/api/contests/' + encodeURIComponent(contest.slug) + '/problems/' + encodeURIComponent(problemId) + '/results', {
         headers: { Accept: 'application/json' },
@@ -364,53 +350,55 @@ function stars(difficulty: number): string {
           var bars = payload.distribution.map(function (bucket) {
             var height = bucket.count === 0 ? 0 : Math.max(6, Math.round((bucket.count / maxCount) * 100));
             return (
-              '<div class="flex h-full flex-1 flex-col items-center justify-end gap-1.5">' +
-                '<span class="text-[0.68rem] font-semibold tabular-nums text-text-secondary">' + esc(bucket.count) + '</span>' +
-                '<div class="w-full rounded-t-md bg-accent/70" style="height:' + height + '%"></div>' +
-                '<span class="whitespace-nowrap text-[0.62rem] text-text-secondary">' + esc(bucket.label) + '</span>' +
+              '<div class="jp-dist-col">' +
+                '<div class="jp-dist-area">' +
+                  '<span class="jp-dist-count">' + esc(bucket.count) + '</span>' +
+                  '<div class="jp-dist-bar" style="height:' + height + '%"></div>' +
+                '</div>' +
+                '<span class="jp-dist-label">' + esc(bucket.label) + '</span>' +
               '</div>'
             );
           }).join('');
 
           var teams = payload.teams.length === 0
-            ? '<p class="mt-4 rounded-lg border border-dashed border-border p-6 text-center text-sm text-text-secondary">Nessuna squadra ha svolto questo problema.</p>'
-            : '<ul class="m-0 mt-4 flex list-none flex-col gap-2 p-0">' + payload.teams.map(function (team) {
+            ? '<p class="jp-empty">Nessuna squadra ha svolto questo problema.</p>'
+            : '<ul class="jp-detail-list">' + payload.teams.map(function (team) {
                 var style = band(team.percent);
                 return (
-                  '<li class="rounded-lg border border-border bg-bg-secondary/30 px-3 py-2.5 sm:px-4">' +
-                    '<div class="flex flex-wrap items-center justify-between gap-2">' +
-                      '<div><p class="text-sm font-semibold text-text">' + esc(team.name) + '</p>' +
-                      '<p class="mt-0.5 text-xs text-text-secondary">' + esc(team.bestScore) + '/' + esc(team.bestMaxScore) + ' subtask · ' + esc(team.attempts) + ' tentativi · ' + esc(team.pointsEarned) + ' punti</p></div>' +
-                      '<span class="rounded-full border px-2 py-0.5 text-[0.68rem] font-bold ' + style.badge + '">' + esc(team.percent) + '%</span>' +
+                  '<li class="jp-detail-row">' +
+                    '<div class="jp-detail-row-top">' +
+                      '<div><strong>' + esc(team.name) + '</strong>' +
+                      '<p class="jp-detail-meta">' + esc(team.bestScore) + '/' + esc(team.bestMaxScore) + ' subtask · ' + esc(team.attempts) + ' tentativi · ' + esc(team.pointsEarned) + ' punti</p></div>' +
+                      '<span class="jp-badge ' + style.badge + '">' + esc(team.percent) + '%</span>' +
                     '</div>' +
-                    '<div class="mt-2 h-1.5 overflow-hidden rounded-full bg-bg-secondary"><div class="h-full rounded-full ' + style.bar + '" style="width:' + team.percent + '%"></div></div>' +
+                    '<div class="jp-bar"><div class="jp-bar-fill ' + style.bar + '" style="width:' + team.percent + '%"></div></div>' +
                   '</li>'
                 );
               }).join('') + '</ul>';
 
           detail.innerHTML =
-            '<button type="button" id="contest-detail-back" class="mb-5 inline-flex cursor-pointer items-center gap-1.5 rounded-md border border-border px-3 py-1.5 text-xs font-semibold text-text-secondary transition-colors hover:bg-bg-secondary hover:text-text">← Torna al riepilogo</button>' +
-            '<div class="flex flex-wrap items-start justify-between gap-3">' +
-              '<div><p class="text-xs font-semibold uppercase tracking-wide text-accent">Problema ' + esc(payload.problem.label) + ' · ' + esc(payload.problem.points) + ' punti</p>' +
-              '<h2 class="mt-1 text-xl font-extrabold tracking-tight">' + esc(payload.problem.title) + '</h2></div>' +
-              '<a class="text-xs font-semibold text-text-secondary no-underline hover:text-accent" href="/problems/' + encodeURIComponent(payload.problem.slug) + '/">Apri sul Judge ↗</a>' +
+            '<button type="button" id="contest-detail-back" class="m-btn jp-contest-detail-back">← Torna al riepilogo</button>' +
+            '<div class="jp-contest-head">' +
+              '<div><p class="jp-kicker-line">Problema ' + esc(payload.problem.label) + ' · ' + esc(payload.problem.points) + ' punti</p>' +
+              '<h2 style="margin:0.25rem 0 0;font-family:var(--font-display);font-size:1.35rem;font-weight:700">' + esc(payload.problem.title) + '</h2></div>' +
+              '<a class="m-btn" href="/problems/' + encodeURIComponent(payload.problem.slug) + '/">Apri sul Judge ↗</a>' +
             '</div>' +
-            '<section class="mt-5 rounded-xl border border-border bg-surface p-5">' +
-              '<h3 class="text-sm font-bold">Distribuzione dei punteggi</h3>' +
-              '<div class="mt-5 overflow-x-auto pb-1"><div class="flex min-w-[34rem] items-end gap-2" style="height:10rem">' + bars + '</div></div>' +
+            '<section class="jp-summary-card" style="margin-top:1rem">' +
+              '<h3>Distribuzione dei punteggi</h3>' +
+              '<div class="jp-table-wrap" style="padding-bottom:0.25rem"><div class="jp-dist-chart">' + bars + '</div></div>' +
             '</section>' +
-            '<section class="mt-5 rounded-xl border border-border bg-surface p-5">' +
-              '<h3 class="text-sm font-bold">Punteggi delle squadre</h3>' + teams +
+            '<section class="jp-summary-card" style="margin-top:1rem">' +
+              '<h3>Punteggi delle squadre</h3>' + teams +
             '</section>';
 
           var back = document.getElementById('contest-detail-back');
           if (back) back.addEventListener('click', function () {
-            detail.classList.add('hidden');
-            list.classList.remove('hidden');
+            detail.hidden = true;
+            list.hidden = false;
           });
         })
         .catch(function () {
-          detail.innerHTML = '<p class="text-sm text-error">Impossibile caricare il dettaglio.</p>';
+          detail.innerHTML = '<p class="jp-empty">Impossibile caricare il dettaglio.</p>';
         });
     }
 
@@ -427,8 +415,7 @@ function stars(difficulty: number): string {
       .then(function (payload) {
         if (payload && payload.team && teamBar && teamName) {
           teamName.textContent = payload.team.name;
-          teamBar.classList.remove('hidden');
-          teamBar.classList.add('flex');
+          teamBar.hidden = false;
         }
       })
       .catch(function () {});

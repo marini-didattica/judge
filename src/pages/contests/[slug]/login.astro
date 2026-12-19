@@ -35,28 +35,27 @@ const dateFormatter = new Intl.DateTimeFormat('it-IT', {
   eyebrow="Accesso gara"
   description="Inserisci il codice squadra fornito dal docente per accedere alla gara."
   showAuth={false}
-  class="max-w-3xl"
+  class="m-judge-narrow"
 >
-  <div id="contest-login-card" class="mx-auto max-w-md rounded-xl border border-border bg-surface p-8 shadow-(--shadow-sm)">
-    <div id="contest-login-ended" class="hidden text-center">
-      <h2 class="text-xl font-bold">Gara terminata</h2>
-      <p class="mt-2 text-sm text-text-secondary">
+  <section id="contest-login-card" class="m-auth-card">
+    <div id="contest-login-ended" hidden style="text-align:center">
+      <h2>Gara terminata</h2>
+      <p class="m-auth-lead" style="margin-top:0.5rem">
         Il codice squadra non è più attivo. Puoi consultare il riepilogo della gara.
       </p>
       <a
         href={withBase(`/contests/${contest.slug}/`)}
-        class="mt-5 inline-flex items-center rounded-md bg-accent px-4 py-2 text-sm font-bold text-text-inverse no-underline transition-colors hover:bg-accent-hover"
+        class="o-btn-primary"
+        style="margin-top:1.1rem"
       >
         Apri il riepilogo
       </a>
     </div>
 
     <div id="contest-login-form-wrap">
-      <h2 class="mb-2 text-xl font-bold">Accedi alla gara</h2>
-      <p class="text-sm leading-relaxed text-text-secondary">
-        {contest.description}
-      </p>
-      <p class="mt-2 text-xs text-text-secondary">
+      <h2>Accedi alla gara</h2>
+      <p class="m-auth-lead">{contest.description}</p>
+      <p class="jp-contest-window">
         {dateFormatter.format(new Date(contest.startsAt))} — {dateFormatter.format(new Date(contest.endsAt))}
       </p>
 
@@ -64,12 +63,12 @@ const dateFormatter = new Intl.DateTimeFormat('it-IT', {
         id="contest-login-form"
         method="POST"
         action="/__contest/login"
-        class="mt-6 flex flex-col gap-4"
+        class="m-auth-form"
         novalidate
       >
         <input type="hidden" name="contest" value={contest.slug} />
-        <div class="flex flex-col gap-1">
-          <label for="contest-code" class="text-sm font-semibold">Codice squadra</label>
+        <div class="m-field">
+          <label for="contest-code">Codice squadra</label>
           <input
             type="password"
             id="contest-code"
@@ -81,26 +80,21 @@ const dateFormatter = new Intl.DateTimeFormat('it-IT', {
             maxlength="12"
             placeholder="Codice squadra"
             aria-describedby="contest-login-error"
-            class="w-full rounded-md border border-border bg-surface px-3 py-2.5 uppercase text-text transition-colors focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/15"
+            class="m-input m-input--code"
           />
-          <p id="contest-login-error" class="hidden text-sm text-error" role="alert">
+          <p id="contest-login-error" class="m-form-error" role="alert" hidden>
             Codice squadra non valido. Riprova.
           </p>
         </div>
-        <button
-          type="submit"
-          class="inline-flex w-full cursor-pointer items-center justify-center rounded-md bg-accent px-6 py-3 font-semibold text-text-inverse transition-colors hover:bg-accent-hover"
-        >
-          Entra nella gara
+        <button type="submit" class="o-btn-primary m-btn-block">
+          <span aria-hidden="true">▸</span> Entra nella gara
         </button>
       </form>
     </div>
-  </div>
+  </section>
 
-  <p class="mt-5 text-center text-sm">
-    <a href={withBase('/contests/')} class="text-text-secondary no-underline hover:text-accent">
-      ← Tutte le gare
-    </a>
+  <p style="margin-top:1rem;text-align:center">
+    <a class="m-btn" href={withBase('/contests/')}>← Tutte le gare</a>
   </p>
 </PageLayout>
 
@@ -112,21 +106,28 @@ const dateFormatter = new Intl.DateTimeFormat('it-IT', {
     const card = document.getElementById('contest-login-form-wrap');
     const ended = document.getElementById('contest-login-ended');
     if (card && ended) {
-      card.classList.add('hidden');
-      ended.classList.remove('hidden');
+      card.hidden = true;
+      ended.hidden = false;
     }
   } else {
     const params = new URLSearchParams(window.location.search);
     const error = document.getElementById('contest-login-error');
     const code = document.getElementById('contest-code');
-    if (error && params.get('error') === '1') error.classList.remove('hidden');
+    if (error && params.get('error') === '1') {
+      error.hidden = false;
+      code?.setAttribute('aria-invalid', 'true');
+    }
     if (code instanceof HTMLInputElement) {
       code.addEventListener('input', () => {
-        if (error && !error.classList.contains('hidden')) error.classList.add('hidden');
+        if (error && !error.hidden) {
+          error.hidden = true;
+          code.removeAttribute('aria-invalid');
+        }
       });
       if (now < startMs) {
         const note = document.createElement('p');
-        note.className = 'mt-2 text-xs text-warning';
+        note.className = 'm-form-error';
+        note.style.color = 'var(--amber)';
         note.textContent = 'La gara non è ancora iniziata: dopo l’accesso vedrai il conto alla rovescia.';
         code.closest('form')?.prepend(note);
       }

@@ -40,11 +40,12 @@
   });
 </script>
 
-<section class="overflow-hidden rounded-xl border border-border bg-surface">
-  <header class="flex flex-wrap items-center justify-between gap-3 border-b border-border px-4 py-3">
+<section class="jp-scoreboard">
+  <header class="jp-panel-head">
+    <span class="jp-dots" aria-hidden="true"><i></i><i></i><i></i></span>
     <div>
-      <h2 class="text-sm font-bold">Classifica</h2>
-      <p class="text-xs text-text-secondary">
+      <h2 class="jp-panel-title">Classifica</h2>
+      <p class="jp-panel-sub">
         {#if data}
           {data.teams.length} squadre · {data.problems.length} problemi
         {:else}
@@ -52,66 +53,60 @@
         {/if}
       </p>
     </div>
-    <span class="inline-flex items-center gap-1.5 text-[0.68rem] text-text-secondary">
-      <span class="size-1.5 animate-pulse rounded-full bg-success"></span>
+    <span class="jp-chip jp-results-status">
+      <span class="jp-run-pulse" style="width:.35rem;height:.35rem;border-radius:99px;background:var(--green)"></span>
       Aggiornamento automatico
     </span>
   </header>
 
   {#if error}
-    <div class="p-6 text-center text-sm text-error">
-      Impossibile caricare la classifica. Riprova tra poco.
-    </div>
+    <div class="jp-empty">Impossibile caricare la classifica. Riprova tra poco.</div>
   {:else if loading && !data}
-    <div class="p-8 text-center text-sm text-text-secondary">Caricamento classifica…</div>
+    <div class="jp-empty">Caricamento classifica…</div>
   {:else if data && data.teams.length === 0}
-    <div class="p-8 text-center text-sm text-text-secondary">Nessuna squadra in gara.</div>
+    <div class="jp-empty">Nessuna squadra in gara.</div>
   {:else if data}
-    <div class="overflow-x-auto">
-      <table class="w-full min-w-[42rem] border-collapse text-sm">
+    <div class="jp-table-wrap">
+      <table class="jp-table">
         <thead>
-          <tr class="border-b border-border bg-bg-secondary/50 text-left text-[0.7rem] uppercase tracking-wide text-text-secondary">
-            <th class="px-4 py-2.5 font-semibold">Squadra</th>
+          <tr>
+            <th>Squadra</th>
             {#each data.problems as problem (problem.id)}
-              <th class="px-3 py-2.5 text-center font-semibold" title={`${problem.title} · ${problem.points} punti`}>
+              <th class="is-center" title={`${problem.title} · ${problem.points} punti`}>
                 {problem.label}
-                <span class="block text-[0.6rem] font-normal normal-case text-text-secondary">
-                  {problem.points} pt
-                </span>
+                <span class="jp-table-sub">{problem.points} pt</span>
               </th>
             {/each}
-            <th class="px-4 py-2.5 text-right font-semibold">Totale</th>
+            <th class="is-right">Totale</th>
           </tr>
         </thead>
         <tbody>
           {#each data.teams as team, index (team.id)}
-            <tr class="border-b border-border/70 last:border-b-0">
-              <td class="px-4 py-3">
-                <span class="mr-2 text-xs font-semibold tabular-nums text-text-secondary">
-                  {index + 1}°
-                </span>
-                <span class="font-semibold text-text">{team.name}</span>
+            <tr>
+              <td>
+                <span class="jp-table-rank">{index + 1}°</span>
+                <span class="jp-table-team">{team.name}</span>
               </td>
               {#each data.problems as problem (problem.id)}
                 {@const cell = team.problems[problem.id] ?? null}
-                <td class="px-3 py-3 text-center">
+                <td class="is-center">
                   {#if cell}
                     {@const band = scoreBand(cell.percent)}
                     {@const styles = scoreBandStyles[band]}
                     <span
-                      class={`inline-flex min-w-12 items-center justify-center rounded-full border px-2 py-0.5 text-[0.68rem] font-bold ${styles.badge}`}
+                      class={`jp-badge ${styles.badge}`}
                       title={`${cell.score}/${cell.maxScore} subtask · ${cell.pointsEarned}/${problem.points} punti · ${cell.attempts} tentativi`}
                     >
                       {cell.percent}%
                     </span>
                   {:else}
-                    <span class="text-xs text-text-secondary/60" aria-label="nessuna sottomissione">—</span>
+                    <span class="jp-table-muted" aria-label="nessuna sottomissione">—</span>
                   {/if}
                 </td>
               {/each}
-              <td class="px-4 py-3 text-right">
-                <span class="text-base font-extrabold tabular-nums text-text">{team.total}</span>
-                <span class="ml-1 text-[0.65rem] font-medium text-text-secondary">pt</span>
+              <td class="is-right">
+                <span class="jp-table-total">{team.total}</span>
+                <span class="jp-table-muted" style="margin-left:.2rem">pt</span>
               </td>
             </tr>
           {/each}

@@ -1,0 +1,163 @@
+---
+// Officina 3.0 reading preferences panel (theme, font, size, spacing, align).
+// Shared by every Judge page through BaseLayout / PageLayout.
+---
+
+<button type="button" class="o-settings-backdrop" data-settings-close hidden aria-label="Chiudi le preferenze"></button>
+<aside class="o-settings-panel" data-settings-panel role="dialog" aria-modal="true" aria-labelledby="o-settings-title" hidden>
+  <div class="o-settings-head">
+    <div>
+      <h2 id="o-settings-title">Preferenze di lettura</h2>
+      <p>Scegli come vuoi leggere: le modifiche si applicano subito a tutte le pagine.</p>
+    </div>
+    <button type="button" class="o-icon-btn" data-settings-close aria-label="Chiudi le preferenze">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>
+    </button>
+  </div>
+  <div class="o-settings-body">
+    <section class="o-option" aria-labelledby="o-opt-theme">
+      <div class="o-option-head">
+        <span class="o-option-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 3a9 9 0 1 0 0 18c1.2 0 2-.8 2-1.8 0-.5-.2-.9-.5-1.2-.3-.4-.5-.8-.5-1.3 0-1 .8-1.8 1.8-1.8H17a4 4 0 0 0 4-4c0-4.4-4-7.9-9-7.9z"/><circle cx="7.5" cy="11" r="1"/><circle cx="10" cy="7.5" r="1"/><circle cx="14.5" cy="7" r="1"/></svg></span>
+        <div>
+          <h3 id="o-opt-theme">Tema</h3>
+          <p>Scegli il colore dello sfondo e del testo.</p>
+        </div>
+      </div>
+      <div class="o-segmented o-segmented--3">
+        <button type="button" class="o-seg-btn" data-setting="theme" data-value="light" aria-pressed="false">
+          <span class="o-theme-swatch o-theme-swatch--light" aria-hidden="true"></span>
+          <span class="o-seg-label">Chiaro</span>
+          <span class="o-seg-hint">Bianco freddo</span>
+        </button>
+        <button type="button" class="o-seg-btn" data-setting="theme" data-value="sepia" aria-pressed="false">
+          <span class="o-theme-swatch o-theme-swatch--sepia" aria-hidden="true"></span>
+          <span class="o-seg-label">Seppia</span>
+          <span class="o-seg-hint">Carta</span>
+        </button>
+        <button type="button" class="o-seg-btn" data-setting="theme" data-value="dark" aria-pressed="false">
+          <span class="o-theme-swatch o-theme-swatch--dark" aria-hidden="true"></span>
+          <span class="o-seg-label">Scuro</span>
+          <span class="o-seg-hint">Notte</span>
+        </button>
+      </div>
+    </section>
+
+    <section class="o-option" aria-labelledby="o-opt-font">
+      <div class="o-option-head">
+        <span class="o-option-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M4 7V5h16v2M9 19h6M12 5v14"/></svg></span>
+        <div>
+          <h3 id="o-opt-font">Carattere</h3>
+          <p>Officina mantiene Archivo; Atkinson e OpenDyslexic aiutano la lettura.</p>
+        </div>
+      </div>
+      <div class="o-segmented o-segmented--4">
+        <button type="button" class="o-seg-btn" data-setting="font" data-value="officina" aria-pressed="false">
+          <span class="o-font-sample o-font-sample--officina" aria-hidden="true">Aa</span>
+          <span class="o-seg-label">Officina</span>
+          <span class="o-seg-hint">Archivo</span>
+        </button>
+        <button type="button" class="o-seg-btn" data-setting="font" data-value="atkinson" aria-pressed="false">
+          <span class="o-font-sample o-font-sample--atkinson" aria-hidden="true">Aa</span>
+          <span class="o-seg-label">Atkinson</span>
+          <span class="o-seg-hint">Alta leggibilità</span>
+        </button>
+        <button type="button" class="o-seg-btn" data-setting="font" data-value="dyslexic" aria-pressed="false">
+          <span class="o-font-sample o-font-sample--dyslexic" aria-hidden="true">Aa</span>
+          <span class="o-seg-label">OpenDyslexic</span>
+          <span class="o-seg-hint">Per dislessia</span>
+        </button>
+        <button type="button" class="o-seg-btn" data-setting="font" data-value="system" aria-pressed="false">
+          <span class="o-font-sample o-font-sample--system" aria-hidden="true">Aa</span>
+          <span class="o-seg-label">Sistema</span>
+          <span class="o-seg-hint">Font del dispositivo</span>
+        </button>
+      </div>
+    </section>
+
+    <section class="o-option" aria-labelledby="o-opt-size">
+      <div class="o-option-head">
+        <span class="o-option-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M4 7V5h16v2M9 19h6M12 5v14"/></svg></span>
+        <div>
+          <h3 id="o-opt-size">Dimensione del testo</h3>
+          <p>Ingrandisci o rimpicciolisci il testo delle pagine.</p>
+        </div>
+      </div>
+      <div class="o-segmented o-segmented--4">
+        <button type="button" class="o-seg-btn o-seg-btn--compact" data-setting="size" data-value="1" aria-pressed="false">
+          <span class="o-size-sample o-size-sample--1" aria-hidden="true">A</span>
+          <span class="o-seg-label">Piccolo</span>
+        </button>
+        <button type="button" class="o-seg-btn o-seg-btn--compact" data-setting="size" data-value="2" aria-pressed="false">
+          <span class="o-size-sample o-size-sample--2" aria-hidden="true">A</span>
+          <span class="o-seg-label">Medio</span>
+        </button>
+        <button type="button" class="o-seg-btn o-seg-btn--compact" data-setting="size" data-value="3" aria-pressed="false">
+          <span class="o-size-sample o-size-sample--3" aria-hidden="true">A</span>
+          <span class="o-seg-label">Grande</span>
+        </button>
+        <button type="button" class="o-seg-btn o-seg-btn--compact" data-setting="size" data-value="4" aria-pressed="false">
+          <span class="o-size-sample o-size-sample--4" aria-hidden="true">A</span>
+          <span class="o-seg-label">Maxi</span>
+        </button>
+      </div>
+    </section>
+
+    <section class="o-option" aria-labelledby="o-opt-spacing">
+      <div class="o-option-head">
+        <span class="o-option-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M4 6h16M4 10h11M4 14h16M4 18h9"/></svg></span>
+        <div>
+          <h3 id="o-opt-spacing">Spaziatura delle righe</h3>
+          <p>Più spazio tra le righe rende il testo meno affollato.</p>
+        </div>
+      </div>
+      <div class="o-segmented o-segmented--3">
+        <button type="button" class="o-seg-btn o-seg-btn--compact" data-setting="spacing" data-value="normal" aria-pressed="false">
+          <span class="o-lines-sample o-lines-sample--normal" aria-hidden="true"><span></span><span></span><span></span></span>
+          <span class="o-seg-label">Normale</span>
+        </button>
+        <button type="button" class="o-seg-btn o-seg-btn--compact" data-setting="spacing" data-value="wide" aria-pressed="false">
+          <span class="o-lines-sample o-lines-sample--wide" aria-hidden="true"><span></span><span></span><span></span></span>
+          <span class="o-seg-label">Ampia</span>
+        </button>
+        <button type="button" class="o-seg-btn o-seg-btn--compact" data-setting="spacing" data-value="extra" aria-pressed="false">
+          <span class="o-lines-sample o-lines-sample--extra" aria-hidden="true"><span></span><span></span><span></span></span>
+          <span class="o-seg-label">Molto ampia</span>
+        </button>
+      </div>
+    </section>
+
+    <section class="o-option" aria-labelledby="o-opt-align">
+      <div class="o-option-head">
+        <span class="o-option-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M4 6h16M4 10h16M4 14h16M4 18h16"/></svg></span>
+        <div>
+          <h3 id="o-opt-align">Allineamento del testo</h3>
+          <p>Giustificato imita la pagina di un libro o di LaTeX; a bandiera evita spazi larghi tra le parole.</p>
+        </div>
+      </div>
+      <div class="o-segmented o-segmented--2">
+        <button type="button" class="o-seg-btn" data-setting="align" data-value="left" aria-pressed="false">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M4 10h11M4 14h16M4 18h9"/></svg>
+          <span class="o-seg-label">A bandiera</span>
+          <span class="o-seg-hint">Più facile per dislessia</span>
+        </button>
+        <button type="button" class="o-seg-btn" data-setting="align" data-value="justify" aria-pressed="false">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M4 10h16M4 14h16M4 18h16"/></svg>
+          <span class="o-seg-label">Giustificato</span>
+          <span class="o-seg-hint">Stile LaTeX, con sillabazione</span>
+        </button>
+      </div>
+    </section>
+  </div>
+  <div class="o-settings-foot">
+    <button type="button" class="o-reset" data-settings-reset>
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12a9 9 0 1 0 3-6.7L3 8M3 3v5h5"/></svg>
+      Ripristina predefinite
+    </button>
+    <span>Salvate su questo dispositivo</span>
+  </div>
+</aside>
+
+<script>
+  import { initOfficinaSettings } from '../lib/officina-settings';
+  initOfficinaSettings();
+</script>

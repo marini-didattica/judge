@@ -1,7 +1,6 @@
 ---
 import DifficultyStars from '@/components/DifficultyStars.astro';
 import ProblemWorkspace from '@/components/ProblemWorkspace.svelte';
-import Tag from '@/components/Tag.astro';
 import PageLayout from '@/layouts/PageLayout.astro';
 import { loadProblems } from '@/lib/content';
 import type { ProblemData } from '@/lib/types';
@@ -23,6 +22,8 @@ const { problem } = Astro.props;
 const description = problem.subtitle
   ? problem.subtitle
   : `Problema di programmazione in Python: ${problem.title}.`;
+const hues = [200, 200, 150, 45, 20, 305];
+const hue = hues[Math.min(5, Math.max(0, Math.round(problem.difficulty)))] ?? 200;
 ---
 
 <PageLayout
@@ -30,42 +31,43 @@ const description = problem.subtitle
   documentTitle={`${problem.title} — Marini Judge`}
   description={description}
   showHeader={false}
-  class="max-w-[84rem] px-4 py-6 sm:px-6 sm:py-8"
+  class="jp-problem-shell"
 >
-  <nav class="text-xs text-text-secondary" aria-label="Breadcrumb">
-    <a href={withBase('/')} class="no-underline hover:underline">Problemi</a>
-    <span class="mx-1.5" aria-hidden="true">/</span>
+  <nav class="jp-breadcrumb" aria-label="Breadcrumb">
+    <a href={withBase('/')}>Problemi</a>
+    <span aria-hidden="true">/</span>
     <span>{problem.title}</span>
   </nav>
 
-  <header class="mb-6 mt-3">
-    <div class="flex flex-wrap items-center gap-2">
-      <span
-        class="rounded-full border border-accent/30 bg-accent/10 px-2.5 py-0.5 text-[0.65rem] font-semibold uppercase tracking-wide text-accent"
-      >
+  <header class="jp-problem-head" style={`--hue: ${hue}`}>
+    <div class="jp-head-chips">
+      <span class="jp-chip is-accent">
         {problem.mode === 'stdin' ? 'stdin / stdout' : 'implementa una funzione'}
       </span>
-      {problem.hasCustomGrader && <Tag>grader personalizzato</Tag>}
-      {problem.hasSolutions && <Tag>{problem.solutions.length} soluzioni</Tag>}
-    </div>
-
-    <h1 class="mt-3 text-3xl font-extrabold tracking-tight sm:text-4xl">{problem.title}</h1>
-    {problem.subtitle && <p class="mt-2 text-base text-text-secondary">{problem.subtitle}</p>}
-
-    <div class="mt-4 flex flex-wrap items-center gap-x-4 gap-y-2 text-xs text-text-secondary">
-      <DifficultyStars value={problem.difficulty} />
-      <span>Limite di tempo: <strong class="text-text">{problem.timeLimitMs} ms</strong></span>
-      <span>Memoria: <strong class="text-text">{problem.memoryLimitMb} MiB</strong></span>
-      <span><strong class="text-text">{problem.testCount}</strong> test in <strong class="text-text">{problem.subtaskCount}</strong> subtask</span>
-      {problem.entry && (
-        <span class="font-mono text-text-secondary">{problem.entry}(...)</span>
+      {problem.hasCustomGrader && <span class="jp-chip">grader personalizzato</span>}
+      {problem.hasSolutions && (
+        <span class="jp-chip">{problem.solutions.length} soluzioni</span>
       )}
     </div>
 
+    <h1>{problem.title}</h1>
+    {problem.subtitle && <p class="jp-problem-sub">{problem.subtitle}</p>}
+
+    <div class="jp-meta-row">
+      <DifficultyStars value={problem.difficulty} />
+      <span>Limite di tempo: <strong>{problem.timeLimitMs} ms</strong></span>
+      <span>Memoria: <strong>{problem.memoryLimitMb} MiB</strong></span>
+      <span>
+        <strong>{problem.testCount}</strong> test in
+        <strong>{problem.subtaskCount}</strong> subtask
+      </span>
+      {problem.entry && <span>{problem.entry}(...)</span>}
+    </div>
+
     {problem.tags.length > 0 && (
-      <ul class="mt-3 flex flex-wrap gap-1.5">
+      <ul class="jp-tags-inline">
         {problem.tags.map((tag) => (
-          <li><Tag>{tag}</Tag></li>
+          <li>{tag}</li>
         ))}
       </ul>
     )}

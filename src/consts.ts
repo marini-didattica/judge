@@ -13,7 +13,8 @@ export const MATERIAL_URL = 'https://materiale.didattica.mattia-marini.com/';
 /** Sections of this site shown in the centre of the navbar. */
 export const navLinks = [
   { href: withBase('/'), label: 'Problemi' },
-  { href: withBase('/guida'), label: 'Guida' },
+  { href: withBase('/contests/'), label: 'Contests' },
+  { href: withBase('/guida/'), label: 'Guida' },
 ];
 
 /** Links to the other sites, shown before the user controls. */

@@ -16,28 +16,28 @@ export interface ScoreBandStyles {
 
 export const scoreBandStyles: Record<ScoreBand, ScoreBandStyles> = {
   success: {
-    badge: 'border-success/30 bg-success/10 text-success',
-    bar: 'bg-success',
-    dot: 'bg-success',
-    text: 'text-success',
+    badge: 'is-ok',
+    bar: 'is-ok',
+    dot: 'is-ok',
+    text: 'jp-text-ok',
   },
   accent: {
-    badge: 'border-accent/30 bg-accent/10 text-accent',
-    bar: 'bg-accent',
-    dot: 'bg-accent',
-    text: 'text-accent',
+    badge: 'is-info',
+    bar: 'is-info',
+    dot: 'is-info',
+    text: 'jp-text-info',
   },
   warning: {
-    badge: 'border-warning/40 bg-warning/10 text-warning',
-    bar: 'bg-warning',
-    dot: 'bg-warning',
-    text: 'text-warning',
+    badge: 'is-warn',
+    bar: 'is-warn',
+    dot: 'is-warn',
+    text: 'jp-text-warn',
   },
   error: {
-    badge: 'border-error/30 bg-error/10 text-error',
-    bar: 'bg-error',
-    dot: 'bg-error',
-    text: 'text-error',
+    badge: 'is-bad',
+    bar: 'is-bad',
+    dot: 'is-bad',
+    text: 'jp-text-bad',
   },
 };
 

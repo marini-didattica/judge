@@ -91,8 +91,6 @@
   }
 
   function selectTab(next: Tab): void {
-    // Opening the solutions is irreversible for this session: ask first and
-    // make the student wait a few seconds before the button unlocks.
     if (next === 'solutions' && tab !== 'solutions') {
       openSurrender();
       return;
@@ -228,8 +226,6 @@
 
     judge = new JudgeClient(withBase('/pyodide/'));
 
-    // Downloading Pyodide takes a few seconds. Start while the student reads
-    // the statement, but keep the first paint light.
     warmupHandle = setTimeout(() => {
       judge?.warmup(handleEvent);
     }, 1800);
@@ -274,12 +270,12 @@
   });
 </script>
 
-<div>
+<div class="jp-workspace">
   <div
     bind:this={tablist}
     role="tablist"
     aria-label="Sezioni del problema"
-    class="mb-4 flex gap-1 rounded-xl border border-border bg-bg-secondary/70 p-1"
+    class="jp-tabs"
     onkeydown={onTablistKeydown}
   >
     {#each tabs as item (item.id)}
@@ -291,26 +287,12 @@
         aria-controls={`panel-${item.id}`}
         tabindex={tab === item.id ? 0 : -1}
         onclick={() => selectTab(item.id)}
-        class={[
-          'group flex flex-1 cursor-pointer items-center justify-center gap-2 rounded-lg px-2 py-2.5 text-xs font-semibold transition-all duration-200 sm:px-3 sm:text-sm',
-          tab === item.id
-            ? 'bg-surface text-accent shadow-(--shadow-sm) ring-1 ring-border'
-            : 'text-text-secondary hover:bg-surface/60 hover:text-text',
-        ]}
+        class="jp-tab"
       >
-        <item.icon class="hidden size-4 shrink-0 sm:block" aria-hidden="true" />
-        <span class="truncate">{item.label}</span>
+        <item.icon class="jp-tab-icon" aria-hidden="true" />
+        <span>{item.label}</span>
         {#if item.badge}
-          <span
-            class={[
-              'rounded-full px-1.5 py-0.5 text-[0.65rem] font-bold',
-              tab === item.id
-                ? 'bg-accent/10 text-accent'
-                : 'bg-bg-secondary text-text-secondary group-hover:bg-surface',
-            ]}
-          >
-            {item.badge}
-          </span>
+          <span class="jp-tab-count">{item.badge}</span>
         {/if}
       </button>
     {/each}
@@ -321,7 +303,8 @@
       id="panel-statement"
       role="tabpanel"
       aria-labelledby="tab-statement"
-      class="rounded-xl border border-border bg-surface p-6 sm:p-8"
+      class="o-sheet jp-statement"
+      style="--hue: 200"
       class:hidden={tab !== 'statement'}
     >
       <div class="prose-judge">
@@ -334,34 +317,28 @@
         id="panel-solutions"
         role="tabpanel"
         aria-labelledby="tab-solutions"
-        class="rounded-xl border border-border bg-surface p-6 sm:p-8"
+        class="o-sheet jp-statement"
+        style="--hue: 45"
         class:hidden={tab !== 'solutions'}
       >
-        <div class="space-y-4">
-          {#each problem.solutions as solution, index (solution.slug)}
-            <details
-              open={index === 0}
-              class="group overflow-hidden rounded-xl border border-border bg-surface transition-colors hover:border-border-secondary group-open:border-border-secondary"
-            >
-              <summary
-                class="flex cursor-pointer list-none items-center gap-3 bg-bg-secondary/60 px-4 py-3 text-base font-bold transition-colors marker:hidden hover:bg-bg-secondary group-open:border-b group-open:border-border group-open:bg-accent/5 group-open:text-accent"
-              >
-                <span
-                  class="flex size-6 shrink-0 items-center justify-center rounded-full border border-border bg-surface text-text-secondary transition-all group-open:rotate-90 group-open:border-accent/30 group-open:bg-accent/10 group-open:text-accent"
-                  aria-hidden="true"
-                >
-                  <ChevronRight class="size-4" />
-                </span>
-                <span class="min-w-0 flex-1">{solution.title}</span>
-                <span class="text-xs font-medium text-text-secondary group-open:hidden">Apri</span>
-                <span class="hidden text-xs font-medium text-accent group-open:inline">Chiudi</span>
-              </summary>
-              <div class="prose-judge px-4 py-5 sm:px-6">
+        {#each problem.solutions as solution, index (solution.slug)}
+          <details open={index === 0} class="o-detail jp-solution-detail">
+            <summary class="o-detail-summary">
+              <span class="o-detail-mark" aria-hidden="true">
+                <span class="o-mark-open">+</span><span class="o-mark-close">−</span>
+              </span>
+              <span class="o-detail-title">{solution.title}</span>
+              {#if index === 0}
+                <ChevronRight class="jp-solution-chevron" aria-hidden="true" />
+              {/if}
+            </summary>
+            <div class="o-detail-body">
+              <div class="prose-judge">
                 {@html solution.html}
               </div>
-            </details>
-          {/each}
-        </div>
+            </div>
+          </details>
+        {/each}
       </article>
     {/if}
 
@@ -369,23 +346,24 @@
       id="panel-submissions"
       role="tabpanel"
       aria-labelledby="tab-submissions"
-      class="space-y-4"
+      class="jp-workspace"
       class:hidden={tab !== 'submissions'}
     >
-      <section class="overflow-hidden rounded-xl border border-border bg-surface">
-        <header class="flex flex-wrap items-center justify-between gap-3 border-b border-border px-4 py-3">
+      <section class="jp-panel">
+        <header class="jp-panel-head">
+          <span class="jp-dots" aria-hidden="true"><i></i><i></i><i></i></span>
           <div>
-            <h2 class="text-sm font-bold">La tua soluzione</h2>
-            <p class="text-xs text-text-secondary">
+            <div class="jp-panel-title">La tua soluzione</div>
+            <p class="jp-panel-sub">
               {problem.mode === 'stdin'
                 ? 'Leggi input.txt · scrivi su stdout'
                 : `Implementa ${problem.entry ?? 'la funzione richiesta'}`}
             </p>
           </div>
-          <div class="flex items-center gap-2">
+          <div class="jp-panel-actions">
             <button
               type="button"
-              class="rounded-md border border-border px-3 py-1.5 text-xs font-semibold text-text-secondary transition-colors hover:bg-bg-secondary hover:text-text disabled:cursor-not-allowed disabled:opacity-50"
+              class="jp-btn"
               onclick={resetStub}
               disabled={running}
             >
@@ -393,15 +371,15 @@
             </button>
             <button
               type="button"
-              class="inline-flex items-center gap-2 rounded-md bg-accent px-4 py-1.5 text-xs font-bold text-text-inverse transition-colors hover:bg-accent-hover disabled:cursor-not-allowed disabled:opacity-60"
+              class="jp-run-btn"
               onclick={() => void run()}
               disabled={running}
             >
               {#if running}
-                <span class="size-2 animate-pulse rounded-full bg-current"></span>
+                <span class="jp-run-pulse"></span>
                 Esecuzione…
               {:else}
-                Esegui
+                ▸ Esegui
               {/if}
             </button>
           </div>
@@ -412,42 +390,40 @@
           readOnly={running}
           onRun={() => void run()}
           fontSize={editorFontSize}
-          class="h-[420px] sm:h-[520px] lg:h-[56vh] lg:max-h-[640px]"
+          class="jp-editor-wrap"
         />
 
-        <footer class="flex flex-wrap items-center justify-between gap-2 border-t border-border px-4 py-2 text-[0.7rem] text-text-secondary">
+        <footer class="jp-editor-foot">
           <span>Ctrl/Cmd + Enter per eseguire</span>
-          <div class="flex items-center gap-3">
-            <span>
+          <div class="jp-font-controls">
+            <span aria-live="polite">
               {#if saveState === 'saving'}
                 Salvataggio…
               {:else if saveState === 'saved'}
                 Salvato
               {/if}
             </span>
-            <div class="flex items-center gap-1" role="group" aria-label="Dimensione testo editor">
-              <button
-                type="button"
-                class="flex size-6 cursor-pointer items-center justify-center rounded border border-border text-text-secondary transition-colors hover:bg-bg-secondary hover:text-text disabled:cursor-not-allowed disabled:opacity-40"
-                onclick={() => changeEditorFontSize(-1)}
-                disabled={editorFontSize <= MIN_FONT_SIZE}
-                aria-label="Riduci dimensione testo"
-                title="Riduci dimensione testo"
-              >
-                <Minus class="size-3.5" aria-hidden="true" />
-              </button>
-              <span class="min-w-7 text-center tabular-nums" aria-live="polite">{editorFontSize}px</span>
-              <button
-                type="button"
-                class="flex size-6 cursor-pointer items-center justify-center rounded border border-border text-text-secondary transition-colors hover:bg-bg-secondary hover:text-text disabled:cursor-not-allowed disabled:opacity-40"
-                onclick={() => changeEditorFontSize(1)}
-                disabled={editorFontSize >= MAX_FONT_SIZE}
-                aria-label="Aumenta dimensione testo"
-                title="Aumenta dimensione testo"
-              >
-                <Plus class="size-3.5" aria-hidden="true" />
-              </button>
-            </div>
+            <button
+              type="button"
+              class="jp-icon-btn"
+              onclick={() => changeEditorFontSize(-1)}
+              disabled={editorFontSize <= MIN_FONT_SIZE}
+              aria-label="Riduci dimensione testo"
+              title="Riduci dimensione testo"
+            >
+              <Minus class="size-3.5" aria-hidden="true" />
+            </button>
+            <span class="min-w-7 text-center tabular-nums" aria-live="polite">{editorFontSize}px</span>
+            <button
+              type="button"
+              class="jp-icon-btn"
+              onclick={() => changeEditorFontSize(1)}
+              disabled={editorFontSize >= MAX_FONT_SIZE}
+              aria-label="Aumenta dimensione testo"
+              title="Aumenta dimensione testo"
+            >
+              <Plus class="size-3.5" aria-hidden="true" />
+            </button>
           </div>
         </footer>
       </section>
@@ -473,7 +449,7 @@
 
   {#if surrenderOpen}
     <div
-      class="fixed inset-0 z-[var(--z-modal-backdrop)] flex items-center justify-center bg-black/60 p-4"
+      class="jp-modal-backdrop"
       role="presentation"
       onclick={(event) => {
         if (event.target === event.currentTarget) backToProblem();
@@ -483,23 +459,21 @@
         role="dialog"
         aria-modal="true"
         aria-labelledby="surrender-title"
-        class="w-full max-w-md rounded-xl border border-border bg-surface p-6 shadow-(--shadow-xl)"
+        class="jp-modal"
       >
-        <h2 id="surrender-title" class="text-lg font-bold">
-          Vuoi arrenderti? Dacci un altro tentativo :)
-        </h2>
-        <div class="mt-6 flex flex-wrap items-center justify-between gap-3">
+        <h2 id="surrender-title">Vuoi arrenderti? Dacci un altro tentativo :)</h2>
+        <div class="jp-modal-actions">
           <button
             bind:this={cancelButton}
             type="button"
-            class="cursor-pointer rounded-md border border-border px-4 py-2 text-sm font-semibold text-text-secondary transition-colors hover:bg-bg-secondary hover:text-text"
+            class="m-btn"
             onclick={backToProblem}
           >
             Torna al problema
           </button>
           <button
             type="button"
-            class="cursor-pointer rounded-md bg-accent px-4 py-2 text-sm font-bold text-text-inverse transition-colors enabled:hover:bg-accent-hover disabled:cursor-not-allowed disabled:bg-bg-secondary disabled:text-text-secondary"
+            class="o-btn-primary"
             disabled={countdown > 0}
             onclick={revealSolutions}
           >

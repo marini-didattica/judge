@@ -1,9 +1,8 @@
 ---
 import GuestBanner from '@/components/GuestBanner.svelte';
 import Navbar from '@/components/Navbar.astro';
-import ThemeToggle from '@/components/ThemeToggle.svelte';
 import UserMenu from '@/components/UserMenu.astro';
-import { MAIN_SITE_URL, SITE_NAME, navLinks, siteLinks } from '@/consts';
+import { SITE_NAME, navLinks, siteLinks } from '@/consts';
 import BaseLayout from '@/layouts/BaseLayout.astro';
 import { cn } from '@/utils/cn';
 
@@ -37,36 +36,27 @@ const {
 
 <BaseLayout title={documentTitle} description={description}>
   <Fragment slot="header">
-    <Navbar
-      siteName={SITE_NAME}
-      homeHref={MAIN_SITE_URL}
-      sections={navLinks}
-      siteLinks={siteLinks}
-    >
+    <Navbar siteName={SITE_NAME} sections={navLinks} siteLinks={siteLinks}>
       {showAuth && <UserMenu />}
-      <ThemeToggle client:load />
     </Navbar>
     {showAuth && <GuestBanner client:load />}
   </Fragment>
 
-  <div class={cn('mx-auto w-full max-w-6xl px-6 py-12', className)}>
+  <div class={cn('o-module m-judge-page', className)}>
     {showHeader && (
-      <header class="mb-10">
-        {eyebrow && (
-          <p class="mb-2 text-sm font-semibold uppercase tracking-wide text-accent">{eyebrow}</p>
-        )}
-        <h1 class="text-3xl font-extrabold tracking-tight sm:text-4xl">{title}</h1>
-        {description && <p class="mt-3 text-lg text-text-secondary">{description}</p>}
+      <header class="o-module-head" style="--hue: 200">
+        {eyebrow && <p class="o-kicker">{eyebrow}</p>}
+        <h1>{title}</h1>
+        {description && <p class="o-module-summary">{description}</p>}
       </header>
     )}
-
     <slot />
   </div>
 
-  <footer
-    slot="footer"
-    class="border-t border-border px-6 py-8 text-center text-sm text-text-secondary"
-  >
-    <p>&copy; {new Date().getFullYear()} {SITE_NAME} · Correzione locale nel browser.</p>
+  <footer slot="footer" class="o-footer">
+    <div class="o-footer-inner">
+      <span>&copy; {new Date().getFullYear()} <strong>{SITE_NAME}</strong> // correzione locale nel browser</span>
+      <span>EDIZIONE <strong>OFFICINA 3.0 · JUDGE</strong></span>
+    </div>
   </footer>
 </BaseLayout>

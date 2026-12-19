@@ -1,62 +1,26 @@
 ---
+// Student account chip / login link, styled as the Officina 3.0 user menu.
 ---
 
-<div id="judge-user-controls" class="flex items-center gap-1">
-  <a
-    id="judge-user-link"
-    href="/profilo/"
-    class="hidden items-center gap-2 rounded-full border border-border bg-surface py-1 pl-1 pr-3 text-sm font-semibold text-text no-underline shadow-(--shadow-sm) transition-colors hover:border-border-secondary hover:bg-bg-secondary"
-  >
-    <span
-      id="judge-user-initials"
-      class="flex size-7 shrink-0 items-center justify-center rounded-full bg-[var(--color-text)] text-[0.65rem] font-extrabold tracking-wide text-[var(--color-bg)]"
-      aria-hidden="true"
-    ></span>
-    <span id="judge-user-name" class="hidden max-w-28 truncate sm:inline"></span>
+<div id="judge-user-controls" class="m-user-menu">
+  <a id="judge-user-link" href="/profilo/" class="m-user-chip" hidden>
+    <span id="judge-user-initials" class="m-user-initials" aria-hidden="true"></span>
+    <span id="judge-user-name" class="m-user-name"></span>
   </a>
 
-  <form id="judge-logout-form" method="POST" action="/__logout" class="hidden">
-    <button
-      type="submit"
-      class="inline-flex cursor-pointer items-center gap-1.5 rounded-[var(--radius-lg)] px-2.5 py-1.5 text-sm font-medium text-text-secondary transition-colors hover:bg-bg-secondary hover:text-text"
-      title="Esci"
-      aria-label="Esci"
-    >
-      <svg
-        xmlns="http://www.w3.org/2000/svg"
-        viewBox="0 0 24 24"
-        fill="none"
-        stroke="currentColor"
-        stroke-width="2"
-        stroke-linecap="round"
-        stroke-linejoin="round"
-        class="size-4 shrink-0"
-        aria-hidden="true"
-      >
+  <form id="judge-logout-form" method="POST" action="/__logout" class="m-logout-form" hidden>
+    <button type="submit" class="m-logout-btn" title="Esci" aria-label="Esci">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
         <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"></path>
         <polyline points="16 17 21 12 16 7"></polyline>
         <line x1="21" x2="9" y1="12" y2="12"></line>
       </svg>
-      <span class="hidden sm:inline">Esci</span>
+      <span>Esci</span>
     </button>
   </form>
 
-  <a
-    id="judge-login-link"
-    href="/accedi/"
-    class="hidden items-center gap-1.5 rounded-[var(--radius-lg)] px-2.5 py-1.5 text-sm font-medium text-text-secondary no-underline transition-colors hover:bg-bg-secondary hover:text-text"
-  >
-    <svg
-      xmlns="http://www.w3.org/2000/svg"
-      viewBox="0 0 24 24"
-      fill="none"
-      stroke="currentColor"
-      stroke-width="2"
-      stroke-linecap="round"
-      stroke-linejoin="round"
-      class="size-4 shrink-0"
-      aria-hidden="true"
-    >
+  <a id="judge-login-link" href="/accedi/" class="m-login-link">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
       <path d="M15 3h4a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-4"></path>
       <polyline points="10 17 15 12 10 7"></polyline>
       <line x1="15" x2="3" y1="12" y2="12"></line>
@@ -84,12 +48,9 @@
     }
 
     function showLogin() {
-      link.classList.add('hidden');
-      link.classList.remove('inline-flex');
-      form.classList.add('hidden');
-      form.classList.remove('block');
-      login.classList.remove('hidden');
-      login.classList.add('inline-flex');
+      link.hidden = true;
+      form.hidden = true;
+      login.hidden = false;
     }
 
     function showStudent(student) {
@@ -99,17 +60,15 @@
       initials.textContent = shortInitials(name) || '?';
       link.title = 'Profilo di ' + name;
       link.setAttribute('aria-label', 'Profilo di ' + name);
-      link.classList.remove('hidden');
-      link.classList.add('inline-flex');
-      form.classList.remove('hidden');
-      form.classList.add('block');
-      login.classList.add('hidden');
-      login.classList.remove('inline-flex');
+      link.href = '/profilo/';
+      link.hidden = false;
+      form.hidden = false;
+      login.hidden = true;
     }
 
     var hint = null;
     try {
-      var match = document.cookie.match(/(?:^|;\s*)__Secure-judge_hint=([^;]*)/);
+      var match = document.cookie.match(/(?:^|;\s*)(?:__Secure-judge_hint|judge_hint)=([^;]*)/);
       if (match && match[1]) hint = JSON.parse(decodeURIComponent(match[1]));
     } catch (error) {
       hint = null;
