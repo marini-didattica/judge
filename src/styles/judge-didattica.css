@@ -2600,3 +2600,8 @@ html[data-font="system"] .o-layout-btn {
 .o-brand-mark--contests svg {
   stroke-width: 1.5;
 }
+
+/* Grid rhythm */
+.m-judge-page {
+  padding-top: var(--grid-unit);
+}
