@@ -1686,22 +1686,28 @@ html[data-theme="sepia"] .jp-profile-card {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 0.6rem;
+  flex-wrap: wrap;
+  gap: 0.45rem 0.6rem;
   margin-top: auto;
   padding-top: 0.85rem;
   border-top: 1px solid var(--border);
 }
 
 .jp-contest-state {
+  flex: 1 1 12rem;
+  min-width: 0;
   color: var(--muted);
   font-family: var(--font-mono);
   font-size: 0.57rem;
+  line-height: 1.45;
 }
 
 .jp-contest-link {
   display: inline-flex;
   align-items: center;
+  flex-shrink: 0;
   gap: 0.3rem;
+  margin-left: auto;
   color: var(--sec-ink);
   font-family: var(--font-mono);
   font-size: 0.62rem;
@@ -1709,6 +1715,7 @@ html[data-theme="sepia"] .jp-profile-card {
   letter-spacing: 0.03em;
   text-decoration: none;
   text-transform: uppercase;
+  white-space: nowrap;
 }
 
 .jp-contest-link:hover {
@@ -2387,37 +2394,16 @@ html[data-theme="sepia"] .jp-profile-card {
 }
 
 /* --------------------------------------------------------------------------
-   Migration polish: layout modes, font consistency, settings panel, header
+   Migration polish: font consistency, settings panel, header
    -------------------------------------------------------------------------- */
 
-/* Wide mode is the default spacious layout; column mode matches the compact
-   width of the previous Judge site. */
+/* Wide layout is used on every Judge page. */
 .m-judge-page {
   max-width: 88rem;
 }
 
 .jp-problem-shell {
   max-width: 94rem;
-}
-
-html[data-layout="column"] .m-judge-page {
-  max-width: 72rem;
-}
-
-html[data-layout="column"] .jp-problem-shell {
-  max-width: 84rem;
-}
-
-html[data-layout="column"] .m-judge-page.m-judge-narrow {
-  max-width: 52rem;
-}
-
-html[data-layout="column"] .jp-grid {
-  grid-template-columns: repeat(auto-fill, minmax(min(100%, 17rem), 1fr));
-}
-
-html[data-layout="column"] .jp-problem-head h1 {
-  font-size: clamp(1.8rem, 3vw, 2.4rem);
 }
 
 /* Problem statement lives in a real boxed sheet (the 3.0 fullscreen sheets
@@ -2550,8 +2536,8 @@ html[data-font="system"] .o-layout-btn {
   letter-spacing: 0.01em;
 }
 
-/* Reading preferences: long option labels (OpenDyslexic, Colonna singola)
-   must wrap inside their button instead of overflowing. */
+/* Reading preferences: long option labels (e.g. OpenDyslexic) must wrap
+   inside their button instead of overflowing. */
 .o-settings-panel {
   width: min(30rem, calc(100vw - 1.5rem));
 }
