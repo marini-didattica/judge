@@ -13,6 +13,9 @@ export interface Settings {
 }
 
 const STORAGE_KEY = 'officina3-settings';
+const SHARED_COOKIE_NAME = 'officina3-settings';
+const SHARED_COOKIE_DOMAIN = '.didattica.mattia-marini.com';
+const SHARED_COOKIE_MAX_AGE = 60 * 60 * 24 * 365;
 const DEFAULTS: Settings = {
   theme: 'dark',
   font: 'officina',
@@ -31,26 +34,92 @@ const THEME_LABELS: Record<ThemeName, string> = {
   dark: 'Notte',
 };
 
-let current: Settings = loadSettings();
+function normalizeSettings(value: unknown): Settings {
+  const parsed = (value && typeof value === 'object' ? value : {}) as Partial<Settings>;
+  return {
+    theme: THEMES.includes(parsed.theme as ThemeName) ? (parsed.theme as ThemeName) : DEFAULTS.theme,
+    font: FONTS.includes(parsed.font as FontName) ? (parsed.font as FontName) : DEFAULTS.font,
+    size: SIZES.includes(parsed.size as SizeName) ? (parsed.size as SizeName) : DEFAULTS.size,
+    spacing: SPACINGS.includes(parsed.spacing as SpacingName)
+      ? (parsed.spacing as SpacingName)
+      : DEFAULTS.spacing,
+    align: ALIGNS.includes(parsed.align as AlignName) ? (parsed.align as AlignName) : DEFAULTS.align,
+  };
+}
 
-function loadSettings(): Settings {
+function isSharedHost(): boolean {
+  if (typeof window === 'undefined') return false;
+  const host = window.location.hostname;
+  return host === 'didattica.mattia-marini.com' || host.endsWith('.didattica.mattia-marini.com');
+}
+
+function readSharedSettings(): Settings | null {
+  if (!isSharedHost()) return null;
+  try {
+    const prefix = `${SHARED_COOKIE_NAME}=`;
+    for (const part of document.cookie.split(';')) {
+      const entry = part.trim();
+      if (!entry.startsWith(prefix)) continue;
+      return normalizeSettings(JSON.parse(decodeURIComponent(entry.slice(prefix.length))));
+    }
+  } catch {
+    // Ignore malformed cookies and fall back to localStorage.
+  }
+  return null;
+}
+
+function readLocalSettings(): Settings | null {
   try {
     const raw = localStorage.getItem(STORAGE_KEY);
-    if (!raw) return { ...DEFAULTS };
-    const parsed = JSON.parse(raw) as Partial<Settings>;
-    return {
-      theme: THEMES.includes(parsed.theme as ThemeName) ? (parsed.theme as ThemeName) : DEFAULTS.theme,
-      font: FONTS.includes(parsed.font as FontName) ? (parsed.font as FontName) : DEFAULTS.font,
-      size: SIZES.includes(parsed.size as SizeName) ? (parsed.size as SizeName) : DEFAULTS.size,
-      spacing: SPACINGS.includes(parsed.spacing as SpacingName)
-        ? (parsed.spacing as SpacingName)
-        : DEFAULTS.spacing,
-      align: ALIGNS.includes(parsed.align as AlignName) ? (parsed.align as AlignName) : DEFAULTS.align,
-    };
+    if (!raw) return null;
+    return normalizeSettings(JSON.parse(raw));
   } catch {
-    return { ...DEFAULTS };
+    return null;
   }
 }
+
+function writeLocalSettings(value: Settings): void {
+  try {
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(value));
+  } catch {
+    // Storage can be unavailable in some private contexts.
+  }
+}
+
+function writeSharedSettings(value: Settings): void {
+  if (!isSharedHost()) return;
+  try {
+    const secure = window.location.protocol === 'https:' ? '; Secure' : '';
+    const encoded = encodeURIComponent(JSON.stringify(value));
+    document.cookie = `${SHARED_COOKIE_NAME}=${encoded}; Domain=${SHARED_COOKIE_DOMAIN}; Path=/; Max-Age=${SHARED_COOKIE_MAX_AGE}; SameSite=Lax${secure}`;
+  } catch {
+    // Cookies can be unavailable in restricted browsing contexts.
+  }
+}
+
+function sameSettings(a: Settings, b: Settings): boolean {
+  return (
+    a.theme === b.theme &&
+    a.font === b.font &&
+    a.size === b.size &&
+    a.spacing === b.spacing &&
+    a.align === b.align
+  );
+}
+
+function loadSettings(): Settings {
+  const shared = readSharedSettings();
+  if (shared) return shared;
+  const local = readLocalSettings();
+  if (local) {
+    // Migrate settings saved before cross-site sync existed.
+    writeSharedSettings(local);
+    return local;
+  }
+  return { ...DEFAULTS };
+}
+
+let current: Settings = loadSettings();
 
 export function applySettings(value: Settings): void {
   const html = document.documentElement;
@@ -65,11 +134,8 @@ export function applySettings(value: Settings): void {
 }
 
 function persist(): void {
-  try {
-    localStorage.setItem(STORAGE_KEY, JSON.stringify(current));
-  } catch {
-    // Storage can be unavailable in some private contexts.
-  }
+  writeLocalSettings(current);
+  writeSharedSettings(current);
 }
 
 function themeIcon(theme: ThemeName): string {
@@ -107,6 +173,36 @@ function update(partial: Partial<Settings>): void {
   syncUI();
 }
 
+function syncFromSharedSettings(): void {
+  const shared = readSharedSettings();
+  if (!shared || sameSettings(shared, current)) return;
+  current = shared;
+  applySettings(current);
+  writeLocalSettings(current);
+  syncUI();
+}
+
+function syncFromLocalSettings(): void {
+  const local = readLocalSettings();
+  if (!local || sameSettings(local, current)) return;
+  current = local;
+  applySettings(current);
+  syncUI();
+}
+
+function registerSharedSync(): void {
+  window.addEventListener('focus', syncFromSharedSettings);
+  window.addEventListener('pageshow', syncFromSharedSettings);
+  document.addEventListener('visibilitychange', () => {
+    if (document.visibilityState === 'visible') syncFromSharedSettings();
+  });
+  window.addEventListener('storage', (event) => {
+    if (event.key !== STORAGE_KEY) return;
+    if (readSharedSettings()) syncFromSharedSettings();
+    else syncFromLocalSettings();
+  });
+}
+
 function openPanel(): void {
   const backdrop = document.querySelector<HTMLElement>('.o-settings-backdrop');
   const panel = document.querySelector<HTMLElement>('.o-settings-panel');
@@ -133,6 +229,7 @@ let initialized = false;
 
 export function initOfficinaSettings(): void {
   if (initialized) {
+    syncFromSharedSettings();
     applySettings(current);
     syncUI();
     return;
@@ -142,6 +239,7 @@ export function initOfficinaSettings(): void {
   current = loadSettings();
   applySettings(current);
   syncUI();
+  registerSharedSync();
 
   document.addEventListener('click', (event) => {
     const target = event.target instanceof Element ? event.target : null;
