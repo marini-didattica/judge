@@ -437,15 +437,15 @@
         {completed}
         contestMode={Boolean(contest)}
       />
+
+      {#if !contest && tab === 'submissions'}
+        <SubmissionHistory
+          problem={{ slug: problem.slug, title: problem.title }}
+          refreshKey={historyKey}
+        />
+      {/if}
     </div>
   </div>
-
-  {#if !contest}
-    <SubmissionHistory
-      problem={{ slug: problem.slug, title: problem.title }}
-      refreshKey={historyKey}
-    />
-  {/if}
 
   {#if surrenderOpen}
     <div
