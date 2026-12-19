@@ -102,8 +102,8 @@ const contests = await loadContests();
           phase === 'ended'
             ? 'Gara conclusa: apri il riepilogo'
             : phase === 'active'
-              ? 'Gara in corso: accedi con il codice squadra'
-              : 'Accedi con il codice squadra per partecipare';
+              ? 'In corso: accedi con il codice'
+              : 'Accedi con il codice squadra';
       }
 
       if (phase === 'ended') {
