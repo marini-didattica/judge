@@ -2626,3 +2626,13 @@ html[data-font="system"] .o-layout-btn {
   opacity: 0.5;
   cursor: not-allowed;
 }
+
+.o-layout-btn,
+.o-settings-btn,
+.o-theme-btn,
+.m-user-chip,
+.m-login-link,
+.m-logout-btn {
+  flex-shrink: 0;
+  white-space: nowrap;
+}
