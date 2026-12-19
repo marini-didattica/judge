@@ -63,7 +63,7 @@
 <button
   bind:this={buttonEl}
   type="button"
-  class="inline-flex size-11 items-center justify-center rounded-[var(--button-radius)] border border-border text-text transition-colors hover:border-border-secondary hover:bg-bg-secondary xl:hidden"
+  class="inline-flex size-11 items-center justify-center rounded-[var(--button-radius)] border border-border bg-surface text-text transition-colors hover:border-border-secondary hover:bg-bg-secondary xl:hidden"
   aria-label={open ? 'Chiudi il menu' : 'Apri il menu'}
   aria-expanded={open}
   aria-controls="mobile-nav-menu"

@@ -71,9 +71,9 @@
   gap: 0.28rem;
   min-height: 2.35rem;
   padding: 0.32rem 0.5rem;
-  border: 1px solid transparent;
+  border: 1px solid var(--border);
   border-radius: 3px;
-  background: transparent;
+  background: var(--panel);
   color: var(--muted);
   font-family: var(--font-mono);
   font-size: 0.61rem;
